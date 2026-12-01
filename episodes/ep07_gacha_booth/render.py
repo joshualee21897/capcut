@@ -45,24 +45,19 @@ add('IMG_9913.MOV', 3.0, 6.4)
 # 7. "print my sheet" -> straight to both sheets in hand
 add('IMG_9914.MOV', 0.85, 2.0)
 add('IMG_9917.MOV', 1.8, 0.4)
-# 8. both sheets up close
-b = add('IMG_9905.MOV', 2.4, 0.9, soft=0.35, zoom=(1.0, 1.0))
-top.append(Overlay(b + 0.1, t, polaroid(F + 'IMG_9926.JPG', 280, -5), (320, 560), 'drop', safe=False))
-top.append(Overlay(b + 0.4, t, polaroid(F + 'IMG_9927.JPG', 280, 5), (760, 575), 'drop', safe=False))
 # 9. merch counter: photos -> keychains
-add('IMG_9918.MOV', 1.1, 2.0, trans='punch')
-add('IMG_9919.MOV', 1.3, 6.0, speed=1.5)
+add('IMG_9919.MOV', 2.0, 7.3, trans='punch')          # the blade coming down: an actual cut
 add('IMG_9920.MOV', 1.5, 16.6)
 add('IMG_9921.MOV', 1.3, 0.9)
 # 10. ending
-add('IMG_9922.MOV', 2.0, 1.4, trans='punch', zoom=(1.3, 1.32), pan=(0.5, 0.8))   # face above the caption
+add('IMG_9922.MOV', 2.0, 1.4, trans='punch')
 add('IMG_9923.MOV', 2.2, 0.6)
 
 # header: middle of the frame, on screen the whole video, no emoji
-CY = 920
+CY = 380                                       # eye level, near the top
 for i, line in enumerate(CAPTION):
-    top.insert(0, Overlay(0.0, t, sprite_text(line, font('bootzy', 70), WHITE, shadow=14, pad=24),
-                          (W / 2, CY + i * 86), 'none', fade_out=False))
+    top.insert(0, Overlay(0.0, t, sprite_text(line, font('bootzy', 58), WHITE, shadow=12, pad=20),
+                          (W / 2, CY + i * 64), 'none', fade_out=False))
 
 print(f'total {t:.1f}s, {len(shots)} shots')
 render(shots, top, [], [], OUT, total=t)          # silent: trending sound goes on in TikTok
