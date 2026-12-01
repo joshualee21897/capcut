@@ -11,8 +11,7 @@ from editor import *          # noqa
 F = '/home/user/footage_dulop/'
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'renders/ep07_gacha_booth_preview.mp4'
 WHITE = (255, 255, 255)
-CAPTION = ['wydm photo booth designs', 'are gachapon now']
-CAPTION_EMOJI = ('😭', '🎰')
+CAPTION = ['wait... you can gacha your', 'photo booth frame now??']
 
 shots, top = [], []
 t = 0.0
@@ -30,52 +29,40 @@ def tag_in(s, ch, t0, t1, y=1330):
     top.append(Overlay(t0, t1, sprite_tag(s, 46, ch), (W / 2, y), 'pop'))
 
 
-# 1. hook: the wheel spins... cut on the flash (no reveal yet)
-h = add('IMG_9912.MOV', 1.6, 5.9, zoom=(1.0, 1.08))
-# 2. the 5 designs
-b = add('IMG_9916.MOV', 1.8, 1.4, speed=1.3, trans='punch')
-tag_in('5 designs · you don\'t pick, you pull', '🎰', b + 0.1, t)
-# 3. pull #1: spin -> white flash -> merch sheet
-b = add('IMG_9899.MOV', 3.6, 10.2, speed=1.5, trans='punch')
-tag_in('pull #1 · merch sheet', '🎁', b + 2.0, t)
-# 4. shoot + print
-add('IMG_9901.MOV', 2.4, 4.9, trans='punch')
-add('IMG_9903.MOV', 1.2, 0.4)
-add('IMG_9904.MOV', 1.5, 0.6)
-add('IMG_9905.MOV', 1.4, 0.3)
-# 5. pull #2: spin -> blue flash -> hanafuda, countdown, print
-b = add('IMG_9912.MOV', 2.8, 6.6, trans='punch')
-tag_in('pull #2 · hanafuda', '🎴', b + 1.6, t)
-add('IMG_9913.MOV', 2.4, 3.4, speed=1.6)
-add('IMG_9914.MOV', 1.5, 2.2)
-# 6. both sheets
-add('IMG_9917.MOV', 1.4, 0.4, trans='punch')
-b = add('IMG_9905.MOV', 2.8, 0.9, soft=0.35, zoom=(1.0, 1.0))
+# 1. hook: the wheel# 1. straight into the spin -> first frame design (merch sheet)
+add('IMG_9899.MOV', 5.2, 10.0, speed=1.5, zoom=(1.0, 1.06))
+# 2. the 5 frame designs
+add('IMG_9916.MOV', 1.8, 1.4, speed=1.3, trans='punch')
+# 3. timelapse from when we're already posing; zoomed so the feet stay out of the front
+add('IMG_9901.MOV', 3.6, 2.8, speed=1.3, zoom=(1.3, 1.3), pan=(0.5, 0.3), trans='punch')
+# 4. "print my sheet" -> straight to the sheet in hand
+add('IMG_9903.MOV', 0.65, 0.5)
+add('IMG_9905.MOV', 1.6, 0.3)
+# 5. second spin -> hanafuda, held longer
+add('IMG_9912.MOV', 4.0, 6.6, trans='punch')
+# 6. countdown 2, 1 and the shot it took
+add('IMG_9913.MOV', 3.0, 6.4)
+# 7. "print my sheet" -> straight to both sheets in hand
+add('IMG_9914.MOV', 0.85, 2.0)
+add('IMG_9917.MOV', 1.8, 0.4)
+# 8. both sheets up close
+b = add('IMG_9905.MOV', 2.4, 0.9, soft=0.35, zoom=(1.0, 1.0))
 top.append(Overlay(b + 0.1, t, polaroid(F + 'IMG_9926.JPG', 280, -5), (320, 560), 'drop', safe=False))
-top.append(Overlay(b + 0.5, t, polaroid(F + 'IMG_9927.JPG', 280, 5), (760, 575), 'drop', safe=False))
-tag_in('which one would you pull?', '👀', b + 1.0, t, 1400)
-# 7. merch counter: photos -> keychains
-b = add('IMG_9918.MOV', 1.1, 2.0, trans='punch')
+top.append(Overlay(b + 0.4, t, polaroid(F + 'IMG_9927.JPG', 280, 5), (760, 575), 'drop', safe=False))
+# 9. merch counter: photos -> keychains
+add('IMG_9918.MOV', 1.1, 2.0, trans='punch')
 add('IMG_9919.MOV', 1.3, 6.0, speed=1.5)
 add('IMG_9920.MOV', 1.5, 16.6)
 add('IMG_9921.MOV', 1.3, 0.9)
-tag_in('then they turn into keychains', '🔑', b + 0.1, t)
-# 8. ending
-b = add('IMG_9922.MOV', 2.0, 1.4, trans='punch', zoom=(1.3, 1.32), pan=(0.5, 0.8))   # face above the caption
+# 10. ending
+add('IMG_9922.MOV', 2.0, 1.4, trans='punch', zoom=(1.3, 1.32), pan=(0.5, 0.8))   # face above the caption
 add('IMG_9923.MOV', 2.2, 0.6)
-tag_in('photo booth by @dollopphotobooth', '📸', b + 0.2, t)
 
-# the caption: stays on screen for the whole video
-# middle of the frame, on screen the whole video
+# header: middle of the frame, on screen the whole video, no emoji
 CY = 920
 for i, line in enumerate(CAPTION):
-    spr = sprite_text(line, font('bootzy', 70), WHITE, shadow=14, pad=24)
-    top.insert(0, Overlay(0.0, t, spr, (W / 2, CY + i * 86), 'none', fade_out=False))
-w2 = sprite_text(CAPTION[-1], font('bootzy', 70), WHITE, shadow=14, pad=24).width - 48
-for k, ch in enumerate(CAPTION_EMOJI):          # one either side of the second line
-    side = -1 if k == 0 else 1
-    top.insert(0, Overlay(0.0, t, sticker(ch, 80), (W / 2 + side * (w2 / 2 + 52), CY + 86), 'none',
-                          6 * side, fade_out=False))
+    top.insert(0, Overlay(0.0, t, sprite_text(line, font('bootzy', 70), WHITE, shadow=14, pad=24),
+                          (W / 2, CY + i * 86), 'none', fade_out=False))
 
 print(f'total {t:.1f}s, {len(shots)} shots')
 render(shots, top, [], [], OUT, total=t)          # silent: trending sound goes on in TikTok
