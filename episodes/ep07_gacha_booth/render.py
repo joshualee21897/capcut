@@ -34,14 +34,15 @@ add('IMG_9899.MOV', 5.2, 10.0, speed=1.5, zoom=(1.0, 1.06))
 # 2. the 5 frame designs
 add('IMG_9916.MOV', 1.8, 1.4, speed=1.3, trans='punch')
 # 3. timelapse from when we're already posing; zoomed so the feet stay out of the front
-add('IMG_9901.MOV', 3.6, 2.8, speed=1.3, zoom=(1.3, 1.3), pan=(0.5, 0.3), trans='punch')
+for k, (a_, b_) in enumerate([(0.95, 1.35), (3.75, 4.0), (4.35, 4.6), (5.6, 5.95), (6.4, 6.65), (6.95, 7.2)]):
+    add('IMG_9901.MOV', b_ - a_, a_, zoom=(1.3, 1.3), pan=(0.5, 0.3), trans='punch' if k == 0 else 'cut')   # held poses only
 # 4. "print my sheet" -> straight to the sheet in hand
 add('IMG_9903.MOV', 0.65, 0.5)
 add('IMG_9905.MOV', 1.6, 0.3)
 # 5. second spin -> hanafuda, held longer
 add('IMG_9912.MOV', 4.0, 6.6, trans='punch')
 # 6. countdown 2, 1 and the shot it took
-add('IMG_9913.MOV', 3.0, 6.4)
+add('IMG_9913.MOV', 3.0, 6.4, zoom=(1.45, 1.45), pan=(0.72, 0.6))   # tighter on the screen
 # 7. "print my sheet" -> straight to both sheets in hand
 add('IMG_9914.MOV', 0.85, 2.0)
 add('IMG_9917.MOV', 1.8, 0.4)
