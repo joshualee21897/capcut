@@ -269,3 +269,58 @@ def blocks2_frame(letter, out):
     paste(bg, head_sticker('rochelle', 270), (W / 2 - 300, 1265), -6)
     outlined(bg, (W // 2 + 90, 1420), f'{letter.lower()} is for...', font('bootzy', 92), (255, 255, 255), sw=5)
     bg.convert('RGB').save(out, quality=95)
+
+
+# ----------------------------------------------------------------------------- v3: title in blocks, sticker heads
+def head_sticker2(name, height):
+    """Head-only sticker: high-quality cut-out trimmed to an oval around the head (and hands / hat),
+    then a thick white sticker border + soft shadow."""
+    im = Image.open(HEADS + f'hq_{name}.png').convert('RGBA')
+    m = Image.new('L', im.size, 0)
+    g = ImageDraw.Draw(m)
+    if name == 'rochelle':
+        g.ellipse((400, 140, 990, 940), fill=255)                  # face + hands
+    else:
+        g.rectangle((170, 130, 750, 520), fill=255)                # full hat + face
+        g.ellipse((300, 360, 640, 810), fill=255)                  # chin + bandana
+    m = m.filter(ImageFilter.GaussianBlur(3))
+    a = Image.composite(im.split()[3], Image.new('L', im.size, 0), m).point(lambda v: 255 if v > 128 else 0)
+    im.putalpha(a.filter(ImageFilter.GaussianBlur(1.2)))
+    im = im.crop(a.getbbox())
+    pad = 60
+    c = Image.new('RGBA', (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
+    c.alpha_composite(im, (pad, pad))
+    ol = c.split()[3].point(lambda v: 255 if v > 60 else 0).filter(ImageFilter.MaxFilter(41)).filter(
+        ImageFilter.GaussianBlur(3)).point(lambda v: 255 if v > 110 else 0).filter(ImageFilter.GaussianBlur(1.5))
+    white = Image.new('RGBA', c.size, (255, 255, 255, 0))
+    white.putalpha(ol)
+    out = Image.new('RGBA', c.size, (0, 0, 0, 0))
+    out.alpha_composite(white)
+    out.alpha_composite(c)
+    out = out.resize((int(out.width * height / out.height), height), Image.LANCZOS)
+    return shadowed(out, blur=12, off=(8, 14), alpha=95)
+
+
+def block_row(bg, word, size, y, gap=10, tilt=3, seed=0):
+    rnd = random.Random(seed)
+    step = size + gap
+    for i, ch in enumerate(word):
+        paste(bg, toy_block(ch, size, TOY[(i + seed) % len(TOY)]), (W / 2 + (i - (len(word) - 1) / 2) * step, y),
+              rnd.uniform(-tilt, tilt))
+
+
+def blocks3_frame(letter, out, reveal=None, ch=None):
+    bg = sky()
+    block_row(bg, 'absolutlee', 74, 300, gap=8, seed=0)
+    block_row(bg, 'DATES', 112, 450, gap=14, seed=2)
+    outlined(bg, (W // 2, 585), 'from a to z', font('bootzy', 70), (255, 255, 255), sw=5)
+    paste(bg, toy_block(letter.upper(), 350, TOY[ord(letter.upper()) % len(TOY)]), (W / 2 + 10, 905), -4)
+    paste(bg, head_sticker2('josh', 330), (W / 2 + 330, 770), 7)
+    paste(bg, head_sticker2('rochelle', 300), (W / 2 - 320, 1115), -7)
+    outlined(bg, (W // 2 + 40, 1290), 'is for...', font('bootzy', 84), (255, 255, 255), sw=5)
+    if reveal:
+        outlined(bg, (W // 2 - 40, 1395), reveal, font('bootzy', 84), BUTTER, sw=6)
+        if ch:
+            tw = font('bootzy', 84).getlength(reveal)
+            paste(bg, sticker(ch, 100), (W / 2 - 40 + tw / 2 + 80, 1380), 8)
+    bg.convert('RGB').save(out, quality=95)
