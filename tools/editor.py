@@ -290,6 +290,8 @@ class Overlay:
             if spr.height < sy1 - sy0:
                 cy = min(max(cy, sy0 + spr.height / 2), sy1 - spr.height / 2)
         x, y = int(cx - spr.width / 2), int(cy - spr.height / 2 + dy)
+        if x + spr.width <= 0 or y + spr.height <= 0 or x >= canvas.width or y >= canvas.height:
+            return                                       # fully off-screen (e.g. mid-drop): nothing to draw
         canvas.alpha_composite(spr, (max(x, 0), max(y, 0)),
                                (max(-x, 0), max(-y, 0)))
 
