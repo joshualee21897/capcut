@@ -324,3 +324,95 @@ def blocks3_frame(letter, out, reveal=None, ch=None):
             tw = font('bootzy', 84).getlength(reveal)
             paste(bg, sticker(ch, 100), (W / 2 - 40 + tw / 2 + 80, 1380), 8)
     bg.convert('RGB').save(out, quality=95)
+
+
+# ----------------------------------------------------------------------------- v4: reference-style blocks
+def toy_block2(ch, size, colour, side='left'):
+    """Flat vector toy block like the reference: no drop shadow, light-wood top, darker-wood side
+    (left or right, so a row reads in perspective), coloured border, off-white face, slab letter."""
+    d = int(size * 0.2)
+    top, sidec, edge = (243, 208, 152), (214, 160, 98), (190, 138, 80)
+    im = Image.new('RGBA', (size + d + 2, size + d + 2), (0, 0, 0, 0))
+    g = ImageDraw.Draw(im)
+    if side == 'left':
+        fx = d
+        g.polygon([(0, 0), (size, 0), (size + d, d), (d, d)], fill=top)
+        g.polygon([(0, 0), (d, d), (d, size + d), (0, size)], fill=sidec)
+        g.line([(0, 0), (d, d)], fill=edge, width=2)
+    else:
+        fx = 0
+        g.polygon([(d, 0), (size + d, 0), (size, d), (0, d)], fill=top)
+        g.polygon([(size, d), (size + d, 0), (size + d, size), (size, size + d)], fill=sidec)
+        g.line([(size, d), (size + d, 0)], fill=edge, width=2)
+    x0, y0, x1, y1 = fx, d, fx + size, d + size
+    g.rectangle((x0, y0, x1, y1), fill=colour)
+    bw = max(4, int(size * 0.1))
+    g.rectangle((x0 + bw, y0 + bw, x1 - bw, y1 - bw), fill=(253, 251, 246))
+    for yy in range(y0 + bw + 6, y1 - bw, max(4, size // 22)):                 # faint paper texture
+        g.line((x0 + bw + 3, yy, x1 - bw - 3, yy), fill=(236, 234, 228), width=1)
+    f = ImageFont_truetype(SLAB, int(size * 0.6))
+    g.text(((x0 + x1) / 2, (y0 + y1) / 2 + size * 0.02), ch, font=f, fill=colour, anchor='mm')
+    # very soft contact shadow only
+    out = Image.new('RGBA', (im.width + 30, im.height + 30), (0, 0, 0, 0))
+    sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    sh.putalpha(im.split()[3].point(lambda v: v * 40 // 255))
+    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)), (15, 21))
+    out.alpha_composite(im, (15, 15))
+    return out
+
+
+def block_row2(bg, word, size, y, seed=0):
+    """Blocks set side by side, touching, small tilts and a slight wave, like the reference."""
+    rnd = random.Random(seed)
+    n = len(word)
+    step = size * 1.06
+    for i, ch in enumerate(word):
+        side = 'left' if i < (n - 1) / 2 else 'right'
+        spr = toy_block2(ch, size, TOY[(i + seed) % len(TOY)], side)
+        paste(bg, spr, (W / 2 + (i - (n - 1) / 2) * step, y + rnd.uniform(-5, 5)), rnd.uniform(-5, 5))
+
+
+def head_sticker3(name, height):
+    """Head sticker following the real silhouette (hair / hat), trimmed just below the hands / bandana."""
+    im = Image.open(HEADS + f'hq_{name}.png').convert('RGBA')
+    m = Image.new('L', im.size, 0)
+    g = ImageDraw.Draw(m)
+    if name == 'rochelle':
+        # bust cut: hair silhouette on the sides, flat cut just below the hands, shoulder/arm left out
+        g.polygon([(340, 90), (1070, 90), (1070, 930), (440, 930), (440, 560), (340, 520)], fill=255)
+    else:
+        g.rectangle((170, 130, 750, 520), fill=255)
+        g.ellipse((300, 360, 640, 810), fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(3))
+    a = Image.composite(im.split()[3], Image.new('L', im.size, 0), m).point(lambda v: 255 if v > 128 else 0)
+    a = a.filter(ImageFilter.MinFilter(15)).filter(ImageFilter.MaxFilter(15))      # drop stray strands
+    im.putalpha(a.filter(ImageFilter.GaussianBlur(1.2)))
+    im = im.crop(a.getbbox())
+    pad = 60
+    c = Image.new('RGBA', (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
+    c.alpha_composite(im, (pad, pad))
+    ol = c.split()[3].point(lambda v: 255 if v > 60 else 0).filter(ImageFilter.MaxFilter(41)).filter(
+        ImageFilter.GaussianBlur(4)).point(lambda v: 255 if v > 110 else 0).filter(ImageFilter.GaussianBlur(1.5))
+    white = Image.new('RGBA', c.size, (255, 255, 255, 0))
+    white.putalpha(ol)
+    out = Image.new('RGBA', c.size, (0, 0, 0, 0))
+    out.alpha_composite(white)
+    out.alpha_composite(c)
+    out = out.resize((int(out.width * height / out.height), height), Image.LANCZOS)
+    return shadowed(out, blur=10, off=(4, 8), alpha=55)
+
+
+def blocks4_frame(letter, out, reveal=None):
+    bg = sky()
+    block_row2(bg, 'absolutlee', 76, 300, seed=0)
+    block_row2(bg, 'DATES', 116, 445, seed=2)
+    outlined(bg, (W // 2, 590), 'from a to z', font('bootzy', 70), (255, 255, 255), sw=5)
+    big = toy_block2(letter.upper(), 330, TOY[ord(letter.upper()) % len(TOY)], 'left')
+    paste(bg, big, (W / 2 + 30, 880), -3)
+    paste(bg, head_sticker3('josh', 320), (W / 2 + 335, 745), 7)
+    paste(bg, head_sticker3('rochelle', 290), (W / 2 - 330, 1000), -7)
+    outlined(bg, (W // 2 + 40, 1132), 'is for...', font('bootzy', 80), (255, 255, 255), sw=5)
+    if reveal:
+        for i, line in enumerate(reveal):
+            outlined(bg, (W // 2, 1255 + i * 118), line, font('bootzy', 128), BUTTER, sw=7)
+    bg.convert('RGB').save(out, quality=95)
