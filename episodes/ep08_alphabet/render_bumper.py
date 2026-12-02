@@ -61,26 +61,53 @@ row_static('DATES', 116, 445, 2)
 ov.append(Overlay(0, TOTAL, text_sprite('from a to z', 70, (255, 255, 255), 5), (W / 2, 590), 'none',
                   safe=False, fade_out=False))
 
-# heads: a 2-frame sticker GIF, swapping every 0.5 s (frame B = second expression; placeholder until filmed)
+# us: photo-booth GIF frames as one couple sticker, swapping every 0.5 s (same crop so nothing jumps)
 SWAP = 0.5
-HEADS = {'josh': ((W / 2 + 335, 745), 320, 7), 'rochelle': ((W / 2 - 330, 1000), 290, -7)}
-for name, (pos, h, ang) in HEADS.items():
-    a = rot(B.head_sticker3(name, h), ang)
-    b_path = os.path.join(B.HEADS, f'hq_{name}_b.png')
-    b = rot(B.head_sticker3(name + '_b', h), -ang) if os.path.exists(b_path) else rot(B.head_sticker3(name, int(h * 1.04)), -ang)
-    k, t = (0 if name == 'josh' else 1), 0.0                 # offset the two so they don't swap in sync
-    while t < TOTAL:
-        ov.append(Overlay(t, min(t + SWAP, TOTAL), a if k % 2 == 0 else b, pos, 'none', safe=False,
-                          fade_out=False))
-        t += SWAP
-        k += 1
+CUTS = [f'/home/user/footage_alpha/frames/cut{i}.png' for i in range(1, 5)]
+
+
+def couple_stickers(height):
+    ims = [Image.open(p).convert('RGBA') for p in CUTS]
+    box = ims[0].getbbox()
+    for im in ims[1:]:
+        b = im.getbbox()
+        box = (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
+    out = []
+    for im in ims:
+        im = im.crop(box)
+        a = im.split()[3].point(lambda v: 255 if v > 128 else 0).filter(ImageFilter.MinFilter(5)).filter(
+            ImageFilter.MaxFilter(5))
+        im.putalpha(a.filter(ImageFilter.GaussianBlur(1)))
+        im = im.resize((int(im.width * 2), int(im.height * 2)), Image.LANCZOS)        # outline at 2x, cleaner
+        pad = 50
+        c = Image.new('RGBA', (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
+        c.alpha_composite(im, (pad, pad))
+        ol = c.split()[3].point(lambda v: 255 if v > 60 else 0).filter(ImageFilter.MaxFilter(33)).filter(
+            ImageFilter.GaussianBlur(4)).point(lambda v: 255 if v > 110 else 0).filter(ImageFilter.GaussianBlur(1.5))
+        white = Image.new('RGBA', c.size, (255, 255, 255, 0))
+        white.putalpha(ol)
+        st = Image.new('RGBA', c.size, (0, 0, 0, 0))
+        st.alpha_composite(white)
+        st.alpha_composite(c)
+        st = st.resize((int(st.width * height / st.height), height), Image.LANCZOS)
+        out.append(rot(B.shadowed(st, blur=10, off=(4, 8), alpha=55), 4))
+    return out
+
+
+frames = couple_stickers(360)
+k, t = 0, 0.0
+while t < TOTAL:
+    ov.append(Overlay(t, min(t + SWAP, TOTAL), frames[k % len(frames)], (W / 2 + 215, 900), 'none', safe=False,
+                      fade_out=False))
+    t += SWAP
+    k += 1
 
 # the only animation: the episode letter falls, then "is for...", then the date
 LAND = 0.25
-big = rot(B.toy_block2(LETTER.upper(), 330, B.TOY[ord(LETTER.upper()) % len(B.TOY)], 'left'), -3)
-ov.append(Overlay(LAND, TOTAL, big, (W / 2 + 30, 880), 'drop', safe=False, fade_out=False))
+big = rot(B.toy_block2(LETTER.upper(), 290, B.TOY[ord(LETTER.upper()) % len(B.TOY)], 'left'), -3)
+ov.append(Overlay(LAND, TOTAL, big, (W / 2 - 215, 890), 'drop', safe=False, fade_out=False))
 hit('thud', LAND + 0.32, 0.6)
-ov.append(Overlay(LAND + 0.75, TOTAL, text_sprite('is for...', 80, (255, 255, 255), 5), (W / 2 + 40, 1132),
+ov.append(Overlay(LAND + 0.75, TOTAL, text_sprite('is for...', 80, (255, 255, 255), 5), (W / 2, 1132),
                   'pop', safe=False, fade_out=False))
 hit('tick', LAND + 0.75, 0.4)
 size = 128
