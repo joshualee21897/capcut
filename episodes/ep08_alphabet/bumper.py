@@ -377,7 +377,7 @@ def head_sticker3(name, height):
     im = Image.open(HEADS + f'hq_{name}.png').convert('RGBA')
     m = Image.new('L', im.size, 0)
     g = ImageDraw.Draw(m)
-    if name == 'rochelle':
+    if name.startswith('rochelle'):
         # bust cut: hair silhouette on the sides, flat cut just below the hands, shoulder/arm left out
         g.polygon([(340, 90), (1070, 90), (1070, 930), (440, 930), (440, 560), (340, 520)], fill=255)
     else:
