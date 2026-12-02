@@ -175,3 +175,97 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     blocks_frame(L, f'{OUT}/alphabet_blocks_{L.upper()}.jpg')
     magnets_frame(L, f'{OUT}/alphabet_magnets_{L.upper()}.jpg')
+
+
+# ----------------------------------------------------------------------------- v2: toy blocks on a cloud sky
+SLAB = os.path.join(os.path.dirname(__file__), '..', '..', 'fonts', 'AlfaSlabOne-Regular.ttf')
+SKY = (152, 222, 252)
+TOY = [(228, 52, 48), (250, 196, 40), (52, 138, 220), (246, 140, 40), (140, 92, 200), (70, 170, 90), (238, 110, 170)]
+
+
+def sky():
+    """Toy Story style wallpaper: flat-bottomed white clouds on light blue, staggered rows."""
+    bg = Image.new('RGBA', (W, H), SKY + (255,))
+    g = ImageDraw.Draw(bg)
+
+    def cloud(x, y, s):                              # x, y = bottom-left; s = width
+        h = s * 0.62
+        g.rounded_rectangle((x, y - s * 0.16, x + s, y), s * 0.08, fill='white')
+        g.ellipse((x + s * 0.12, y - h * 0.62, x + s * 0.48, y - h * 0.02), fill='white')       # left puff
+        g.ellipse((x + s * 0.30, y - h, x + s * 0.80, y - h * 0.05), fill='white')              # big top puff
+        g.ellipse((x + s * 0.62, y - h * 0.55, x + s * 0.98, y - h * 0.02), fill='white')       # right puff
+    rnd = random.Random(3)
+    for r, y in enumerate(range(120, H + 200, 190)):
+        off = 0 if r % 2 else 260
+        for k, x in enumerate(range(-200 + off, W + 200, 520)):
+            big = (r + k) % 2 == 0
+            cloud(x + rnd.randint(-30, 30), y + rnd.randint(-15, 15), 190 if big else 100)
+    return bg
+
+
+def toy_block(ch, size, colour, angle=0):
+    """Wooden alphabet block like the reference: coloured border, white face, slab-serif letter.
+    Oblique view: the back of the block is up-left, so wood shows on the top and left side."""
+    d = int(size * 0.18)
+    wood_t, wood_s = (240, 200, 136), (208, 154, 94)
+    im = Image.new('RGBA', (size + d, size + d), (0, 0, 0, 0))
+    g = ImageDraw.Draw(im)
+    g.polygon([(0, 0), (size, 0), (size + d, d), (d, d)], fill=wood_t)                    # top
+    g.polygon([(0, 0), (d, d), (d, size + d), (0, size)], fill=wood_s)                    # left side
+    g.rectangle((d, d, size + d - 1, size + d - 1), fill=colour)                          # front
+    bw = int(size * 0.13)
+    g.rectangle((d + bw, d + bw, size + d - 1 - bw, size + d - 1 - bw), fill=(252, 250, 244))
+    f = ImageFont_truetype(SLAB, int(size * 0.6))
+    g.text((d + size / 2, d + size / 2 + size * 0.02), ch, font=f, fill=colour, anchor='mm')
+    out = shadowed(im, blur=10, off=(8, 14), alpha=90)
+    return out.rotate(angle, resample=Image.BICUBIC, expand=True) if angle else out
+
+
+def outlined(bg, xy, s, f, fill, stroke=(34, 84, 150), sw=6):
+    """Text with a navy outline + soft shadow so it reads on the light sky."""
+    sh = Image.new('RGBA', bg.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).text((xy[0] + 4, xy[1] + 8), s, font=f, fill=(20, 50, 100, 140), anchor='mm',
+                            stroke_width=sw, stroke_fill=(20, 50, 100, 140))
+    bg.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
+    ImageDraw.Draw(bg).text(xy, s, font=f, fill=fill, anchor='mm', stroke_width=sw, stroke_fill=stroke)
+
+
+def ImageFont_truetype(p, s):
+    from PIL import ImageFont
+    return ImageFont.truetype(p, s)
+
+
+def head_sticker(name, height):
+    """Face cut-out (head only) with a white sticker outline."""
+    im = Image.open(HEADS + f'cut_{name}.png').convert('RGBA')
+    crop = {'rochelle': (70, 60, 420, 300), 'josh': (85, 60, 285, 290)}[name]
+    im = im.crop(crop)
+    a = im.split()[3].point(lambda v: 255 if v > 120 else 0)
+    if name == 'josh':
+        ImageDraw.Draw(a).rectangle((138, 168, im.width, im.height), fill=0)
+    im.putalpha(a)
+    im = im.resize((int(im.width * height / im.height), height), Image.LANCZOS)
+    pad = 26
+    c = Image.new('RGBA', (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
+    c.alpha_composite(im, (pad, pad))
+    ol = c.split()[3].filter(ImageFilter.MaxFilter(17)).filter(ImageFilter.GaussianBlur(1.5))
+    white = Image.new('RGBA', c.size, (255, 255, 255, 0))
+    white.putalpha(ol)
+    out = Image.new('RGBA', c.size, (0, 0, 0, 0))
+    out.alpha_composite(white)
+    out.alpha_composite(c)
+    return shadowed(out, blur=12, off=(8, 14), alpha=90)
+
+
+def blocks2_frame(letter, out):
+    bg = sky()
+    outlined(bg, (W // 2, 340), TITLE[0], font('bootzy', 136), BUTTER)
+    s = 120
+    for i, ch in enumerate('DATES'):
+        paste(bg, toy_block(ch, s, TOY[i % len(TOY)]), (W / 2 + (i - 2) * (s + 16), 510), [-4, 3, -2, 4, -3][i])
+    outlined(bg, (W // 2, 650), 'from a to z', font('bootzy', 72), (255, 255, 255), sw=5)
+    paste(bg, toy_block(letter.upper(), 360, TOY[ord(letter.upper()) % len(TOY)]), (W / 2 + 20, 990), -4)
+    paste(bg, head_sticker('josh', 320), (W / 2 + 335, 790), 7)
+    paste(bg, head_sticker('rochelle', 270), (W / 2 - 300, 1265), -6)
+    outlined(bg, (W // 2 + 90, 1420), f'{letter.lower()} is for...', font('bootzy', 92), (255, 255, 255), sw=5)
+    bg.convert('RGB').save(out, quality=95)
