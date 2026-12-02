@@ -90,14 +90,14 @@ def couple_stickers(height):
         st.alpha_composite(white)
         st.alpha_composite(c)
         st = st.resize((int(st.width * height / st.height), height), Image.LANCZOS)
-        out.append(rot(B.shadowed(st, blur=10, off=(4, 8), alpha=55), 4))
+        out.append(rot(B.shadowed(st, blur=10, off=(4, 8), alpha=55), 2))
     return out
 
 
-frames = couple_stickers(360)
+frames = couple_stickers(390)
 k, t = 0, 0.0
 while t < TOTAL:
-    ov.append(Overlay(t, min(t + SWAP, TOTAL), frames[k % len(frames)], (W / 2 + 215, 900), 'none', safe=False,
+    ov.append(Overlay(t, min(t + SWAP, TOTAL), frames[k % len(frames)], (W / 2, 1560), 'none', safe=False,
                       fade_out=False))
     t += SWAP
     k += 1
@@ -105,15 +105,15 @@ while t < TOTAL:
 # the only animation: the episode letter falls, then "is for...", then the date
 LAND = 0.25
 big = rot(B.toy_block2(LETTER.upper(), 290, B.TOY[ord(LETTER.upper()) % len(B.TOY)], 'left'), -3)
-ov.append(Overlay(LAND, TOTAL, big, (W / 2 - 215, 890), 'drop', safe=False, fade_out=False))
+ov.append(Overlay(LAND, TOTAL, big, (W / 2, 870), 'drop', safe=False, fade_out=False))
 hit('thud', LAND + 0.32, 0.6)
-ov.append(Overlay(LAND + 0.75, TOTAL, text_sprite('is for...', 80, (255, 255, 255), 5), (W / 2, 1132),
+ov.append(Overlay(LAND + 0.75, TOTAL, text_sprite('is for...', 80, (255, 255, 255), 5), (W / 2, 1105),
                   'pop', safe=False, fade_out=False))
 hit('tick', LAND + 0.75, 0.4)
 size = 128
 while font('bootzy', size).getlength(REVEAL) > 860:
     size -= 2
-ov.append(Overlay(LAND + 1.3, TOTAL, text_sprite(REVEAL, size, BUTTER, 7), (W / 2, 1265), 'bounce', safe=False,
+ov.append(Overlay(LAND + 1.3, TOTAL, text_sprite(REVEAL, size, BUTTER, 7), (W / 2, 1225), 'bounce', safe=False,
                   fade_out=False))
 hit('ding', LAND + 1.3, 0.5)
 
