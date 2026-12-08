@@ -6,7 +6,7 @@ import os, sys
 HERE = os.path.dirname(__file__)
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'tools'))
 sys.path.insert(0, HERE)
-os.environ.setdefault('EDIT_LOOK', 'mid_warm')
+os.environ.setdefault('EDIT_LOOK', 'vivid')         # coloured light shows: don't neutralise the colour
 from editor import *          # noqa
 from header import header_layer
 

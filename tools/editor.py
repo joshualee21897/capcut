@@ -56,6 +56,9 @@ LOOKS = {
                 curve="0/0.035 0.25/0.245 0.5/0.505 0.75/0.765 1/0.975", vignette=0.18),
     'mid_warm': dict(luma=0.51, sat=0.28, sat_rng=(0.82, 1.3), contrast=1.02, wb=0.8, warmth=0.8, grain=0, clean=True,   # strong per-clip matching, then one shared warmth
                      curve="0/0.035 0.25/0.245 0.5/0.505 0.75/0.765 1/0.975", vignette=0.18),
+    'vivid': dict(luma=0.40, sat=0.46, sat_rng=(1.08, 1.5), contrast=1.10, wb=0.0, warmth=0.0, grain=0, clean=True,
+                  gamma_rng=(0.9, 1.15),               # light shows / coloured lighting: keep the colour, keep blacks deep
+                  curve="0/0.0 0.2/0.17 0.5/0.5 0.8/0.84 1/1", vignette=0.12),
     'light': dict(luma=0.56, sat=0.24, sat_rng=(0.78, 1.0), contrast=0.96,
                   curve="0/0.075 0.25/0.30 0.5/0.56 0.75/0.80 1/0.97", vignette=0.15),
 }
@@ -86,7 +89,7 @@ def _grade(src, ss, pre):
     mx, mn = a.max(1), a.min(1)
     sat = float(np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-3), 0).mean())
     L = LOOKS[LOOK]
-    gamma = float(np.clip(np.log(max(luma, 0.05)) / np.log(L['luma']), 0.85, 1.4))
+    gamma = float(np.clip(np.log(max(luma, 0.05)) / np.log(L['luma']), *L.get('gamma_rng', (0.85, 1.4))))
     satf = float(np.clip(L['sat'] / max(sat, 0.05), *L['sat_rng']))
     return (f'colorchannelmixer=rr={gains[0]:.3f}:gg={gains[1]:.3f}:bb={gains[2]:.3f},'
             f'eq=contrast={L["contrast"]}:gamma={gamma:.3f}:saturation={satf:.3f}')
