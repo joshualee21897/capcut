@@ -32,7 +32,7 @@ shots, t = [], 0.0
 for k, (c, ss, d) in enumerate(CLIPS):
     shots.append(Shot(F + c + '.MOV', d, ss, zoom=(1.0, 1.05), trans='cut'))
     t += d
-hdr, _ = header_layer(cy=1185)     # just below centre: clear of the globe text and members
+hdr, _ = header_layer(cy=570)      # upper third: clear of the end-card title
 top = [Overlay(0, t, hdr, (0, 0), 'none', full=True, fade_out=False)]
 print(f'total {t:.1f}s, {len(shots)} shots')
 render(shots, top, [], [], OUT, total=t)
