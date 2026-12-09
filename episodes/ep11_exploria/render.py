@@ -15,8 +15,11 @@ D = 0.85
 NERD, FAN = ('wildlife nerd', '🦕', BUTTER), ('kpop fan mode', '💜', WHITE)
 PAIRS = [('7921', 1.5, NERD), ('0405', 0.6, FAN),       # t-rex -> lightstick vs the big screen
          ('7648', 2.0, NERD), ('0414', 9.5, FAN),       # jellyfish ocean -> floating purple orbs
+         ('7925', 1.5, NERD), ('0432', 0.8, FAN),       # long panoramic dinosaur screen -> giant disco sphere
          ('7903', 5.0, NERD), ('0428', 1.5, FAN),       # galaxy globe -> same globe: the members
          ('7932', 5.0, NERD), ('0416', 2.0, FAN),       # northern lights -> same aurora room, lightstick
+         ('7929', 0.3, NERD), ('0413', 0.4, FAN),       # tiger screen (before it fades out at 1.5s) -> lightstick glowing
+         ('7930', 2.3, NERD), ('0435', 3.8, FAN),       # jungle screen -> projection wall
          ('7912', 3.0, NERD), ('0429', 8.0, FAN),       # cave-fish floor -> josh with the glowing balls
          ('7938', 0.2, NERD), ('0431', 16.2, FAN)]      # snowy mountains -> sign lights up red
 
@@ -32,7 +35,7 @@ def label(s, ch, col):
     return out
 
 
-MODE = os.environ.get('LABELS', 'A')          # A: one fixed line, nothing switches | B: both labels, active one lit
+MODE = os.environ.get('LABELS', 'B')          # A: one fixed line, nothing switches | B: both labels, active one lit
 for c, ss, who in PAIRS:
     shots.append(Shot(F + c + '.MOV', D, ss, zoom=(1.0, 1.05)))
     t += D
