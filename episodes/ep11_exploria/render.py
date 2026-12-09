@@ -26,12 +26,17 @@ PAIRS = [('7921', 1.5, NERD), ('0405', 0.6, FAN),       # t-rex -> lightstick vs
 shots, top, t = [], [], 0.0
 
 
-def label(s, ch, col):
-    spr = sprite_text(s, font('bootzy', 60), col, shadow=12, pad=20)
-    e = sticker(ch, 70, 5)
-    out = Image.new('RGBA', (spr.width + e.width - 20, max(spr.height, e.height)), (0, 0, 0, 0))
+HEADER = sprite_text('one date, two personalities', font('bootzy', 66), WHITE, shadow=14, pad=20)
+HEADER_W = HEADER.width - 40                                  # visible text width (minus padding)
+
+
+def label(s, ch, col, size=40):
+    """Public Sans label with a plain (un-outlined) iOS emoji."""
+    spr = sprite_text(s, font('caption', size), col, shadow=8, pad=12)
+    e = emoji(ch, int(size * 1.1))
+    out = Image.new('RGBA', (spr.width + e.width + 2, max(spr.height, e.height)), (0, 0, 0, 0))
     out.alpha_composite(spr, (0, (out.height - spr.height) // 2))
-    out.alpha_composite(e, (spr.width - 20, (out.height - e.height) // 2))
+    out.alpha_composite(e, (spr.width - 2, (out.height - e.height) // 2))
     return out
 
 
@@ -49,8 +54,13 @@ if MODE == 'A':
     row.alpha_composite(b, (a.width + x.width - 10, (row.height - b.height) // 2))
     top.append(Overlay(0, t, row, (W / 2, 470), 'none', fade_out=False))
 else:
-    def pair_row(active):
-        a, b = label('wildlife nerd', '🦕', BUTTER), label('kpop fan mode', '💜', WHITE)
+    def pair_row(active, size=40):
+        while True:
+            a, b = label('wildlife nerd', '🦕', BUTTER, size), label('kpop fan mode', '💜', WHITE, size)
+            gap = int(size * 0.8)
+            if a.width + b.width + gap - 24 <= HEADER_W or size <= 24:
+                break
+            size -= 1
         def dim(im, on):
             if on:
                 return im
@@ -58,18 +68,18 @@ else:
             im.putalpha(im.split()[3].point(lambda v: v * 35 // 100))
             return im
         a, b = dim(a, active == NERD), dim(b, active == FAN)
-        row = Image.new('RGBA', (a.width + b.width + 30, max(a.height, b.height)), (0, 0, 0, 0))
+        row = Image.new('RGBA', (a.width + b.width + gap, max(a.height, b.height)), (0, 0, 0, 0))
         row.alpha_composite(a, (0, (row.height - a.height) // 2))
-        row.alpha_composite(b, (a.width + 30, (row.height - b.height) // 2))
+        row.alpha_composite(b, (a.width + gap, (row.height - b.height) // 2))
         return row
     rows = {NERD: pair_row(NERD), FAN: pair_row(FAN)}
     tt = 0.0
     for c, ss, who in PAIRS:
-        top.append(Overlay(tt, tt + D, rows[who], (W / 2, 470), 'none', fade_out=False))
+        top.append(Overlay(tt, tt + D, rows[who], (W / 2, 458), 'none', fade_out=False))
         tt += D
 
 # header stays on screen the whole time
-top.insert(0, Overlay(0, t, sprite_text('one date, two personalities', font('bootzy', 66), WHITE, shadow=14, pad=20),
+top.insert(0, Overlay(0, t, HEADER,
                       (W / 2, 380), 'none', fade_out=False))
 print(f'total {t:.1f}s, {len(shots)} shots')
 render(shots, top, [], [], OUT, total=t)          # silent: trending sound goes on in TikTok
