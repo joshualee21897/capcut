@@ -1,5 +1,6 @@
 """AbsolutLEE: Exploria at Mandai - 'one date, two personalities' (wildlife nerd vs kpop fan mode).
-Match-cut pairs (same globe / same aurora room in both moods), split-screen ending. Text only, exported silent.
+Match-cut pairs (same globe / same aurora room in both moods). Text only, exported silent.
+LABELS=A: one fixed 'wildlife nerd x kpop fan' line | LABELS=B: both labels shown, the active one lit.
 usage: EDIT_SCALE=1 python3 episodes/ep11_exploria/render.py [out.mp4]
 """
 import os, sys
@@ -14,7 +15,7 @@ D = 0.85
 NERD, FAN = ('wildlife nerd', '🦕', BUTTER), ('kpop fan mode', '💜', WHITE)
 PAIRS = [('7921', 1.5, NERD), ('0405', 0.6, FAN),       # t-rex -> lightstick vs the big screen
          ('7648', 2.0, NERD), ('0414', 9.5, FAN),       # jellyfish ocean -> floating purple orbs
-         ('7903', 5.0, NERD), ('0423', 10.0, FAN), ('0428', 1.5, FAN),   # galaxy globe -> same globe: BTS, members
+         ('7903', 5.0, NERD), ('0428', 1.5, FAN),       # galaxy globe -> same globe: the members
          ('7932', 5.0, NERD), ('0416', 2.0, FAN),       # northern lights -> same aurora room, lightstick
          ('7912', 3.0, NERD), ('0429', 8.0, FAN),       # cave-fish floor -> josh with the glowing balls
          ('7938', 0.2, NERD), ('0431', 16.2, FAN)]      # snowy mountains -> sign lights up red
@@ -31,36 +32,41 @@ def label(s, ch, col):
     return out
 
 
-LAB = {NERD: label(*NERD), FAN: label(*FAN)}
+MODE = os.environ.get('LABELS', 'A')          # A: one fixed line, nothing switches | B: both labels, active one lit
 for c, ss, who in PAIRS:
     shots.append(Shot(F + c + '.MOV', D, ss, zoom=(1.0, 1.05)))
-    top.append(Overlay(t, t + D, LAB[who], (W / 2, 480), 'pop', fade_out=False))
     t += D
 
-# ending: split screen - dinosaur on top, the BTS globe below, "why not both"
-def grab(c, ss):
-    p = CACHE / f'xpl_{c}_{ss}.png'
-    if not p.exists():
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ss), '-i', F + c + '.MOV', '-frames:v', '1', str(p)],
-                       check=True)
-    return Image.open(p).convert('RGB')
-
-
-split = CACHE / 'xpl_split.png'
-im = Image.new('RGB', (W, H), (255, 255, 255))
-im.paste(ImageOps.fit(grab('7921', 2.6), (W, H // 2 - 8), Image.LANCZOS, centering=(0.5, 0.35)), (0, 0))
-im.paste(ImageOps.fit(grab('0428', 25.0), (W, H // 2 - 8), Image.LANCZOS, centering=(0.5, 0.2)), (0, H // 2 + 8))
-im.save(split)
-e0 = t
-shots.append(Shot(str(split), 2.4, zoom=(1.0, 1.04), trans='punch'))
-t += 2.4
-top.append(Overlay(e0 + 0.1, t, LAB[NERD], (W / 2, 300), 'pop', fade_out=False))
-top.append(Overlay(e0 + 0.3, t, LAB[FAN], (W / 2, 1100), 'pop', fade_out=False))
-top.append(Overlay(e0 + 0.7, t, sprite_text('why not both', font('bootzy', 110), BUTTER, shadow=16, pad=24),
-                   (W / 2, H / 2), 'bounce', fade_out=False))
+if MODE == 'A':
+    a, b = label('wildlife nerd', '🦕', BUTTER), label('kpop fan', '💜', WHITE)
+    x = sprite_text('x', font('bootzy', 52), WHITE, shadow=10, pad=16)
+    row = Image.new('RGBA', (a.width + x.width + b.width - 10, max(a.height, b.height)), (0, 0, 0, 0))
+    row.alpha_composite(a, (0, (row.height - a.height) // 2))
+    row.alpha_composite(x, (a.width - 5, (row.height - x.height) // 2))
+    row.alpha_composite(b, (a.width + x.width - 10, (row.height - b.height) // 2))
+    top.append(Overlay(0, t, row, (W / 2, 470), 'none', fade_out=False))
+else:
+    def pair_row(active):
+        a, b = label('wildlife nerd', '🦕', BUTTER), label('kpop fan mode', '💜', WHITE)
+        def dim(im, on):
+            if on:
+                return im
+            im = im.copy()
+            im.putalpha(im.split()[3].point(lambda v: v * 35 // 100))
+            return im
+        a, b = dim(a, active == NERD), dim(b, active == FAN)
+        row = Image.new('RGBA', (a.width + b.width + 30, max(a.height, b.height)), (0, 0, 0, 0))
+        row.alpha_composite(a, (0, (row.height - a.height) // 2))
+        row.alpha_composite(b, (a.width + 30, (row.height - b.height) // 2))
+        return row
+    rows = {NERD: pair_row(NERD), FAN: pair_row(FAN)}
+    tt = 0.0
+    for c, ss, who in PAIRS:
+        top.append(Overlay(tt, tt + D, rows[who], (W / 2, 470), 'none', fade_out=False))
+        tt += D
 
 # header stays on screen the whole time
-top.insert(0, Overlay(0, e0, sprite_text('one date, two personalities', font('bootzy', 66), WHITE, shadow=14, pad=20),
+top.insert(0, Overlay(0, t, sprite_text('one date, two personalities', font('bootzy', 66), WHITE, shadow=14, pad=20),
                       (W / 2, 380), 'none', fade_out=False))
 print(f'total {t:.1f}s, {len(shots)} shots')
 render(shots, top, [], [], OUT, total=t)          # silent: trending sound goes on in TikTok
