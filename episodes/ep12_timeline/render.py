@@ -15,8 +15,9 @@ LINES = ['first convo: 23/10/23',
          'tying the knot: 17/7/27',
          "it's now 10/12/26"]
 FONT = os.environ.get('TL_FONT', 'bootzy')
-f = font('bootzy', 58) if FONT == 'bootzy' else font('caption', 50)      # bootzy (brand) or public sans
-LH = 68 if FONT == 'bootzy' else 64
+f = font('bootzy', 60) if FONT == 'bootzy' else font('caption', 50)      # bootzy (brand) or public sans
+LH = 72 if FONT == 'bootzy' else 64
+FILL = BUTTER if FONT == 'bootzy' else (255, 255, 255)
 
 
 def list_layer(cy):
@@ -27,9 +28,16 @@ def list_layer(cy):
     for i, s in enumerate(LINES):
         ImageDraw.Draw(sh).text((W / 2 + 2, y0 + i * LH + 4), s, font=f, fill=(0, 0, 0, 150), anchor='mm',
                                 stroke_width=3, stroke_fill=(0, 0, 0, 150))
-        ImageDraw.Draw(im).text((W / 2, y0 + i * LH), s, font=f, fill=(255, 255, 255), anchor='mm')
+        ImageDraw.Draw(im).text((W / 2, y0 + i * LH), s, font=f, fill=FILL, anchor='mm')
     out = sh.filter(ImageFilter.GaussianBlur(9))
     out.alpha_composite(im)
+    if FONT == 'bootzy':                               # scattered iOS emojis, like the photo-strip album post
+        bb = im.getbbox()
+        for ch, (fx, fy), size, ang in [('💍', (-0.08, -0.16), 105, -12), ('💕', (1.06, -0.16), 100, 10),
+                                        ('🤍', (-0.17, 0.66), 85, -8), ('✨', (1.15, 0.60), 90, 8)]:
+            x = bb[0] + fx * (bb[2] - bb[0])
+            y = bb[1] + fy * (bb[3] - bb[1])
+            paste_emoji(out, ch, (x, y), size, ang)
     return out
 
 
