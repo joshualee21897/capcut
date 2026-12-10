@@ -41,7 +41,7 @@ class Shot:
 def _probe_color(src):
     r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=color_transfer',
                         '-of', 'csv=p=0', src], capture_output=True, text=True).stdout.strip()
-    return r
+    return r.split('\n')[0].strip().strip(',')            # some iPhone files print 'arib-std-b67,'
 
 
 # light film look (not vintage): soft lifted blacks, gentle highlight roll-off, warm highs / cool lows,
@@ -67,6 +67,8 @@ FILM = ("curves=all='0/0.035 0.25/0.24 0.5/0.5 0.75/0.765 1/0.97',"
         "vignette=angle=0.32,noise=alls=4:allf=t")
 
 
+TONEMAP_NATURAL = ('zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,'
+                   'zscale=t=bt709:m=bt709:r=tv,format=yuv420p,')     # EDIT_LOOK=none: HDR -> SDR only, no grade
 TONEMAP = ('zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,'
            'zscale=t=bt709:m=bt709:r=tv,format=yuv420p,')
 
@@ -108,19 +110,27 @@ def film_filter():
 
 def _proxy(shot):
     """Transcode the used part of a clip to OWxOH@30 H.264, tone-mapped (HDR) and colour-matched (cached)."""
-    key = hashlib.md5(f'v6|{LOOK}|{OW}|{shot.src}|{shot.ss}|{shot.dur}|{shot.speed}|{shot.freeze}'.encode()).hexdigest()[:12]
+    key = hashlib.md5(f'v9|{LOOK}|{OW}|{shot.src}|{shot.ss}|{shot.dur}|{shot.speed}|{shot.freeze}'.encode()).hexdigest()[:12]
     out = CACHE / f'{Path(shot.src).stem}_{key}.mp4'
     if out.exists():
         return out
-    pre = TONEMAP if _probe_color(shot.src) in ('arib-std-b67', 'smpte2084') else ''
-    eq = _grade(shot.src, shot.ss + min(shot.dur, 2) / 2, pre)
+    hdr = _probe_color(shot.src) in ('arib-std-b67', 'smpte2084')
+    if LOOK == 'none':                      # untouched footage: only convert HDR to SDR, no grade, no film look
+        pre = TONEMAP_NATURAL if hdr else ''
+        eq, film = 'null', 'null'
+    else:
+        pre = TONEMAP if hdr else ''
+        eq, film = _grade(shot.src, shot.ss + min(shot.dur, 2) / 2, pre), film_filter()
     sp = abs(shot.speed)
     src_len = 0.05 if shot.freeze else shot.dur * sp + 0.2
     rev = 'reverse,' if shot.speed < 0 else ''
     vf = (pre + rev + f'scale={OW}:{OH}:force_original_aspect_ratio=increase:flags=lanczos,crop={OW}:{OH},'
-          f'setpts=PTS/{sp},fps={FPS},{eq},{film_filter()}')
+          f'setpts=PTS/{sp},fps={FPS},{eq},{film}'
+          + (',setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709' if hdr else ''))   # tag as SDR after tone-mapping
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-ss', f'{shot.ss:.3f}', '-t', f'{src_len:.3f}', '-i', shot.src,
-                    '-vf', vf, '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', str(out)], check=True)
+                    '-vf', vf, '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16']
+                   + (['-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709'] if hdr else [])
+                   + [str(out)], check=True)
     return out
 
 
