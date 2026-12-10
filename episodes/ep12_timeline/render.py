@@ -14,8 +14,9 @@ LINES = ['first convo: 23/10/23',
          'got engaged: 24/10/26',
          'tying the knot: 17/7/27',
          "it's now 10/12/26"]
-f = font('bootzy', 58)      # absolutlee brand font
-LH = 68
+FONT = os.environ.get('TL_FONT', 'bootzy')
+f = font('bootzy', 58) if FONT == 'bootzy' else font('caption', 50)      # bootzy (brand) or public sans
+LH = 68 if FONT == 'bootzy' else 64
 
 
 def list_layer(cy):
