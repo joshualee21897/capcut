@@ -15,7 +15,7 @@ HOOK_PARTS = [('3171', 0.8, 5.2)]                     # mundane: lying on the sa
 M = 1.43
 MONTHS = [('january', '5647', 14.8), ('february', '6942', 38.6), ('march', '9554', 2.0), ('april', '1957', 3.0),
           ('may', '7863', 9.0), ('june', '0606', 38.4), ('july', '3459', 3.3), ('august', '7141', 3.5),
-          ('september', '0480', 12.0), ('october', '1401', 12.0), ('november', '7706', 3.0),
+          ('september', '9358', 2.3), ('october', '1401', 12.0), ('november', '7706', 3.0),
           ('december', '3003', 2.0)]
 TEXT_Y = int(os.environ.get('TEXT_Y', 430))       # 'a random day in:' starts on the hook's first line
 TEXT_Y_OVERRIDE = {}
