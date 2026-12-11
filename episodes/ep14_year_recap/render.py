@@ -11,13 +11,13 @@ F = '/home/user/footage_recap/IMG_'
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'renders/ep14_year_recap_preview.mp4'
 WHITE = (255, 255, 255)
 HOOK_D = 5.2
-HOOK_PARTS = [('3171', 0.8, 2.6), ('6218', 1.8, 2.6)]   # mundane: lying on the sauna floor, then the mirror
+HOOK_PARTS = [('3171', 0.8, 5.2)]                     # mundane: lying on the sauna floor
 M = 1.43
 MONTHS = [('january', '5647', 14.8), ('february', '6942', 38.6), ('march', '9554', 2.0), ('april', '1957', 3.0),
           ('may', '7863', 9.0), ('june', '0606', 38.4), ('july', '3459', 3.3), ('august', '7141', 3.5),
           ('september', '0480', 12.0), ('october', '1401', 12.0), ('november', '7706', 3.0),
           ('december', '3003', 2.0)]
-TEXT_Y = int(os.environ.get('TEXT_Y', 720))       # a bit above the middle
+TEXT_Y = int(os.environ.get('TEXT_Y', 430))       # 'a random day in:' starts on the hook's first line
 TEXT_Y_OVERRIDE = {}
 ZOOM = {'may': ((2.3, 2.4), (0.53, 0.485))}         # jet ski is far away: zoom right in on it (4K source)
 
