@@ -8,6 +8,7 @@ os.environ.setdefault('EDIT_LOOK', 'none')
 from editor import *          # noqa
 
 F = '/home/user/footage_recap/IMG_'
+DEC = os.environ.get('DEC', 'bts')                 # bts: lightstick at BTS The City Arirang | salt: our cheers at Salt
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'renders/ep14_year_recap_preview.mp4'
 WHITE = (255, 255, 255)
 HOOK_D = 5.2
@@ -17,6 +18,8 @@ MONTHS = [('january', '5647', 14.8), ('february', '6942', 38.6), ('march', '9554
           ('may', '7863', 9.0), ('june', '0606', 38.4), ('july', '3459', 3.3), ('august', '7141', 3.5),
           ('september', '9358', 2.3), ('october', '1401', 12.0), ('november', '7706', 3.0),
           ('december', '3003', 2.0)]
+if DEC == 'salt':
+    MONTHS[-1] = ('december', '/home/user/footage_salt/IMG_0532', 3.8)
 TEXT_Y = int(os.environ.get('TEXT_Y', 430))       # 'a random day in:' starts on the hook's first line
 TEXT_Y_OVERRIDE = {}
 ZOOM = {'may': ((2.3, 2.4), (0.53, 0.485))}         # jet ski is far away: zoom right in on it (4K source)
@@ -38,7 +41,7 @@ t += HOOK_D
 small = txt('a random day in:', 50, WHITE)
 for name, clip, ss in MONTHS:
     z, pan = ZOOM.get(name, ((1.0, 1.04), (0.5, 0.5)))
-    shots.append(Shot(F + clip + '.MOV', M, ss, zoom=z, pan=pan))
+    shots.append(Shot((clip if clip.startswith('/') else F + clip) + '.MOV', M, ss, zoom=z, pan=pan))
     ty = TEXT_Y_OVERRIDE.get(name, TEXT_Y)
     top.append(Overlay(t, t + M, small, (W / 2, ty - 70), 'none', fade_out=False))
     top.append(Overlay(t, t + M, txt(name, 132, BUTTER), (W / 2, ty + 20), 'none', fade_out=False))
