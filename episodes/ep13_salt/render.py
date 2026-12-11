@@ -41,7 +41,11 @@ for k, (c, ss) in enumerate(CLIPS):
     d = END if k == len(CLIPS) - 1 else D
     shots.append(Shot(F + c + '.MOV', d, ss, zoom=(1.0, 1.04)))
     t += d
-hdr, _ = header_layer(['a beach date in singapore', 'that feels like we flew to bali'], cy=int(os.environ.get('HDR_Y', 1330)))     # lower middle: clear of faces and the SALT signs
+HY = int(os.environ.get('HDR_Y', 430))            # upper part of the frame, at eye level
+hdr, _ = header_layer(['a beach date in singapore', 'that feels like we flew to bali'], cy=HY)
+bb = hdr.getbbox()                                   # emoji pair, like the other absolutlee posts
+paste_emoji(hdr, '🌴', (bb[0] - 30, bb[1] - 26), 96, -10)
+paste_emoji(hdr, '✈️', (bb[2] + 46, bb[3] - 10), 96, 8)
 top = [Overlay(0, t, hdr, (0, 0), 'none', full=True, fade_out=False)]
 print(f'total {t:.1f}s, {len(shots)} shots')
 render(shots, top, [], [], OUT, total=t)          # silent: trending sound goes on in TikTok
