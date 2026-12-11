@@ -11,19 +11,31 @@ from header import header_layer
 
 F = '/home/user/footage_salt/IMG_'
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'renders/ep13_salt_preview.mp4'
-D = 0.8
-# ~20 s, the place + the experience (bali beach club feel); branded SALT signage shots left out
-CLIPS = [  # the vibe
-         ('0475', 0.6), ('0476', 0.3), ('0477', 0.2), ('0478', 0.6), ('0479', 0.6), ('0484', 0.5),
-         ('0490', 1.2), ('0496', 0.6),
-           # us
-         ('0494', 6.4), ('0480', 2.6),
-           # the beach + food
-         ('0511', 0.6), ('0512', 0.6), ('0514', 1.0), ('0515', 1.0), ('0516', 0.4), ('0520', 0.8),
-         ('0532', 5.1), ('0532', 8.6),
-           # sunset
-         ('0519', 1.0), ('0530', 0.8), ('0577', 1.2), ('0584', 0.8), ('0587', 2.0), ('0591', 1.4)]
-END = 1.6
+D = 0.85
+# ~20 s: every shot different. Some SALT branding kept (entrance, daybed, stage, night), no near-duplicates.
+CLIPS = [('0473', 0.6),   # entrance
+         ('0475', 0.6),   # good vibes wall
+         ('0476', 0.3),   # driftwood shelf
+         ('0478', 0.6),   # pool + straw sun decor
+         ('0479', 0.6),   # nest chair
+         ('0484', 0.5),   # stepping pads in the pool
+         ('0490', 1.2),   # daybeds under the palms
+         ('0501', 0.4),   # SALT stage with palms
+         ('0496', 0.6),   # thatched cabana lounge
+         ('0506', 0.4),   # SALT daybed
+         ('0494', 6.4),   # us by the pool
+         ('0480', 2.6),   # josh in the cabana
+         ('0512', 0.6),   # loungers on the sand
+         ('0514', 1.0),   # beach daybed
+         ('0515', 1.0),   # cheers on the sand
+         ('0520', 0.8),   # food spread
+         ('0532', 5.1),   # us with drinks on the daybed
+         ('0530', 0.8),   # sun dropping
+         ('0577', 1.2),   # orange sky over the beach
+         ('0591', 1.4),   # palm against the orange sky
+         ('0601', 1.0),   # SALT over the pool at night
+         ('0634', 1.8)]   # ending: SALT at night + sparkles
+END = 1.8
 shots, t = [], 0.0
 for k, (c, ss) in enumerate(CLIPS):
     d = END if k == len(CLIPS) - 1 else D
