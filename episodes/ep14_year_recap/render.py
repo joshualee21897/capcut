@@ -10,9 +10,10 @@ from editor import *          # noqa
 F = '/home/user/footage_recap/IMG_'
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'renders/ep14_year_recap_preview.mp4'
 WHITE = (255, 255, 255)
-HOOK, HOOK_SS, HOOK_D = '6218', 1.8, 5.2           # mirror clip (the mundane one)
+HOOK_D = 5.2
+HOOK_PARTS = [('3171', 0.8, 2.6), ('6218', 1.8, 2.6)]   # mundane: lying on the sauna floor, then the mirror
 M = 1.43
-MONTHS = [('january', '5647', 14.8), ('february', '6950', 12.0), ('march', '9554', 2.0), ('april', '3171', 0.8),
+MONTHS = [('january', '5647', 14.8), ('february', '6942', 38.6), ('march', '9554', 2.0), ('april', '1957', 3.0),
           ('may', '7863', 9.0), ('june', '0606', 38.4), ('july', '3459', 3.3), ('august', '7141', 3.5),
           ('september', '0480', 12.0), ('october', '1401', 12.0), ('november', '7706', 3.0),
           ('december', '3003', 2.0)]
@@ -28,7 +29,8 @@ def txt(s, size, col):
 
 
 # hook
-shots.append(Shot(F + HOOK + '.MOV', HOOK_D, HOOK_SS, zoom=(1.0, 1.04)))
+for c, ss, d in HOOK_PARTS:
+    shots.append(Shot(F + c + '.MOV', d, ss, zoom=(1.0, 1.04)))
 top.append(Overlay(0, HOOK_D, txt("\"i feel like we haven't", 62, WHITE), (W / 2, 360), 'none', fade_out=False))
 top.append(Overlay(0, HOOK_D, txt('done much this year..."', 62, WHITE), (W / 2, 432), 'none', fade_out=False))
 t += HOOK_D
