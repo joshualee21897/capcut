@@ -14,7 +14,7 @@ WHITE = (255, 255, 255)
 HOOK_D = 5.2
 HOOK_PARTS = [('3171', 0.8, 5.2)]                     # mundane: lying on the sauna floor
 M = 1.43
-MONTHS = [('january', '5647', 14.8), ('february', '6942', 38.6), ('march', '9554', 2.0), ('april', '1957', 3.0),
+MONTHS = [('january', '5647', 14.8), ('february', '6942', 38.6), ('march', '9001', 3.9), ('april', '1957', 3.0),
           ('may', '7863', 9.0), ('june', '0606', 38.4), ('july', '3459', 3.3), ('august', '7141', 3.5),
           ('september', '9358', 2.3), ('october', '1401', 12.0), ('november', '7706', 3.0),
           ('december', '3003', 2.0)]
