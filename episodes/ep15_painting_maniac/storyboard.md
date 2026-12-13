@@ -7,7 +7,7 @@ Facts (from the price board): Air Clay Set $18.88 for 2 pax · 1.5 hour limit ·
 
 | # | Time | Beat | Footage | VO (draft) | Emphasis (Bootzy) / FX |
 |---|---|---|---|---|---|
-| 1 | 0–3s | Hook: finished pieces | IMG_7193 video: holding both frames up | "We made our first ever clay date… and it actually turned out cute." | — / sparkle |
+| 1 | 0–3s | Hook: finished pieces | DJI clip 14:34: holding both frames up | "We made our first ever clay date… and it actually turned out cute." | — / sparkle |
 | 2 | 3–6s | Series line | 0273 walking selfie (woo-hoo!) | "We're going on a date for every letter of the alphabet. Today's letter is…" | — / whoosh |
 | 3 | 6–9s | Bumper | alphabet bumper: C is for… clay art workshop | — | thud on block drop, ding on reveal |
 | 4 | 9–15s | Arrive | 0274 building, 0275 walking in, 0276 lift, 0277 corridor | "Painting Maniac, hidden on the fifth floor of an industrial building in Kallang." | **KALLANG** 📍 / whip into lift |
