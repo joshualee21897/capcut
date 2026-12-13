@@ -18,11 +18,19 @@ ap.add_argument('--keep', action='append', required=True)
 ap.add_argument('--tempo', type=float, default=1.0)
 ap.add_argument('--strong', action='store_true', help='heavier denoise for windy / airy recordings')
 ap.add_argument('--rnn', action='store_true', help='speech-model denoise (wind, rustle), plosive control, steady levelling')
+ap.add_argument('--audio', help='pre-cleaned copy of raw on the SAME timeline (e.g. DeepFilterNet output): edges are found '
+                                'on raw, but the audio that is cut and exported comes from this file')
+ap.add_argument('--dfn', action='store_true', help='audio is already DeepFilterNet-clean: skip the denoisers in the chain')
 a = ap.parse_args()
 
 SR, HOP = 48000, 480                                    # 10 ms envelope frames
 x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', a.raw, '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'],
                                  capture_output=True).stdout, np.int16).astype(np.float32) / 32768
+xa = x if not a.audio else np.frombuffer(subprocess.run(
+    ['ffmpeg', '-v', 'error', '-i', a.audio, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
+    capture_output=True).stdout, np.float32)
+if len(xa) != len(x):
+    xa = np.pad(xa, (0, max(0, len(x) - len(xa))))[:len(x)]
 
 
 def envelope(sig):
@@ -95,26 +103,31 @@ for i, w in enumerate(seq):
         chunks[-1][2].append(i)
     else:
         chunks.append([w['cs'], w['ce'], [i]])
-out, t_new, new_words, sentence_end_at = [], 0.0, [], []
+out, outa, t_new, new_words, sentence_end_at = [], [], 0.0, [], []
 for ci, (c0, c1, ids) in enumerate(chunks):
     seg = x[int(c0 * SR):int(c1 * SR)].copy()
+    sega = xa[int(c0 * SR):int(c1 * SR)].copy()
     if len(seg) > 2 * fade:
         r = np.linspace(0, 1, fade)
-        seg[:fade] *= r
-        seg[-fade:] *= r[::-1]
+        for g in (seg, sega):
+            g[:fade] *= r
+            g[-fade:] *= r[::-1]
     for i in ids:
         w = seq[i]
         new_words.append(dict(w=w['w'], s=t_new + (w['s'] - c0), e=t_new + (min(w['ce'], w['e'] + 0.25) - c0)))
         if w['w'].endswith(('.', '?', '!')):
             sentence_end_at.append(t_new + (w['ce'] - c0))
     out.append(seg)
+    outa.append(sega)
     t_new += len(seg) / SR
     if ci + 1 < len(chunks):
         last = seq[ids[-1]]['w']
         pause = GAP_END if last.endswith(('.', '?', '!')) else GAP_COMMA if last.endswith(',') else GAP_WORD
         out.append(np.zeros(int(pause * SR), np.float32))
+        outa.append(np.zeros(int(pause * SR), np.float32))
         t_new += pause
 y = np.concatenate(out)
+ya = np.concatenate(outa)
 
 # --- cap any remaining silence (e.g. a pause inside a word span) ------------------
 ey = envelope(y)
@@ -137,6 +150,7 @@ while i < len(quiet):
     else:
         i += 1
 y = y[keep_mask]
+ya = ya[keep_mask]
 shift = lambda t: t - sum(d for c, d in removed if c < t)
 for w in new_words:
     w['s'], w['e'] = round(shift(w['s']), 3), round(shift(w['e']), 3)
@@ -145,7 +159,7 @@ print(f'kept {len(new_words)} words, raw {len(x) / SR:.1f}s -> {len(y) / SR:.1f}
 
 tmp = f'{a.out}/vo_cut.wav'
 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', tmp],
-               input=y.tobytes(), check=True)
+               input=ya.tobytes(), check=True)
 DEN = (['highpass=f=110', 'lowpass=f=12000', 'afftdn=nr=24:nf=-44:tn=1', 'afftdn=nr=10:nf=-50:tn=1',
        'agate=threshold=0.02:ratio=3:attack=5:release=150'] if a.strong else
        ['highpass=f=85', 'lowpass=f=15000', 'afftdn=nr=14:nf=-38:tn=1'])
@@ -153,7 +167,14 @@ chain = ','.join(DEN + [
                   'equalizer=f=220:t=q:w=1.2:g=-2', 'equalizer=f=4200:t=q:w=1.0:g=3', 'equalizer=f=11000:t=q:w=0.8:g=1.5',
                   'deesser=i=0.3', 'acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=3',
                   f'atempo={a.tempo}', 'loudnorm=I=-16:TP=-1.5:LRA=7'])
-if a.rnn:
+if a.dfn:
+    graph = ("[0:a]highpass=f=120:p=2,highpass=f=120:p=2,"                                  # b/p thumps
+             "equalizer=f=250:t=q:w=1.2:g=-2,equalizer=f=4200:t=q:w=1.0:g=2.5,deesser=i=0.35,"
+             "acompressor=threshold=-22dB:ratio=2.5:attack=10:release=160:makeup=2,"
+             f"atempo={a.tempo},loudnorm=I=-16:TP=-1.5:LRA=7[out]")
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', tmp, '-filter_complex', graph, '-map', '[out]', '-ar', '48000',
+                    '-ac', '2', f'{a.out}/vo_clean.wav'], check=True)
+elif a.rnn:
     import os
     model = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'rnnoise', 'sh.rnnn')
     graph = (f"[0:a]highpass=f=140:p=2,highpass=f=140:p=2,"                                # b/p thumps + wind rumble
