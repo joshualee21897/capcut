@@ -61,46 +61,35 @@ row_static('DATES', 116, 445, 2)
 ov.append(Overlay(0, TOTAL, text_sprite('from a to z', 70, (255, 255, 255), 5), (W / 2, 590), 'none',
                   safe=False, fade_out=False))
 
-# us: photo-booth GIF frames as one couple sticker, swapping every 0.5 s (same crop so nothing jumps)
+# us: face-and-hair stickers, two expressions each, swapping every 0.5 s (offset so we don't swap in sync)
 SWAP = 0.5
-CUTS = [f'/home/user/footage_alpha/frames/cut{i}.png' for i in range(1, 5)]
+FACES = '/home/user/footage_alpha/faces2/face_{}.png'
 
 
-def couple_stickers(height):
-    ims = [Image.open(p).convert('RGBA') for p in CUTS]
-    box = ims[0].getbbox()
-    for im in ims[1:]:
-        b = im.getbbox()
-        box = (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
-    out = []
-    for im in ims:
-        im = im.crop(box)
-        a = im.split()[3].point(lambda v: 255 if v > 128 else 0).filter(ImageFilter.MinFilter(5)).filter(
-            ImageFilter.MaxFilter(5))
-        im.putalpha(a.filter(ImageFilter.GaussianBlur(1)))
-        im = im.resize((int(im.width * 2), int(im.height * 2)), Image.LANCZOS)        # outline at 2x, cleaner
-        pad = 50
-        c = Image.new('RGBA', (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
-        c.alpha_composite(im, (pad, pad))
-        ol = c.split()[3].point(lambda v: 255 if v > 60 else 0).filter(ImageFilter.MaxFilter(33)).filter(
-            ImageFilter.GaussianBlur(4)).point(lambda v: 255 if v > 110 else 0).filter(ImageFilter.GaussianBlur(1.5))
-        white = Image.new('RGBA', c.size, (255, 255, 255, 0))
-        white.putalpha(ol)
-        st = Image.new('RGBA', c.size, (0, 0, 0, 0))
-        st.alpha_composite(white)
-        st.alpha_composite(c)
-        st = st.resize((int(st.width * height / st.height), height), Image.LANCZOS)
-        out.append(rot(B.shadowed(st, blur=10, off=(4, 8), alpha=55), 2))
-    return out
+def face_sticker(name, height, angle):
+    im = Image.open(FACES.format(name)).convert('RGBA')
+    im = im.resize((int(im.width * height / im.height), height), Image.LANCZOS)
+    pad = 30
+    c = Image.new('RGBA', (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
+    c.alpha_composite(im, (pad, pad))
+    ol = c.split()[3].point(lambda v: 255 if v > 60 else 0).filter(ImageFilter.MaxFilter(19)).filter(
+        ImageFilter.GaussianBlur(3)).point(lambda v: 255 if v > 110 else 0).filter(ImageFilter.GaussianBlur(1.2))
+    white = Image.new('RGBA', c.size, (255, 255, 255, 0))
+    white.putalpha(ol)
+    st = Image.new('RGBA', c.size, (0, 0, 0, 0))
+    st.alpha_composite(white)
+    st.alpha_composite(c)
+    return rot(B.shadowed(st, blur=10, off=(4, 8), alpha=60), angle)
 
 
-frames = couple_stickers(390)
-k, t = 0, 0.0
-while t < TOTAL:
-    ov.append(Overlay(t, min(t + SWAP, TOTAL), frames[k % len(frames)], (W / 2, 1560), 'none', safe=False,
-                      fade_out=False))
-    t += SWAP
-    k += 1
+PEOPLE = [('rochelle', (W / 2 - 200, 1560), 330, -6, 0), ('josh', (W / 2 + 200, 1555), 340, 6, 1)]
+for name, pos, h, ang, offset in PEOPLE:
+    frames = [face_sticker(f'{name}_a', h, ang), face_sticker(f'{name}_b', h, ang)]
+    k, t = offset, 0.0
+    while t < TOTAL:
+        ov.append(Overlay(t, min(t + SWAP, TOTAL), frames[k % 2], pos, 'none', safe=False, fade_out=False))
+        t += SWAP
+        k += 1
 
 # the only animation: the episode letter falls, then "is for...", then the date
 LAND = 0.25
