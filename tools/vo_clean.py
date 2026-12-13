@@ -17,6 +17,7 @@ ap.add_argument('raw'); ap.add_argument('words'); ap.add_argument('out')
 ap.add_argument('--keep', action='append', required=True)
 ap.add_argument('--tempo', type=float, default=1.0)
 ap.add_argument('--strong', action='store_true', help='heavier denoise for windy / airy recordings')
+ap.add_argument('--rnn', action='store_true', help='speech-model denoise (wind, rustle), plosive control, steady levelling')
 a = ap.parse_args()
 
 SR, HOP = 48000, 480                                    # 10 ms envelope frames
@@ -152,8 +153,19 @@ chain = ','.join(DEN + [
                   'equalizer=f=220:t=q:w=1.2:g=-2', 'equalizer=f=4200:t=q:w=1.0:g=3', 'equalizer=f=11000:t=q:w=0.8:g=1.5',
                   'deesser=i=0.3', 'acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=3',
                   f'atempo={a.tempo}', 'loudnorm=I=-16:TP=-1.5:LRA=7'])
-subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', tmp, '-af', chain, '-ar', '48000', '-ac', '2',
-                f'{a.out}/vo_clean.wav'], check=True)
+if a.rnn:
+    import os
+    model = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'rnnoise', 'sh.rnnn')
+    graph = (f"[0:a]highpass=f=140:p=2,highpass=f=140:p=2,"                                # b/p thumps + wind rumble
+             f"arnndn=m='{model}':mix=1,afftdn=nr=8:nf=-50:tn=1,"                                # rustle / hiss
+             f"equalizer=f=250:t=q:w=1.2:g=-2,equalizer=f=4200:t=q:w=1.0:g=2.5,deesser=i=0.35,"
+             f"acompressor=threshold=-22dB:ratio=2.5:attack=10:release=160:makeup=2,"
+             f"atempo={a.tempo},loudnorm=I=-16:TP=-1.5:LRA=7[out]")
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', tmp, '-filter_complex', graph, '-map', '[out]', '-ar', '48000',
+                    '-ac', '2', f'{a.out}/vo_clean.wav'], check=True)
+else:
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', tmp, '-af', chain, '-ar', '48000', '-ac', '2',
+                    f'{a.out}/vo_clean.wav'], check=True)
 for w in new_words:
     w['s'], w['e'] = round(w['s'] / a.tempo, 3), round(w['e'] / a.tempo, 3)
 json.dump(dict(tempo=a.tempo, words=new_words), open(f'{a.out}/words_clean.json', 'w'), indent=0)
