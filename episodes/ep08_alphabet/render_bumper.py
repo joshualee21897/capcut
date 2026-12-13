@@ -56,9 +56,9 @@ def row_static(word, size, y, seed):
                           'none', safe=False, fade_out=False))
 
 
-row_static('absolutlee', 76, 300, 0)
-row_static('DATES', 116, 445, 2)
-ov.append(Overlay(0, TOTAL, text_sprite('from a to z', 70, (255, 255, 255), 5), (W / 2, 590), 'none',
+row_static('absolutlee', 76, 500, 0)
+row_static('DATES', 116, 640, 2)
+ov.append(Overlay(0, TOTAL, text_sprite('from a to z', 70, (255, 255, 255), 5), (W / 2, 775), 'none',
                   safe=False, fade_out=False))
 
 # us: face-and-hair stickers, two expressions each, swapping every 0.5 s (offset so we don't swap in sync)
@@ -82,7 +82,8 @@ def face_sticker(name, height, angle):
     return rot(B.shadowed(st, blur=10, off=(4, 8), alpha=60), angle)
 
 
-PEOPLE = [('rochelle', (W / 2 - 215, 1585), 430, -6, 0), ('josh', (W / 2 + 205, 1550), 340, 6, 1)]   # rochelle taller: hair to shoulders
+# 4:5 cover-safe layout (everything inside y 285-1635): us on either side of the letter block
+PEOPLE = [('rochelle', (196, 1065), 296, -6, 0), ('josh', (884, 1050), 262, 6, 1)]   # rochelle taller: hair to shoulders
 for name, pos, h, ang, offset in PEOPLE:
     frames = [face_sticker(f'{name}_a', h, ang), face_sticker(f'{name}_b', h, ang)]
     k, t = offset, 0.0
@@ -93,16 +94,16 @@ for name, pos, h, ang, offset in PEOPLE:
 
 # the only animation: the episode letter falls, then "is for...", then the date
 LAND = 0.25
-big = rot(B.toy_block2(LETTER.upper(), 290, B.TOY[ord(LETTER.upper()) % len(B.TOY)], 'left'), -3)
-ov.append(Overlay(LAND, TOTAL, big, (W / 2, 870), 'drop', safe=False, fade_out=False))
+big = rot(B.toy_block2(LETTER.upper(), 262, B.TOY[ord(LETTER.upper()) % len(B.TOY)], 'left'), -3)
+ov.append(Overlay(LAND, TOTAL, big, (W / 2, 1050), 'drop', safe=False, fade_out=False))
 hit('thud', LAND + 0.32, 0.6)
-ov.append(Overlay(LAND + 0.75, TOTAL, text_sprite('is for...', 80, (255, 255, 255), 5), (W / 2, 1105),
+ov.append(Overlay(LAND + 0.75, TOTAL, text_sprite('is for...', 80, (255, 255, 255), 5), (W / 2, 1290),
                   'pop', safe=False, fade_out=False))
 hit('tick', LAND + 0.75, 0.4)
 size = 128
 while font('bootzy', size).getlength(REVEAL) > 860:
     size -= 2
-ov.append(Overlay(LAND + 1.3, TOTAL, text_sprite(REVEAL, size, BUTTER, 7), (W / 2, 1225), 'bounce', safe=False,
+ov.append(Overlay(LAND + 1.3, TOTAL, text_sprite(REVEAL, size, BUTTER, 7), (W / 2, 1405), 'bounce', safe=False,
                   fade_out=False))
 hit('ding', LAND + 1.3, 0.5)
 
