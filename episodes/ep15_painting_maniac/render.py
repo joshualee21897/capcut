@@ -19,7 +19,7 @@ F = '/home/user/footage_paint/'
 SFXD = os.path.join(ROOT, 'assets', 'sfx') + '/'
 VO = os.path.join(ROOT, 'renders', 'ep15_vo_clean_v4.wav')
 BUMPER = os.path.join(ROOT, 'renders', 'alphabet_bumper_C_v8.mp4')
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep15_painting_maniac_v2.mp4')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep15_painting_maniac_v3.mp4')
 DJI_TABLE = F + 'dji_mimo_20261205_131724_20261205131711_1797042670286_video.mp4'
 DJI_FRAMES = F + 'dji_mimo_20261205_143428_20261205143354_1797042554597_video.mp4'
 TL = (glob.glob(F + 'timelapse.*') + [None])[0]
@@ -30,7 +30,7 @@ B0, B1 = 10.45, 13.30                      # bumper window (thud lands on "C", r
 clip = lambda n: F + f'IMG_{n}.MOV'
 # (start on the edit timeline, src, ss, extras)
 CUTS = [
-    (0.00, clip('0312'), 3.95, dict(speed=0.6)),                   # hook: both of us with the finished frames (both smiling)
+    (0.00, clip('0336'), 2.3, {}),                                 # hook: both of us smiling, BOTH frames with photo strips
     (1.60, clip('0340'), 0.3, dict(trans='punch', zoom=(1.05, 1.15))),   # the frames up close ("smiski frames")
     (3.51, DJI_FRAMES, 20.6, dict(trans='punch')),                 # "honestly I'm so proud of us"
     (5.31, clip('0321'), 0.2, dict(trans='punch')),                # "especially Joshua"
@@ -75,8 +75,8 @@ CUTS = [
     (67.84, clip('0337'), 0.0, {}),                                # affordable
     (68.92, clip('0339'), 0.3, dict(trans='punch')),               # super chill
     (70.40, DJI_FRAMES, 4.0, {}),                                  # go home with something
-    (71.85, clip('0336'), 2.3, dict(trans='whip', speed=0.75)),    # what letter next?
-    (74.40, clip('0336'), 4.1, dict(freeze=True, zoom=(1.0, 1.08))),     # hold the selfie (the camera swings away after)
+    (71.85, clip('0336'), 3.9, dict(trans='whip', speed=0.45)),    # what letter next? (later part of the opening selfie)
+    (74.40, clip('0336'), 4.8, dict(freeze=True, zoom=(1.0, 1.08))),     # hold the selfie (the camera swings away after)
 ]
 shots = []
 for i, (t0, src, ss, kw) in enumerate(CUTS):
