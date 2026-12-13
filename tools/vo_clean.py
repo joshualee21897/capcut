@@ -16,6 +16,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('raw'); ap.add_argument('words'); ap.add_argument('out')
 ap.add_argument('--keep', action='append', required=True)
 ap.add_argument('--tempo', type=float, default=1.0)
+ap.add_argument('--strong', action='store_true', help='heavier denoise for windy / airy recordings')
 a = ap.parse_args()
 
 SR, HOP = 48000, 480                                    # 10 ms envelope frames
@@ -144,7 +145,10 @@ print(f'kept {len(new_words)} words, raw {len(x) / SR:.1f}s -> {len(y) / SR:.1f}
 tmp = f'{a.out}/vo_cut.wav'
 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', tmp],
                input=y.tobytes(), check=True)
-chain = ','.join(['highpass=f=85', 'lowpass=f=15000', 'afftdn=nr=14:nf=-38:tn=1',
+DEN = (['highpass=f=110', 'lowpass=f=12000', 'afftdn=nr=24:nf=-44:tn=1', 'afftdn=nr=10:nf=-50:tn=1',
+       'agate=threshold=0.02:ratio=3:attack=5:release=150'] if a.strong else
+       ['highpass=f=85', 'lowpass=f=15000', 'afftdn=nr=14:nf=-38:tn=1'])
+chain = ','.join(DEN + [
                   'equalizer=f=220:t=q:w=1.2:g=-2', 'equalizer=f=4200:t=q:w=1.0:g=3', 'equalizer=f=11000:t=q:w=0.8:g=1.5',
                   'deesser=i=0.3', 'acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=3',
                   f'atempo={a.tempo}', 'loudnorm=I=-16:TP=-1.5:LRA=7'])
