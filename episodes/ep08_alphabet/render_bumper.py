@@ -82,7 +82,7 @@ def face_sticker(name, height, angle):
     return rot(B.shadowed(st, blur=10, off=(4, 8), alpha=60), angle)
 
 
-PEOPLE = [('rochelle', (W / 2 - 200, 1560), 330, -6, 0), ('josh', (W / 2 + 200, 1555), 340, 6, 1)]
+PEOPLE = [('rochelle', (W / 2 - 215, 1585), 430, -6, 0), ('josh', (W / 2 + 205, 1550), 340, 6, 1)]   # rochelle taller: hair to shoulders
 for name, pos, h, ang, offset in PEOPLE:
     frames = [face_sticker(f'{name}_a', h, ang), face_sticker(f'{name}_b', h, ang)]
     k, t = offset, 0.0
