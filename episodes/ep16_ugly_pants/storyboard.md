@@ -1,4 +1,4 @@
-# Ep16 storyboard v2: Ugly pants exchange at the airport (Changi)
+# Ep16 storyboard v3: Ugly pants exchange at the airport (Changi)
 
 All 16 clips reviewed. That includes the two late uploads:
 - **IMG_3284:** the bell-pants handover and unfold.
@@ -6,9 +6,22 @@ All 16 clips reviewed. That includes the two late uploads:
 
 Frame numbers refer to `storyboard_frames.jpg`. Target length is about 58 s, with a cut every 1–3 s. Everything runs in shooting order.
 
-**Fixed top caption, on for the whole video:** "Ugly pants exchange at the airport ✈️✈️"
+## Text rules (v3: light touch, like the reference)
+- **One fixed caption for the whole video**, top centre, 2 lines, TikTok Classic look (white semibold, soft shadow): "Ugly pants exchange at the / airport ✈️". There is no separate hook text.
+- **Callouts: at most 1–2 per person**, and nothing else. No running subtitles, no name tags.
 
+| Person | Callout 1 | Callout 2 |
+|---|---|---|
+| The bell | "🔔 *jingle jingle* 🔔" on the walk-out | "IT'S A WHOLE LION 🦁🦁" on the unfold |
+| Josh | "famous last words 💀💀" after "I'll wear this" | "human disco ball 🪩🪩" on the dance |
+| Ripped jeans | His line as a caption: "Am I supposed to have underwear inside? 🤔" | The black-and-white freeze: "man did NOT follow the brief 🚫" → "(had to wear his extra pants underneath so he could still board the flight ✈️😭)" |
+| Rochelle | "breakfast is served 🍳🍳" | none |
+| End frame | Fixed caption only | none |
+
+Everything else is the shots, the zooms, the sound effects and the real laughter.
 **Audio:** the original sound, with a gentle wind clean-up so the laughter and the bells survive. Sound effects only land on events.
+
+## Shot list (the callouts in the rows below follow the text rules above; any line not in the table is dropped)
 
 ## 1. The bell (0:00–0:11)
 
