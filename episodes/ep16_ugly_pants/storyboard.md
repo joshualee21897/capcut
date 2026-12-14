@@ -12,7 +12,7 @@ Frame numbers refer to `storyboard_frames.jpg`. Target length is about 58 s, wit
 
 | Person | Callout 1 | Callout 2 |
 |---|---|---|
-| The bell | "🔔 *jingle jingle* 🔔" on the walk-out | "IT'S A WHOLE LION 🦁🦁" on the unfold |
+| The bell | "🔔 *jingle jingle* 🔔" on the walk-out | "time for lion dance 🦁🧧" on the unfold |
 | Josh | "famous last words 💀💀" after "I'll wear this" | "human disco ball 🪩🪩" on the dance |
 | Ripped jeans | His line as a caption: "Am I supposed to have underwear inside? 🤔" | The black-and-white freeze: "man did NOT follow the brief 🚫" → "(had to wear his extra pants underneath so he could still board the flight ✈️😭)" |
 | Rochelle | "breakfast is served 🍳🍳" | none |
@@ -29,7 +29,7 @@ Everything else is the shots, the zooms, the sound effects and the real laughter
 |---|---|---|---|
 | 0:00–0:01 | 1 | 3284, 14.2–15.4 | **The passing:** the bag of yellow is shoved into her arms, with a whoosh.|
 | 0:01–0:02 | 2 | 3284, ~19.8–20.5 | **Quick reaction:** face close-up looking down at the bag.|
-| 0:02–0:04 | 3→4 | 3284, 25.4–27.3 | **The opening:** she unfolds them and the fringe flares out. Punch zoom with a pop sound. Callout: "IT'S A WHOLE LION 🦁🦁" |
+| 0:02–0:04 | 3→4 | 3284, 25.4–27.3 | **The opening:** she unfolds them and the fringe flares out. Punch zoom with a pop sound. Callout: "time for lion dance 🦁🧧" |
 | 0:04–0:08 | 5→6 | 3285, 14.0–17.8 | **Smash cut to the bells:** she walks out of the toilet doorway. The real jingles, with "🔔 *jingle jingle* 🔔" on each step, and a zoom into the bells at 16.3.|
 | 0:08–0:10 | 7 | 3285, 19.0–20.3 | Back with the group, laughing.|
 
