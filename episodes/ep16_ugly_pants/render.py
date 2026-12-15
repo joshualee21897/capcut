@@ -28,7 +28,7 @@ from PIL import ImageFont
 
 F = '/home/user/footage_pants/'
 SFXD = os.path.join(ROOT, 'assets', 'sfx') + '/'
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep16_ugly_pants_v5.mp4')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep16_ugly_pants_v6.mp4')
 clip = lambda n: F + f'IMG_{n}.MOV'
 
 # B&W still for the "did not follow the brief" freeze
@@ -131,7 +131,7 @@ def plain_emoji(ch, size):
 STAR = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Black.otf', 10)
 
 
-def line_sprite(s, size, fill, emojis=(), shadow=7, alpha=245, esize=None, rot=0, lead=()):
+def line_sprite(s, size, fill, emojis=(), shadow=14, alpha=150, esize=None, rot=0, lead=()):
     """One line of Bootzy text; `lead` emojis sit right before the words, `emojis` right after. '*' comes from Inter."""
     f = font('bootzy', size)
     parts = []
