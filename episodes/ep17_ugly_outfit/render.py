@@ -15,8 +15,24 @@ from PIL import ImageFont
 
 F = '/home/user/footage_shirts/'
 SFXD = os.path.join(ROOT, 'assets', 'sfx') + '/'
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep17_ugly_shirt_v2.mp4')
-clip = lambda n: F + f'IMG_{n}.mp4'
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep17_ugly_shirt_v3.mp4')
+# 1080p working copies for previews; the 4K master reads only the used seconds of the originals straight from Drive
+DRIVE = {
+    '3323': '1uTRwA--zMxpGXwui6fC5A209cG2cf4ja',
+    '3326': '1abqJz-6lniysZNNaUhcoDbXP9jGwU9rv',
+    '3327': '16vBd2iRA0yBRMQ3NQMxhzs4tcXNF8eCK',
+    '3329': '1faJLYefuTbkVbTesOdjfqHt7CZzruUIa',
+    '3332': '165bjY1iw0Z3LXV87jx342VHpRqEviD5N',
+    '3333': '1gCudi5dfKho6lVoWYHkTJf-n6J3aZ7iQ',
+    '3335': '1I0MUyzHYtpokeLEciwTcL7XiBrWAYy27',
+    '3336': '1Q4mG844bSMErEUcex1hHOhzprHHGTnIf',
+    '3338': '1MWbrfp78qXCmsFTxG0WWkY86rwbkBFUI',
+    '3340': '1Awb2T8Yr6OVQG_oSVR4WPPqWY6gNBPMc',
+    '3356': '1uTqlKcBtA9LMBx7GztTzfC0kJ9ciVUUt',
+    '3358': '1JlrtheXREfO8hMKPYfd12mPwZZLkKWTO',
+}
+HIRES = os.environ.get('EDIT_SCALE', '2') != '1'
+clip = lambda n: (f'https://drive.usercontent.google.com/download?id={DRIVE[n]}&confirm=t' if HIRES else F + f'IMG_{n}.mp4')
 
 # (name, clip, ss, dur, shot kwargs)
 CUTS = [
@@ -206,7 +222,6 @@ quote(['"it\'s not as bad as the jeans"'], T['jeans'] + 0.05, T['body'], 1330)
 ov.append(Overlay(T['jeans'] + 0.35, T['body'], polaroid(JEANS, 'the jeans (airport)', rot=-6), (260, 740), 'bounce'))
 hit('pop', T['jeans'] + 0.35, 0.3)
 quote(['"it\'s a pink bonnet"'], src_t('body', 48.45), T['apron'], 1330)
-ov.append(Overlay(T['nurse'] + 0.9, T['group'], polaroid(JEANS, 'him last trip', w=250, rot=7), (830, 760), 'bounce'))
 callout(['IT\'S A', 'BIG BABY'], ['👶', '🍼'], T['nurse'] + 0.5, T['group'] - 0.05, (540, 1290), snd='scratch', vol=0.4)
 
 # 7. out in public
