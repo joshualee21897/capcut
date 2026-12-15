@@ -28,7 +28,7 @@ from PIL import ImageFont
 
 F = '/home/user/footage_pants/'
 SFXD = os.path.join(ROOT, 'assets', 'sfx') + '/'
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep16_ugly_pants_v7.mp4')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep16_ugly_pants_v8.mp4')
 clip = lambda n: F + f'IMG_{n}.MOV'
 
 # B&W still for the "did not follow the brief" freeze
@@ -170,17 +170,11 @@ def line_sprite(s, size, fill, emojis=(), shadow=14, alpha=150, esize=None, rot=
 
 # fixed caption, whole video: white, lowercase, 😂 right after "exchange", 👖 right before "at the airport"
 TOP_Y, LEAD = 282, 74
-# emojis sit organically at the block's corners (like the beach-club post): 👖 big + tilted over the top-left,
-# 😂 big + tilted just past the end of the second line
+# no emojis on the fixed caption (v8)
 TOP1 = line_sprite('ugly pants exchange', 80, (255, 255, 255))
 TOP2 = line_sprite('at the airport', 80, (255, 255, 255))
 for i, sp in enumerate((TOP1, TOP2)):
     ov.append(Overlay(0, TOTAL, sp, (W / 2, TOP_Y + i * LEAD), 'none', fade_out=False))
-w1, w2 = TOP1.width - 80, TOP2.width - 80
-PANTS = plain_emoji('👖', 118).rotate(14, resample=Image.BICUBIC, expand=True)
-LAUGH = plain_emoji('😂', 112).rotate(-12, resample=Image.BICUBIC, expand=True)
-ov.append(Overlay(0, TOTAL, PANTS, (W / 2 - w1 / 2 - 34, TOP_Y - 66), 'none', fade_out=False, safe=False))
-ov.append(Overlay(0, TOTAL, LAUGH, (W / 2 + w2 / 2 + 92, TOP_Y + LEAD - 4), 'none', fade_out=False, safe=False))
 
 
 def callout(lines, emojis, t0, t1, pos, snd='pop', vol=0.4, size=64, rot=-3):
