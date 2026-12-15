@@ -20,6 +20,9 @@ SCALE = int(os.environ.get('EDIT_SCALE', '2'))      # 2 = 4K output (2160x3840);
 OW, OH = W * SCALE, H * SCALE
 CACHE = Path(os.environ.get('EDIT_CACHE', '/home/user/edit_cache'))
 CACHE.mkdir(parents=True, exist_ok=True)
+# STILLS="1.2,3.4" renders only those timeline frames as JPEGs into STILLS_DIR (quick layout previews)
+STILLS = [float(x) for x in os.environ.get('STILLS', '').split(',') if x]
+STILLS_DIR = os.environ.get('STILLS_DIR', str(CACHE))
 
 
 # ----------------------------------------------------------------------------- shots
@@ -420,9 +423,11 @@ def render(shots, overlays, sfx, og_audio, out_path, vo_path=None, total=None):
     total = total or sum(s.dur for s in shots)
     nframes = int(round(total * FPS))
     silent = str(CACHE / 'video_only.mp4')
+    if STILLS:
+        enc = subprocess.Popen(['cat'], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
     if os.environ.get('AUDIO_ONLY'):
         return _mux(silent, total, sfx, og_audio, out_path, vo_path)
-    enc = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}',
+    enc = enc if STILLS else subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}',
                             '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-tune', 'film',
                             '-pix_fmt', 'yuv420p', silent], stdin=subprocess.PIPE)
     starts = np.cumsum([0] + [s.dur for s in shots])
@@ -438,6 +443,8 @@ def render(shots, overlays, sfx, og_audio, out_path, vo_path=None, total=None):
         sh = shots[si]
         lt = t - starts[si]
         base = src.frame(lt)
+        if STILLS and not any(abs(t - x) < 0.5 / FPS for x in STILLS):
+            continue                                   # stills preview: only composite the requested frames
         s = sh.zoom[0] + (sh.zoom[1] - sh.zoom[0]) * min(lt / sh.dur, 1)
         dx, tr = 0, min(lt / 0.2, 1)
         if sh.trans == 'punch' and tr < 1:
@@ -491,10 +498,15 @@ def render(shots, overlays, sfx, og_audio, out_path, vo_path=None, total=None):
             frame = im.copy() if im is base else im
             frame.paste(reg, (bb[0] * SCALE, bb[1] * SCALE), reg)
             im = frame
+        if STILLS:
+            im.save(os.path.join(STILLS_DIR, f'still_{t:06.2f}.jpg'), quality=88)
+            continue
         enc.stdin.write(im.tobytes())
     src.close()
     enc.stdin.close()
     enc.wait()
+    if STILLS:
+        return total
     return _mux(silent, total, sfx, og_audio, out_path, vo_path)
 
 
