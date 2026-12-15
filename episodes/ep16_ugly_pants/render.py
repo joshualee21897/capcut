@@ -2,6 +2,9 @@
 one fixed caption for the whole video, raw footage, hard cuts and whips, original audio with the laughter.
 At most 1-2 callouts per person (storyboard.md v3).
 
+v5 notes (feedback on v4): fixed-caption emojis tucked in (😂 after "exchange", 👖 before "at the airport");
+tighter callout / quote line spacing; no 🩲 (it flickered); cut the cape bit, the "oh my god" tail and the
+turn / seated shots after "killing men's dignity".
 v3 notes (user feedback on v2):
 - fixed caption: Bootzy, white, lowercase, tighter lines, stronger shadow, 👖 left / 😂 right
 - callouts: Public Sans (Black Italic), no boxes; white + butter with outline and shadow, tilted, kept off faces
@@ -25,7 +28,7 @@ from PIL import ImageFont
 
 F = '/home/user/footage_pants/'
 SFXD = os.path.join(ROOT, 'assets', 'sfx') + '/'
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep16_ugly_pants_v4.mp4')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep16_ugly_pants_v5.mp4')
 clip = lambda n: F + f'IMG_{n}.MOV'
 
 # B&W still for the "did not follow the brief" freeze
@@ -45,7 +48,6 @@ CUTS = [
     # --- 2. Josh -------------------------------------------------------------------------------------
     ('green',     '3286', 4.30, 1.80, dict(trans='whip'), 'clean'),                                  # "What the hell is this?"
     ('wear',      '3286', 11.80, 2.95, {}, 'clean'),                                                 # "I'll wear this"
-    ('cape',      '3286', 14.80, 0.85, dict(trans='punch'), 'clean'),
     ('walk',      '3287', 2.60, 3.30, dict(zoom=(1.0, 1.15)), 'clean'),                              # "It's shiny, bro"
     ('bend',      '3287', 9.50, 1.30, dict(trans='punch'), 'clean'),
     ('disco',     '3287', 13.00, 2.20, {}, 'clean'),
@@ -60,9 +62,7 @@ CUTS = [
     ('freeze',    FREEZE, 0.00, 3.60, dict(zoom=(1.05, 1.15), pan=(0.5, 0.5)), None),               # B&W: did not follow the brief
     ('wide',      '1007', 4.50, 1.30, dict(trans='flash'), 'clean'),
     ('evidence',  '3294', 4.30, 2.50, dict(zoom=(1.0, 1.04)), 'clean'),                              # "my underwear cut off here, man"
-    ('dignity',   '3297', 0.00, 2.25, dict(trans='punch'), 'clean'),                                 # "killing men's dignity. oh my god"
-    ('turn',      '3298', 3.20, 1.80, dict(trans='whip'), 'clean'),
-    ('seated',    '3293', 0.40, 1.00, {}, 'clean'),
+    ('dignity',   '3297', 0.00, 1.50, dict(trans='punch'), 'clean'),                                 # "killing men's dignity" (ends before "oh my god")
     # --- 4. Rochelle ---------------------------------------------------------------------------------
     ('lol',       '3292', 1.70, 1.40, dict(trans='whip'), 'clean'),
     ('eggs',      '3292', 4.40, 2.40, dict(trans='punch'), 'clean'),                                 # "I look like boxer or something"
@@ -131,8 +131,8 @@ def plain_emoji(ch, size):
 STAR = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Black.otf', 10)
 
 
-def line_sprite(s, size, fill, emojis=(), shadow=7, alpha=245, esize=None, rot=0):
-    """One line of Bootzy text with its emojis inline after the words. '*' (missing in Bootzy) comes from Inter."""
+def line_sprite(s, size, fill, emojis=(), shadow=7, alpha=245, esize=None, rot=0, lead=()):
+    """One line of Bootzy text; `lead` emojis sit right before the words, `emojis` right after. '*' comes from Inter."""
     f = font('bootzy', size)
     parts = []
     for k, chunk in enumerate(s.split('*')):
@@ -142,30 +142,38 @@ def line_sprite(s, size, fill, emojis=(), shadow=7, alpha=245, esize=None, rot=0
             parts.append(outlined(chunk, f, fill, stroke=0, shadow=shadow, alpha=alpha))
     esize = esize or int(size * 0.95)
     ems = [plain_emoji(ch, esize) for ch in emojis]
+    lds = [plain_emoji(ch, esize) for ch in lead]
     pad, gap = 40, int(size * 0.12)
-    w = sum(p.width - 2 * pad for p in parts) + sum(e.width - 24 + gap for e in ems) + (gap if ems else 0) + 2 * pad
-    h = max([p.height for p in parts] + [e.height + 2 * pad - 24 for e in ems])
+    lead_w = sum(e.width - 24 + gap for e in lds) + (gap if lds else 0)
+    text_w = sum(p.width - 2 * pad for p in parts)
+    w = lead_w + text_w + sum(e.width - 24 + gap for e in ems) + (gap if ems else 0) + 2 * pad
+    h = max([p.height for p in parts] + [e.height + 2 * pad - 24 for e in ems + lds])
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    x = 0
+    ey = lambda e: (h - e.height) // 2 - int(size * 0.04)
+    x = pad
+    for e in lds:
+        im.alpha_composite(e, (x - 12, ey(e)))
+        x += e.width - 24 + gap
+    x += gap - pad
+    tx0 = x + pad
     for p in parts:
         im.alpha_composite(p, (x, (h - p.height) // 2 - (int(size * 0.08) if p.width < size else 0)))
         x += p.width - 2 * pad
-    text_w = x + pad
     x += pad + gap
     for e in ems:
-        im.alpha_composite(e, (x - 12, (h - e.height) // 2 - int(size * 0.04)))
+        im.alpha_composite(e, (x - 12, ey(e)))
         x += e.width - 24 + gap
     out = im.rotate(rot, resample=Image.BICUBIC, expand=True) if rot else im
-    out.info['shift'] = (w - text_w) / 2            # move right by this to centre the WORDS (emojis hang off the end)
+    out.info['shift'] = w / 2 - (tx0 + text_w / 2)   # move right by this to centre the WORDS (emojis hang off)
     return out
 
 
-# fixed caption, whole video: white, lowercase, 👖😂 right after "at the airport"
+# fixed caption, whole video: white, lowercase, 😂 right after "exchange", 👖 right before "at the airport"
 TOP_Y, LEAD = 282, 74
-ov.append(Overlay(0, TOTAL, line_sprite('ugly pants exchange', 80, (255, 255, 255)), (W / 2, TOP_Y), 'none', fade_out=False))
-TOP2 = line_sprite('at the airport', 80, (255, 255, 255), ['👖', '😂'], esize=74)
-ov.append(Overlay(0, TOTAL, TOP2, (W / 2 + TOP2.info['shift'], TOP_Y + LEAD),
-                  'none', fade_out=False))
+TOP1 = line_sprite('ugly pants exchange', 80, (255, 255, 255), ['😂'], esize=72)
+TOP2 = line_sprite('at the airport', 80, (255, 255, 255), lead=['👖'], esize=72)
+for i, sp in enumerate((TOP1, TOP2)):
+    ov.append(Overlay(0, TOTAL, sp, (W / 2 + sp.info['shift'], TOP_Y + i * LEAD), 'none', fade_out=False))
 
 
 def callout(lines, emojis, t0, t1, pos, snd='pop', vol=0.4, size=64, rot=-3):
@@ -173,7 +181,7 @@ def callout(lines, emojis, t0, t1, pos, snd='pop', vol=0.4, size=64, rot=-3):
     x, y = pos
     sprites = [line_sprite(s, size if i < len(lines) - 1 else int(size * 1.15), BUTTER,
                            emojis if i == len(lines) - 1 else (), rot=rot) for i, s in enumerate(lines)]
-    hs = [s.height - 82 for s in sprites]
+    hs = [s.height - 100 for s in sprites]        # tight line spacing
     y0 = y - sum(hs) / 2
     for i, sp in enumerate(sprites):
         ov.append(Overlay(t0 + 0.12 * i, t1, sp, (x + sp.info.get('shift', 0), y0 + sum(hs[:i]) + hs[i] / 2), 'bounce'))
@@ -186,7 +194,7 @@ def quote(lines, t0, t1, y, size=60, emojis=()):
     """Someone's actual words: white Bootzy, subtitle size."""
     for i, s in enumerate(lines):
         sp = line_sprite(s, size, (255, 255, 255), emojis if i == len(lines) - 1 else ())
-        ov.append(Overlay(t0, t1, sp, (W / 2 + sp.info['shift'], y + i * (size + 14)), 'pop'))
+        ov.append(Overlay(t0, t1, sp, (W / 2 + sp.info['shift'], y + i * (size - 6)), 'pop'))
     hit('pop', t0, 0.25)
 
 
@@ -197,7 +205,7 @@ ov.append(Overlay(T['bells'] + 0.3, T['green'] - 0.02, JG, (W / 2 + JG.info['shi
 hit('sparkle', T['bells'] + 0.3, 0.2)
 
 # 2. Josh
-callout(['FAMOUS', 'LAST WORDS'], ['💀', '💀'], src_t('wear', 14.55), T['walk'] - 0.05, (540, 1330), snd='thud')
+callout(['FAMOUS', 'LAST WORDS'], ['💀', '💀'], src_t('wear', 14.55), T['walk'] + 1.6, (540, 1330), snd='thud')
 callout(['HUMAN', 'DISCO BALL'], ['🪩', '✨'], T['disco'] + 0.3, T['handover'] - 0.05, (540, 1330), snd='sparkle', rot=3)
 
 # 3. ripped jeans
@@ -205,14 +213,14 @@ quote(['"Am I supposed to have', 'underwear inside?"'], src_t('underwear', 39.12
 hit('scratch', T['freeze'] - 0.05, 0.55)
 c_top, c_bot = callout(['MAN DID NOT', 'FOLLOW THE BRIEF'], ['🚫', '😭'], T['freeze'] + 0.2, T['wide'], (540, 1060),
                        snd='thud', vol=0.45, size=62)
-EXP_Y = max(c_bot + 60, 1230)                       # explanation always starts below the callout block
+EXP_Y = max(c_bot + 50, 1220)                       # explanation always starts below the callout block
 for i, s in enumerate(['(had to wear his extra pants underneath', 'so he could still board the flight)']):
     sp = line_sprite(s, 46, (255, 255, 255), ['✈️'] if i else (), esize=48)
-    ov.append(Overlay(T['freeze'] + 1.3, T['wide'], sp, (W / 2 + sp.info['shift'], EXP_Y + i * 60), 'fade'))
+    ov.append(Overlay(T['freeze'] + 1.3, T['wide'], sp, (W / 2 + sp.info['shift'], EXP_Y + i * 48), 'fade'))
 hit('pop', T['freeze'] + 1.3, 0.2)
 
 
-# the underwear illustration: a hand-drawn dashed circle draws itself around the black shorts, 🩲 pops on it
+# the underwear illustration: a hand-drawn dashed circle draws itself around the black shorts (no emoji)
 def track(t, keys):
     """Linear interpolation through [(t, x, y), ...] (positions measured on the rendered frames)."""
     if t <= keys[0][0]:
@@ -245,13 +253,8 @@ UW_KEYS = [(T['evidence'] + 1.1, 520, 1050), (T['evidence'] + 2.2, 630, 1120)]
 UW_R = (215, 185)
 ov.append(DrawCircle(src_t('evidence', 4.40), T['dignity'], UW_R, UW_KEYS, 'none', fade_out=False, safe=False))
 hit('scribble', src_t('evidence', 4.40), 0.35)
-for k in range(int((T['dignity'] - src_t('evidence', 4.70)) * FPS)):        # 🩲 rides on the circle's top-right
-    tk = src_t('evidence', 4.70) + k / FPS
-    cx, cy = track(tk, UW_KEYS)
-    ov.append(Overlay(tk, tk + 1 / FPS, plain_emoji('🩲', 130), (cx + UW_R[0] * 0.75, cy - UW_R[1] * 0.8), 'none',
-                      fade_out=False, safe=False))
 quote(['"my underwear cut off', 'HERE, man"'], src_t('evidence', 5.60), T['dignity'], 1336)
-quote(['"killing men\'s dignity"'], T['dignity'] + 0.05, T['turn'], 1330, emojis=['😭', '🪦'])
+quote(['"killing men\'s dignity"'], T['dignity'] + 0.05, T['lol'] - 0.02, 1330, emojis=['😭', '🪦'])
 
 # 4. Rochelle
 callout(['BREAKFAST', 'IS SERVED'], ['🥓', '🥚'], T['eggs'] + 0.5, T['rwalk'] - 0.05, (540, 1330), snd='ding', vol=0.3)
