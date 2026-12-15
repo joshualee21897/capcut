@@ -15,7 +15,7 @@ from PIL import ImageFont
 
 F = '/home/user/footage_shirts/'
 SFXD = os.path.join(ROOT, 'assets', 'sfx') + '/'
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep17_ugly_shirt_v1.mp4')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep17_ugly_shirt_v2.mp4')
 clip = lambda n: F + f'IMG_{n}.mp4'
 
 # (name, clip, ss, dur, shot kwargs)
@@ -36,16 +36,16 @@ CUTS = [
     # --- 4. Joshua -----------------------------------------------------------------------------------
     ('cave',      '3335', 7.00, 4.30, dict(trans='whip')),
     # --- 5. the nurse --------------------------------------------------------------------------------
-    ('jeans',     '3336', 6.60, 1.60, dict(trans='whip')),                           # "it's not as bad as the jeans"
+    ('jeans',     '3336', 6.60, 2.60, dict(trans='whip')),                           # "it's not as bad as the jeans"
     ('body',      '3336', 46.90, 3.80, dict(zoom=(1.05, 1.12))),                     # "is that a bonnet? ... it's a pink bonnet"
     ('apron',     '3336', 67.00, 2.40, dict(trans='punch')),                         # "y'all so cute, y'all wearing pink"
     ('nurse',     '3338', 0.00, 3.00, dict(trans='whip')),
     # --- 6. all five ---------------------------------------------------------------------------------
-    ('group',     '3340', 17.60, 4.80, dict(trans='flash')),
+    ('group',     '3340', 19.00, 4.50, dict(trans='flash')),                         # from when everyone poses
     # --- 7. out in public ----------------------------------------------------------------------------
-    ('santa',     '3356', 7.00, 3.90, dict(trans='whip', zoom=(1.08, 1.16))),
-    ('street',    '3358', 4.50, 3.70, {}),
-    ('selfie',    '3358', 10.60, 2.80, dict(trans='punch')),                         # ends naturally
+    ('capt',      '3356', 2.40, 2.10, dict(trans='whip', speed=2.0, zoom=(1.0, 1.05))),   # the cafe apartment
+    ('santa',     '3356', 7.40, 3.20, dict(zoom=(1.12, 1.55), pan=(0.5, 0.45))),     # ...zoom in to the big baby
+    ('selfie',    '3358', 11.00, 2.40, dict(trans='punch')),                         # both facing front; ends naturally
 ]
 COMP = 'acompressor=threshold=0.125:ratio=4:attack=4:release=220:makeup=1'
 
@@ -164,13 +164,33 @@ def quote(lines, t0, t1, y, size=60, emojis=()):
     hit('pop', t0, 0.25)
 
 
+def polaroid(path, label, w=300, rot=6):
+    """Instant-photo card: white border, Bootzy label underneath, soft shadow, tilted."""
+    ph = Image.open(path).convert('RGB')
+    ph = ph.crop((60, 260, 1020, 1580)).resize((w, int(w * 1320 / 960)), Image.LANCZOS)
+    b, bb = 16, 74
+    card = Image.new('RGBA', (w + 2 * b, ph.height + b + bb), (255, 255, 255, 255))
+    card.paste(ph, (b, b))
+    f = font('bootzy', 40)
+    ImageDraw.Draw(card).text((card.width / 2, ph.height + b + bb / 2), label, font=f, fill=(40, 36, 32), anchor='mm')
+    pad = 40
+    out = Image.new('RGBA', (card.width + 2 * pad, card.height + 2 * pad), (0, 0, 0, 0))
+    sh = Image.new('RGBA', out.size, (0, 0, 0, 0))
+    sh.paste((0, 0, 0, 120), (pad + 6, pad + 12, pad + 6 + card.width, pad + 12 + card.height))
+    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    out.alpha_composite(card, (pad, pad))
+    return out.rotate(rot, resample=Image.BICUBIC, expand=True)
+
+
+JEANS = os.path.join(HERE, 'img', 'jeans_airport.jpg')
+
 # 1. camisole friend
 quote(['"you\'re so evil bro"'], src_t('evil', 23.22), T['cami'], 1330)
 quote(['"how long do we have to', 'wear this for?"'], src_t('howlong', 38.64), T['camiwalk'], 1320)
 callout(['COQUETTE', 'ERA'], ['🎀', '✨'], T['camiwalk'] + 1.0, T['mollest'] - 0.05, (540, 1290), snd='sparkle', rot=-3)
 
 # 2. the mum
-quote(['"hi, my name is mo...', 'last name is lester"'], src_t('moo', 0.0), T['disturb'], 1330)
+quote(['"hi, my name is moe...', 'last name is lester"'], src_t('moo', 0.0), T['disturb'], 1330)
 callout(['WHO IS HE AND', 'WHY IS HE STARING'], ['👀', '😭'], src_t('disturb', 6.2), T['onesie'] - 0.05, (540, 1290), snd='thud', size=56)
 
 # 3. Rochelle
@@ -179,15 +199,18 @@ callout(['WHY IS IT', 'BLUSHING THERE'], ['😳', '🍅'], T['rwalk'] + 0.2, T['
 
 # 4. Joshua
 quote(['"bro, where\'s the other sleeve?"'], T['cave'] + 0.5, T['cave'] + 2.9, 1330)
-callout(['OOGA', 'BOOGA'], ['🦴', '🪨'], T['cave'] + 2.95, T['jeans'] - 0.05, (540, 1290), snd='thud', rot=-4)
+callout(['MEET THE', 'FLINTSTONES'], ['🦴', '🪨'], T['cave'] + 2.95, T['jeans'] - 0.05, (540, 1290), snd='thud', rot=-4)
 
 # 5. the nurse
 quote(['"it\'s not as bad as the jeans"'], T['jeans'] + 0.05, T['body'], 1330)
+ov.append(Overlay(T['jeans'] + 0.35, T['body'], polaroid(JEANS, 'the jeans (airport)', rot=-6), (260, 740), 'bounce'))
+hit('pop', T['jeans'] + 0.35, 0.3)
 quote(['"it\'s a pink bonnet"'], src_t('body', 48.45), T['apron'], 1330)
-callout(['AND THEN', 'IT GOT WORSE'], ['🩺', '🎀'], T['nurse'] + 0.5, T['group'] - 0.05, (540, 1290), snd='scratch', vol=0.4)
+ov.append(Overlay(T['nurse'] + 0.9, T['group'], polaroid(JEANS, 'him last trip', w=250, rot=7), (830, 760), 'bounce'))
+callout(['IT\'S A', 'BIG BABY'], ['👶', '🍼'], T['nurse'] + 0.5, T['group'] - 0.05, (540, 1290), snd='scratch', vol=0.4)
 
 # 7. out in public
-callout(['SOCIAL ANXIETY?', 'WHO?'], ['🤷', '💅'], T['santa'] + 0.4, T['street'] - 0.05, (540, 1290), snd='ding', vol=0.3)
+callout(['WHO DIS AT THE', 'CAFE APARTMENT?'], ['👀', '🫣'], T['santa'] + 0.6, T['selfie'] - 0.05, (540, 1290), snd='ding', vol=0.3)
 callout(['WORE IT THE WHOLE DAY', 'SOCIAL ANXIETY WHO?'], ['💅', '😌'], T['selfie'] + 0.3, TOTAL, (540, 1290),
         snd='sparkle', size=54, rot=2)
 
