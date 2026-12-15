@@ -25,7 +25,7 @@ from PIL import ImageFont
 
 F = '/home/user/footage_pants/'
 SFXD = os.path.join(ROOT, 'assets', 'sfx') + '/'
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep16_ugly_pants_v3.mp4')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep16_ugly_pants_v4.mp4')
 clip = lambda n: F + f'IMG_{n}.MOV'
 
 # B&W still for the "did not follow the brief" freeze
@@ -116,75 +116,99 @@ def outlined(s, f, fill, stroke=4, shadow=12, alpha=210, pad=40):
     return im
 
 
-# --- fixed caption, whole video: Bootzy, white, lowercase, 👖 left / 😂 right ---------------------------
-TOP = font('bootzy', 80)
-l1, l2 = outlined('ugly pants exchange', TOP, (255, 255, 255), stroke=0, shadow=10, alpha=235), \
-    outlined('at the airport', TOP, (255, 255, 255), stroke=0, shadow=10, alpha=235)
+# --- every bit of text is Bootzy; emojis are plain (no sticker outline) and sit right next to the words ---
+def plain_emoji(ch, size):
+    """iOS emoji with only a faint soft shadow (no white outline)."""
+    e = emoji(ch, size)
+    c = Image.new('RGBA', (size + 24, size + 24), (0, 0, 0, 0))
+    sh = Image.new('RGBA', c.size, (0, 0, 0, 0))
+    sh.paste((0, 0, 0, 90), (12, 16), e)
+    c.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
+    c.alpha_composite(e, (12, 12))
+    return c
+
+
+STAR = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Black.otf', 10)
+
+
+def line_sprite(s, size, fill, emojis=(), shadow=7, alpha=245, esize=None, rot=0):
+    """One line of Bootzy text with its emojis inline after the words. '*' (missing in Bootzy) comes from Inter."""
+    f = font('bootzy', size)
+    parts = []
+    for k, chunk in enumerate(s.split('*')):
+        if k:
+            parts.append(outlined('*', ImageFont.truetype(STAR.path, int(size * 0.85)), fill, stroke=0, shadow=shadow, alpha=alpha))
+        if chunk:
+            parts.append(outlined(chunk, f, fill, stroke=0, shadow=shadow, alpha=alpha))
+    esize = esize or int(size * 0.95)
+    ems = [plain_emoji(ch, esize) for ch in emojis]
+    pad, gap = 40, int(size * 0.12)
+    w = sum(p.width - 2 * pad for p in parts) + sum(e.width - 24 + gap for e in ems) + (gap if ems else 0) + 2 * pad
+    h = max([p.height for p in parts] + [e.height + 2 * pad - 24 for e in ems])
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    x = 0
+    for p in parts:
+        im.alpha_composite(p, (x, (h - p.height) // 2 - (int(size * 0.08) if p.width < size else 0)))
+        x += p.width - 2 * pad
+    text_w = x + pad
+    x += pad + gap
+    for e in ems:
+        im.alpha_composite(e, (x - 12, (h - e.height) // 2 - int(size * 0.04)))
+        x += e.width - 24 + gap
+    out = im.rotate(rot, resample=Image.BICUBIC, expand=True) if rot else im
+    out.info['shift'] = (w - text_w) / 2            # move right by this to centre the WORDS (emojis hang off the end)
+    return out
+
+
+# fixed caption, whole video: white, lowercase, 👖😂 right after "at the airport"
 TOP_Y, LEAD = 282, 74
-ov.append(Overlay(0, TOTAL, l1, (W / 2, TOP_Y), 'none', fade_out=False))
-ov.append(Overlay(0, TOTAL, l2, (W / 2, TOP_Y + LEAD), 'none', fade_out=False))
-ew = l1.width / 2 - 40
-ov.append(Overlay(0, TOTAL, sticker('👖', 92), (W / 2 - ew - 88, TOP_Y + LEAD / 2), 'none', fade_out=False, safe=False))
-ov.append(Overlay(0, TOTAL, sticker('😂', 92), (W / 2 + ew + 88, TOP_Y + LEAD / 2), 'none', fade_out=False, safe=False))
-
-# --- callouts: Public Sans Black Italic, no boxes, tilted, off faces ------------------------------------
-def pub(size, weight='Black Italic'):
-    f = ImageFont.truetype(os.path.join(ROOT, 'fonts', 'PublicSans-Italic%5Bwght%5D.ttf'), size)
-    f.set_variation_by_name(weight)
-    return f
+ov.append(Overlay(0, TOTAL, line_sprite('ugly pants exchange', 80, (255, 255, 255)), (W / 2, TOP_Y), 'none', fade_out=False))
+TOP2 = line_sprite('at the airport', 80, (255, 255, 255), ['👖', '😂'], esize=74)
+ov.append(Overlay(0, TOTAL, TOP2, (W / 2 + TOP2.info['shift'], TOP_Y + LEAD),
+                  'none', fade_out=False))
 
 
-def callout(lines, emojis, t0, t1, pos, snd='pop', vol=0.4, size=84, rot=-4):
-    """Line 1 white, line 2 butter (bigger); each pops in after the other, emoji pair on the top corners."""
+def callout(lines, emojis, t0, t1, pos, snd='pop', vol=0.4, size=64, rot=-3):
+    """Butter Bootzy, smaller than the fixed caption; second line a touch bigger with the emoji pair inline."""
     x, y = pos
-    sprites = []
-    for i, s in enumerate(lines):
-        sp = outlined(s, pub(size if i == 0 else int(size * 1.15)), (255, 255, 255) if i == 0 else BUTTER)
-        sprites.append(sp.rotate(rot, resample=Image.BICUBIC, expand=True))
-    hs = [s.height - 70 for s in sprites]
+    sprites = [line_sprite(s, size if i < len(lines) - 1 else int(size * 1.15), BUTTER,
+                           emojis if i == len(lines) - 1 else (), rot=rot) for i, s in enumerate(lines)]
+    hs = [s.height - 82 for s in sprites]
     y0 = y - sum(hs) / 2
     for i, sp in enumerate(sprites):
-        ov.append(Overlay(t0 + 0.12 * i, t1, sp, (x, y0 + sum(hs[:i]) + hs[i] / 2), 'bounce'))
-    wmax = max(s.width for s in sprites) / 2 - 40
-    if emojis:
-        ov.append(Overlay(t0 + 0.22, t1, sticker(emojis[0], 110), (x + wmax + 55, y0 - 60), 'bounce', 10))
-        if len(emojis) > 1:
-            ov.append(Overlay(t0 + 0.3, t1, sticker(emojis[1], 110), (x - wmax - 55, y0 - 60), 'bounce', -10))
+        ov.append(Overlay(t0 + 0.12 * i, t1, sp, (x + sp.info.get('shift', 0), y0 + sum(hs[:i]) + hs[i] / 2), 'bounce'))
     if snd:
         hit(snd, t0, vol)
     return y0, y0 + sum(hs)
 
 
-def quote(lines, t0, t1, y, size=58):
-    """Someone's actual words, subtitle style (Public Sans SemiBold Italic, white)."""
+def quote(lines, t0, t1, y, size=60, emojis=()):
+    """Someone's actual words: white Bootzy, subtitle size."""
     for i, s in enumerate(lines):
-        ov.append(Overlay(t0, t1, outlined(s, pub(size, 'Bold Italic'), (255, 255, 255), stroke=3, shadow=10),
-                          (W / 2, y + i * (size + 16)), 'pop'))
+        sp = line_sprite(s, size, (255, 255, 255), emojis if i == len(lines) - 1 else ())
+        ov.append(Overlay(t0, t1, sp, (W / 2 + sp.info['shift'], y + i * (size + 14)), 'pop'))
     hit('pop', t0, 0.25)
 
 
 # 1. the bell
-callout(['TIME FOR', 'LION DANCE'], ['🦁', '🧧'], T['unfold'] + 0.3, T['bells'] - 0.02, (420, 1200), rot=-5)
-jingle = outlined('*jingle jingle*', pub(88), BUTTER).rotate(5, resample=Image.BICUBIC, expand=True)
-ov.append(Overlay(T['bells'] + 0.3, T['green'] - 0.02, jingle, (W / 2, 820), 'bounce', 4))
-ov.append(Overlay(T['bells'] + 0.4, T['green'] - 0.02, sticker('🔔', 110), (W / 2 + jingle.width / 2 - 40, 740), 'bounce', 14))
-ov.append(Overlay(T['bells'] + 0.45, T['green'] - 0.02, sticker('🔔', 110), (W / 2 - jingle.width / 2 + 40, 900), 'bounce', -14))
+callout(['TIME FOR', 'LION DANCE'], ['🦁', '🧧'], T['unfold'] + 0.3, T['bells'] - 0.02, (420, 1200), rot=-4)
+JG = line_sprite('*jingle jingle*', 74, BUTTER, ['🔔', '🔔'], rot=4)
+ov.append(Overlay(T['bells'] + 0.3, T['green'] - 0.02, JG, (W / 2 + JG.info['shift'], 820), 'bounce', 3))
 hit('sparkle', T['bells'] + 0.3, 0.2)
 
 # 2. Josh
 callout(['FAMOUS', 'LAST WORDS'], ['💀', '💀'], src_t('wear', 14.55), T['walk'] - 0.05, (540, 1330), snd='thud')
-callout(['HUMAN', 'DISCO BALL'], ['🪩', '✨'], T['disco'] + 0.3, T['handover'] - 0.05, (540, 1330), snd='sparkle', rot=4)
+callout(['HUMAN', 'DISCO BALL'], ['🪩', '✨'], T['disco'] + 0.3, T['handover'] - 0.05, (540, 1330), snd='sparkle', rot=3)
 
 # 3. ripped jeans
 quote(['"Am I supposed to have', 'underwear inside?"'], src_t('underwear', 39.12), T['cackle'] - 0.02, 1330)
 hit('scratch', T['freeze'] - 0.05, 0.55)
-c_top, c_bot = callout(['MAN DID NOT', 'FOLLOW THE BRIEF'], ['🚫', '😭'], T['freeze'] + 0.2, T['wide'], (540, 1040),
-                       snd='thud', vol=0.45, size=78)
-EXP_Y = max(c_bot + 70, 1230)                       # explanation always starts below the callout block
+c_top, c_bot = callout(['MAN DID NOT', 'FOLLOW THE BRIEF'], ['🚫', '😭'], T['freeze'] + 0.2, T['wide'], (540, 1060),
+                       snd='thud', vol=0.45, size=62)
+EXP_Y = max(c_bot + 60, 1230)                       # explanation always starts below the callout block
 for i, s in enumerate(['(had to wear his extra pants underneath', 'so he could still board the flight)']):
-    ov.append(Overlay(T['freeze'] + 1.3, T['wide'], outlined(s, pub(44, 'SemiBold Italic'), (255, 255, 255), stroke=3, shadow=10),
-                      (W / 2, EXP_Y + i * 58), 'fade'))
-ov.append(Overlay(T['freeze'] + 1.45, T['wide'], sticker('✈️', 90), (W / 2, EXP_Y + 150), 'bounce', 10))
+    sp = line_sprite(s, 46, (255, 255, 255), ['✈️'] if i else (), esize=48)
+    ov.append(Overlay(T['freeze'] + 1.3, T['wide'], sp, (W / 2 + sp.info['shift'], EXP_Y + i * 60), 'fade'))
 hit('pop', T['freeze'] + 1.3, 0.2)
 
 
@@ -224,12 +248,10 @@ hit('scribble', src_t('evidence', 4.40), 0.35)
 for k in range(int((T['dignity'] - src_t('evidence', 4.70)) * FPS)):        # 🩲 rides on the circle's top-right
     tk = src_t('evidence', 4.70) + k / FPS
     cx, cy = track(tk, UW_KEYS)
-    ov.append(Overlay(tk, tk + 1 / FPS, sticker('🩲', 150), (cx + UW_R[0] * 0.75, cy - UW_R[1] * 0.8), 'none',
+    ov.append(Overlay(tk, tk + 1 / FPS, plain_emoji('🩲', 130), (cx + UW_R[0] * 0.75, cy - UW_R[1] * 0.8), 'none',
                       fade_out=False, safe=False))
 quote(['"my underwear cut off', 'HERE, man"'], src_t('evidence', 5.60), T['dignity'], 1336)
-quote(['"killing men\'s dignity"'], T['dignity'] + 0.05, T['turn'], 1330)
-ov.append(Overlay(T['dignity'] + 0.25, T['turn'], sticker('🪦', 130), (W / 2 + 330, 1240), 'bounce', 10))
-ov.append(Overlay(T['dignity'] + 0.35, T['turn'], sticker('😭', 130), (W / 2 - 330, 1240), 'bounce', -10))
+quote(['"killing men\'s dignity"'], T['dignity'] + 0.05, T['turn'], 1330, emojis=['😭', '🪦'])
 
 # 4. Rochelle
 callout(['BREAKFAST', 'IS SERVED'], ['🥓', '🥚'], T['eggs'] + 0.5, T['rwalk'] - 0.05, (540, 1330), snd='ding', vol=0.3)
