@@ -1,6 +1,7 @@
-# ep17 Ugly shirt exchange (Ho Chi Minh City) — storyboard v2
+# ep17 Ugly shirt exchange (Ho Chi Minh City) — storyboard v3
 
 Footage: Drive folder 1zqy3U010auoXkHPjf8kKpDkUVttME5Fw (1080p working copies in /home/user/footage_shirts/).
+v3: cut 3337 (headband), 3353 (lobby phone) and everything from 3361 on; ends on the nurse selfie.
 v2 (feedback on v1): everything in chronological order (IMG numbers), always-on line is "it gets progressively
 worse", "social anxiety who?" callouts, cafe = "wore it the whole day".
 Same format as ep16: one always-on caption, raw footage, hard cuts / whips, original audio with the laughter,
