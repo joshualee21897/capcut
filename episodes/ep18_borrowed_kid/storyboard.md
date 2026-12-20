@@ -1,4 +1,4 @@
-# ep18: trial parenting (6 hours with our friend's kid), storyboard v2
+# ep18: trial parenting (6 hours with our friend's kid), storyboard v3
 
 All text lowercase (Bootzy is already heavy). Fixed caption (white Bootzy, 2 lines, no emoji):
 **trial parenting our friend's kid** / **for 6 hours. rate us 1–10**
@@ -10,6 +10,13 @@ Text style:
 - "oh no" stacks: "oh no" jump-cuts onto the screen 5–7 times at random spots and tilts, one pop per beat, then clears for the punchline
 - quotes (white) for the real dialogue, also popping in. Her name is spelled **Charis**
 - only use takes where people are smiling or making a questionable face, never "not ready" frames
+
+"Reporting to mama" snaps (v3): at 5 beats, a camera shutter sfx and white flash, then a photo drops in as a tilted polaroid with a label, like a photo-dump update sent to her mum:
+- after #4: photo 1792 (car selfie), update #1 for mama: / she's alive ✅
+- after #6: photo 3757 (capybara smile) or 1803 (bear statue), update #2: / made a new friend 🦫
+- after #8: photo 3776 (shiba group selfie), update #3: / 4 dogs, 0 bites 🐕
+- at #11: photo 1874 (KO in the car), update #4: / battery low 🪫
+- at #14: photo 2007 (pasta), update #5: / she ate (our dinner) 🍝
 
 | # | Beat | Clip(s) | On screen |
 |---|------|---------|-----------|
