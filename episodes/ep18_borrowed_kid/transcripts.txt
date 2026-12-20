@@ -181,3 +181,153 @@
   [1.1-11.7] What are you going to do?
   [11.7-15.4] Running everywhere.
 == IMG_1999_1Oum
+== IMG_1868_19Oc
+  [0.0-2.3] High five, let's tell mama I'm gonna go pooo
+  [2.8-4.8] High five, yeah okay let's go
+== IMG_1870_1a-H
+  [0.0-1.0] Are you having fun, Karrie?
+  [1.0-2.0] Finish!
+  [2.0-3.0] Finish?
+  [3.0-4.0] I've got some bone too!
+  [4.0-5.0] Really?
+  [5.0-6.0] Good morning, Karrie!
+  [6.0-6.0] Good morning, Karrie!
+== IMG_1871_1bYy
+== IMG_1872_1oQg
+  [0.3-3.7] It's been three hours guys, we survived three hours
+  [8.2-12.8] How's the three hours with Uncle Josh? How was it with us?
+  [14.4-16.4] How was it with us?
+  [16.4-18.4] Now, do you have fun?
+  [19.0-21.0] You have fun? Or don't have fun?
+  [21.5-23.5] You want to go out with us again?
+  [24.3-26.3] Really?
+  [26.3-29.0] So now where we going? Go back hotel sleep?
+  [30.3-32.3] Sleep?
+  [32.3-34.3] Uncle Josh play with you, okay?
+  [34.3-38.0] Okay, Uncle Josh play with you, okay?
+  [40.0-42.0] Okay, Uncle Josh also?
+  [42.0-44.0] No? Why don't you play with Uncle Josh?
+== IMG_1873_1TFj
+  [0.4-2.4] It's 4 p.m.
+  [2.4-4.4] She has toed.
+  [4.4-9.9] Even with all the milk tea,
+  [9.9-11.9] she has toed.
+  [11.9-13.9] Must be sugar crash.
+== IMG_1876_1tYa
+== IMG_2001_1SGl
+  [3.0-5.0] If she is, then we're done.
+== IMG_2002_13sR
+== IMG_2006_1tFW
+  [0.0-2.0] Nana blow which one?
+  [2.0-4.0] Oh, really?
+  [4.0-6.0] You gotta tell Nana, no more
+  [6.0-8.0] smokey?
+  [8.0-10.0] Why?
+  [14.0-16.0] Oh, but you know smokey actually
+  [16.0-18.0] no good one
+  [18.0-20.0] Banana
+== IMG_2008_18xw
+  [0.0-2.0] Yeah.
+  [2.0-6.1] Mwah, mwah, mwah.
+  [6.1-8.1] What are you doing?
+  [8.1-10.1] Go on, sit.
+  [10.1-12.1] Tantan.
+  [12.1-14.1] Ta-da!
+  [14.1-19.0] Cut, cut.
+== IMG_2009_1RI_
+== IMG_2010_1ZDT
+  [0.2-2.2] Are you excited to go back to Papa Mama now?
+  [2.2-3.2] Yes.
+  [3.2-4.2] Yes?
+  [4.2-5.2] Shall we go back to Papa Mama now?
+  [5.2-6.2] Yes.
+  [6.2-7.2] Okay, let's go.
+  [7.2-8.2] Let's go.
+  [8.2-9.2] Come.
+  [9.2-15.5] Let me press up, press up.
+== IMG_2011_1qUc
+  [0.9-1.9] 4 1 0
+  [1.9-2.9] 4 1 0?
+  [2.9-3.9] Yeah
+  [3.9-4.9] Ah 4 5
+  [4.9-5.9] Hey shit
+  [5.9-6.9] Sorry
+  [6.9-7.9] Oh 5
+  [8.9-9.9] You know where?
+  [9.9-10.9] What?
+  [10.9-12.9] You know what's the room number?
+  [12.9-13.9] 4
+  [13.9-14.9] 4 0
+  [14.9-16.9] 5
+  [16.9-28.7] You know the door?
+  [28.7-35.1] Hey what's up my
+  [35.1-37.1] Transferring the kit over
+  [37.1-39.1] Mission accomplished
+  [39.1-40.1] Wow
+  [40.1-41.1] Good job
+== IMG_3679_107V
+  [0.0-2.0] Say hello is a video
+== IMG_3707_1wJw
+  [3.8-5.8] Do you still want cold water?
+== IMG_3711_1iR2
+  [4.5-6.5] There's more photo and video on this way.
+  [6.5-8.5] Oh, okay.
+== IMG_3712_1N7a
+  [0.0-0.8] Oh, you are?
+  [0.8-7.0] Hello.
+== IMG_3718_1szi
+  [0.5-2.5] Oh
+== IMG_3719_1gGT
+  [0.7-4.7] I think you must stand there, outside the whole way.
+  [4.7-5.7] Blue.
+  [5.7-7.7] Oh, that's true.
+  [7.7-8.7] That's true.
+== IMG_3720_1Z3a
+  [0.0-6.1] Hey, you want toy toy?
+  [6.1-7.1] You want toy toy?
+  [7.1-8.1] You want toy?
+  [8.1-9.1] You want toy?
+  [9.1-10.1] Never, papa give you money?
+  [10.1-11.1] Let's go, let's go, let's go.
+  [11.1-12.1] Never mind.
+  [12.1-13.1] Should we buy the bag for her?
+  [13.1-14.1] You want the new bag?
+  [14.1-15.1] Or you want new cap you borrow?
+  [15.1-16.1] Toy?
+  [16.1-17.1] Toy?
+  [17.1-18.1] You want toy?
+  [18.1-19.1] Toy?
+  [19.1-20.1] You don't want bag bag?
+  [20.1-21.1] You see, you can bring to school next time.
+  [21.1-23.9] Don't want?
+  [23.9-24.9] Or you don't want?
+  [24.9-25.9] Okay then, which one?
+  [25.9-26.9] Pink colour?
+  [26.9-27.9] Pink colour?
+  [27.9-28.9] Pink colour?
+  [28.9-29.9] Pink colour?
+  [29.9-30.9] Pink colour?
+  [30.9-31.9] Pink colour?
+  [31.9-32.9] Pink colour?
+  [32.9-33.9] Pink colour?
+== IMG_3730_1rZi
+  [0.0-2.0] Mama and Papa, hello!
+== IMG_3734_1Mmr
+  [0.0-2.0] I like the sea world.
+  [5.0-7.0] Are you having fun?
+  [7.0-9.0] Happy!
+  [11.0-13.0] How do you bite vegetables?
+  [13.0-15.0] Thank you.
+== IMG_3745_14JY
+  [0.3-2.3] How does it feel like?
+  [2.3-4.3] Rough one?
+  [4.3-6.3] Or soft, soft one?
+  [6.3-8.3] Soft, soft, really?
+== IMG_3787_1ioj
+  [1.2-2.2] Hello?
+  [2.2-3.2] Hello?
+  [3.2-4.2] Where did you come from?
+  [4.2-5.2] Where did you come from?
+  [5.2-7.2] Where did you come from?
+== IMG_3788_1ddP
+  [1.9-3.9] Can you run away a little bit?
