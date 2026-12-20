@@ -1,0 +1,292 @@
+"""ep18 Trial parenting: 6 hours with our friend's kid (Charis), storyboard.md v3.
+Chronological. Charis sets rule no.1 in the car (no screen time, for her AND us) -> broken at the end.
+"Reporting to mama" photo snaps: shutter + flash + polaroid drop with an update line.
+All text lowercase Bootzy: white fixed caption, butter callouts popping in word by word, white quotes.
+"oh no" stacks at the spill and when she wakes up.
+
+usage: bash fetch_segment.sh <clip> <ss> <dur>   (per line of segments.txt; 1080p segment files)
+       python3 audio_prep.py                         (once the segments are in)
+       EDIT_SCALE=1 EDIT_LOOK=none python3 render.py [out.mp4]
+       STILLS="3.6,9.1" STILLS_DIR=/some/dir ... render.py     (layout preview stills only)
+"""
+import math, os, random, subprocess, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, '..', '..')
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from editor import *            # noqa
+from PIL import ImageFont
+
+F = '/home/user/footage_kid6h/clips/'
+P = '/home/user/footage_kid6h/photos/'
+SFXD = os.path.join(ROOT, 'assets', 'sfx') + '/'
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep18_trial_parenting_v1.mp4')
+SEG = {l.split()[0]: float(l.split()[1]) for l in open(os.path.join(HERE, 'segments.txt')) if l.strip()}
+
+# (name, clip or photo, ss in ORIGINAL clip seconds, dur, shot kwargs)
+CUTS = [
+    # --- the handover -------------------------------------------------------------------------------
+    ('handover', '1788', 3.50, 6.60, {}),                                   # "...you might not see her for many many days. just kidding"
+    ('test1',    '1787', 9.20, 3.00, dict(trans='punch')),                 # josh "carrying" her upside down
+    ('where',    '1790', 0.00, 2.20, dict(trans='whip')),                  # "so where are we going today, charis?"
+    ('capy',     '1790', 5.00, 2.00, dict(trans='punch')),                 # "capybara cafe!"
+    ('dogdog',   '1790', 7.80, 2.70, {}),                                  # "dog dog cafe after that?" "yeah!"
+    ('rule',     '1795', 0.00, 8.60, dict(trans='whip')),                  # "what did your mama say?" ... "for uncle josh"
+    ('snap1',    'IMG_3709', 0, 2.30, dict(trans='flash', soft=1.0)),
+    # --- kapi cafe ----------------------------------------------------------------------------------
+    ('walk',     '1799', 4.00, 2.40, dict(trans='whip', speed=1.4)),
+    ('feed',     '1822', 2.50, 3.20, dict(trans='punch', speed=1.2)),
+    ('claw',     '1837', 9.20, 2.60, dict(trans='whip')),                  # "got it!"
+    ('smiling',  '1837', 37.50, 2.00, {}),                                 # "finally she's smiling, bro"
+    # --- dog + cat cafe -----------------------------------------------------------------------------
+    ('shiba',    '1847', 1.00, 2.60, dict(trans='whip', speed=1.2)),
+    ('snap2',    'IMG_3776', 0, 2.30, dict(trans='flash', soft=1.0)),
+    ('spill',    '1853', 19.60, 3.60, dict(trans='punch')),                # josh's drink on the floor
+    ('toilet',   '1868', 0.00, 4.80, dict(trans='whip')),                  # "high five, let's tell mama i'm gonna go poo"
+    # --- 3 hours in ---------------------------------------------------------------------------------
+    ('3hours',   '1872', 0.00, 3.90, dict(trans='whip')),                  # "it's been 3 hours guys, we survived 3 hours"
+    ('joshalso', '1872', 39.60, 2.40, {}),                                 # "okay, uncle josh also?" "no"
+    ('ko',       '1873', 0.00, 4.60, dict(trans='punch')),                 # "it's 4pm. she has KO'd"
+    ('snap3',    'IMG_1874', 0, 2.30, dict(trans='flash', soft=1.0)),
+    # --- hotel --------------------------------------------------------------------------------------
+    ('asleep',   '2001', 0.00, 3.00, dict(trans='whip')),                  # "she's asleep, i think"
+    ('acai',     '2002', 32.00, 2.60, dict(trans='punch')),
+    ('awake',    '2006', 0.00, 2.60, dict(trans='punch')),
+    ('pasta',    '2008', 0.30, 2.20, dict(trans='whip')),
+    ('bluey',    '2009', 0.00, 2.10, {}),
+    ('snap4',    'IMG_2007', 0, 2.30, dict(trans='flash', soft=1.0)),
+    ('papamama', '2010', 0.00, 5.00, dict(trans='whip')),                  # "are you excited to go back to papa mama now?" "yes"
+    ('deliver',  '2011', 34.30, 7.20, dict(trans='whip')),                 # "transferring the kid over. mission accomplished"
+]
+COMP = 'acompressor=threshold=0.125:ratio=4:attack=4:release=220:makeup=1'
+
+shots, T, og, sfx = [], {}, [], []
+hit = lambda name, t, vol=0.35: sfx.append((SFXD + name + '.wav', t, vol))
+t = 0.0
+for name, c, ss, dur, kw in CUTS:
+    kw = dict(kw)
+    T[name] = t
+    if c.startswith('IMG_'):                                   # photo snap: blurred, dimmed photo behind the polaroid
+        kw.pop('soft', None)
+        shots.append(Shot(P + c + '.jpg', dur, zoom=(1.08, 1.12), trans=kw.get('trans', 'cut'), photo_style='fill', soft=1.0))
+    else:
+        kw.setdefault('zoom', (1.0, 1.06))
+        rel = ss - SEG[c]
+        shots.append(Shot(F + f'IMG_{c}.mp4', dur, rel, **kw))
+        sp = kw.get('speed', 1.0)
+        if sp == 1.0:                                           # original sound only on real-time shots
+            og.append((F + f'dfn/{c}_n.wav', rel, dur, t, 1.0, COMP))
+            og.append((F + f'dfn/{c}_dry.wav', rel, dur, t, 0.3, COMP))
+    tr = kw.get('trans')
+    if tr == 'whip':
+        hit('whoosh', t - 0.08, 0.3)
+    elif tr == 'punch':
+        hit('swoosh_up', t - 0.03, 0.16)
+    t = round(t + dur, 3)
+TOTAL = t
+CUT = {c[0]: c for c in CUTS}
+src_t = lambda name, s: T[name] + s - CUT[name][2]       # timeline time of ORIGINAL-clip second s
+ov = []
+
+
+def outlined(s, f, fill, stroke=0, shadow=14, alpha=150, pad=40):
+    """Text sprite: soft drop shadow, no box."""
+    tmp = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
+    l, t_, r, b = tmp.textbbox((0, 0), s, font=f, anchor='lt', stroke_width=stroke)
+    im = Image.new('RGBA', (r - l + 2 * pad, b - t_ + 2 * pad), (0, 0, 0, 0))
+    sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).text((pad - l, pad - t_ + 5), s, font=f, fill=(0, 0, 0, alpha), anchor='lt')
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(shadow)))
+    ImageDraw.Draw(im).text((pad - l, pad - t_), s, font=f, fill=fill, anchor='lt')
+    return im
+
+
+def plain_emoji(ch, size):
+    """iOS emoji with only a faint soft shadow (no white outline)."""
+    e = emoji(ch, size)
+    c = Image.new('RGBA', (size + 24, size + 24), (0, 0, 0, 0))
+    sh = Image.new('RGBA', c.size, (0, 0, 0, 0))
+    sh.paste((0, 0, 0, 90), (12, 16), e)
+    c.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
+    c.alpha_composite(e, (12, 12))
+    return c
+
+
+def line_sprite(s, size, fill, emojis=(), rot=0):
+    """One line of Bootzy text with the emojis right after the words."""
+    t_ = outlined(s, font('bootzy', size), fill) if s else None
+    ems = [plain_emoji(ch, int(size * 0.95)) for ch in emojis]
+    gap = int(size * 0.12)
+    tw = (t_.width - 80) if t_ else 0
+    w = tw + sum(e.width - 24 + gap for e in ems) + 80 + (gap if ems and t_ else 0)
+    h = max([t_.height if t_ else 0] + [e.height + 56 for e in ems])
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    x = 40
+    if t_:
+        im.alpha_composite(t_, (0, (h - t_.height) // 2))
+        x += tw + gap
+    for e in ems:
+        im.alpha_composite(e, (x - 12, (h - e.height) // 2 - int(size * 0.04)))
+        x += e.width - 24 + gap
+    out = im.rotate(rot, resample=Image.BICUBIC, expand=True) if rot else im
+    out.info['shift'] = (w / 2 - (40 + tw / 2)) if ems and t_ else 0
+    return out
+
+
+# fixed caption, whole video (no emoji)
+TOP_Y, LEAD = 282, 74
+for i, s in enumerate(["trial parenting our friend's kid", 'for 6 hours. rate us 1-10']):
+    ov.append(Overlay(0, TOTAL, line_sprite(s, 72 if i == 0 else 62, (255, 255, 255)), (W / 2, TOP_Y + i * LEAD), 'none',
+                      fade_out=False))
+
+
+def callout(lines, emojis, t0, t1, y=1290, snd='pop', vol=0.4, size=62, rot=-3, step=0.09):
+    """Butter Bootzy, every word pops in on its own (0 -> 115% -> 100%), emojis on the last line."""
+    f = font('bootzy', size)
+    k = 0
+    for i, s in enumerate(lines):
+        sz = size if i < len(lines) - 1 else int(size * 1.12)
+        words = s.split(' ')
+        last = i == len(lines) - 1
+        sprites = [line_sprite(w, sz, BUTTER, emojis if (last and j == len(words) - 1) else (), rot=rot)
+                   for j, w in enumerate(words)]
+        space = font('bootzy', sz).getlength(' ')
+        widths = [sp.width - 80 for sp in sprites]
+        x = W / 2 - (sum(widths) + space * (len(words) - 1)) / 2
+        yy = y + (i - (len(lines) - 1) / 2) * (sz * 0.98)
+        for sp, w_ in zip(sprites, widths):
+            ov.append(Overlay(t0 + step * k, t1, sp, (x + w_ / 2, yy - (x + w_ / 2 - W / 2) * math.tan(math.radians(rot))),
+                              'bounce'))
+            if snd and k % 2 == 0:
+                hit('pop', t0 + step * k, 0.12)
+            x += w_ + space
+            k += 1
+    if snd and snd != 'pop':
+        hit(snd, t0, vol)
+
+
+def quote(lines, t0, t1, y=1330, size=58):
+    """Someone's actual words: white Bootzy, subtitle size, pops in."""
+    for i, s in enumerate(lines):
+        sp = line_sprite(s, size, (255, 255, 255))
+        ov.append(Overlay(t0, t1, sp, (W / 2, y + i * (size - 4)), 'pop'))
+    hit('pop', t0, 0.2)
+
+
+class Flash(Overlay):
+    def draw(self, canvas, t):
+        if self.t0 <= t < self.t1:
+            a = 1 - (t - self.t0) / (self.t1 - self.t0)
+            layer = Image.new('RGBA', canvas.size, (255, 255, 255, int(235 * a)))
+            canvas.alpha_composite(layer)
+
+
+def snap_card(path, label, w=520, rot=-5):
+    """Instant photo: white border, Bootzy label on the strip, soft shadow, tilted."""
+    ph = ImageOps.exif_transpose(Image.open(path)).convert('RGB')
+    h = int(w * ph.height / ph.width)
+    ph = ph.resize((w, h), Image.LANCZOS)
+    b, bb = 20, 92
+    card = Image.new('RGBA', (w + 2 * b, h + b + bb), (253, 251, 246, 255))
+    card.paste(ph, (b, b))
+    ImageDraw.Draw(card).text((card.width / 2, h + b + bb / 2), label, font=font('bootzy', 44), fill=(48, 42, 36), anchor='mm')
+    pad = 44
+    out = Image.new('RGBA', (card.width + 2 * pad, card.height + 2 * pad), (0, 0, 0, 0))
+    sh = Image.new('RGBA', out.size, (0, 0, 0, 0))
+    sh.paste((0, 0, 0, 130), (pad + 8, pad + 16, pad + 8 + card.width, pad + 16 + card.height))
+    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
+    out.alpha_composite(card, (pad, pad))
+    return out.rotate(rot, resample=Image.BICUBIC, expand=True)
+
+
+def snap(name, n, update, emojis, rot=-5):
+    """'Reporting to mama': shutter + white flash, the photo drops in as a polaroid, update line underneath."""
+    t0, t1 = T[name], T[name] + CUT[name][3]
+    hit('shutter', t0 - 0.05, 0.5)
+    ov.append(Flash(t0, t0 + 0.3, None, (0, 0), 'none'))
+    ov.append(Overlay(t0 + 0.1, t1, snap_card(P + CUT[name][1] + '.jpg', 'for mama', rot=rot), (W / 2, 830), 'drop', safe=False))
+    callout([f'update #{n} for mama:', update], emojis, t0 + 0.45, t1, y=1345, snd=None, size=54, rot=0)
+
+
+def oh_no(t0, t1, n=6, seed=1):
+    """'oh no' jump-cuts onto the screen n times at random spots and tilts, one pop each."""
+    rnd = random.Random(seed)
+    spots = [(260, 560), (800, 640), (330, 1060), (760, 1180), (540, 820), (240, 1350), (820, 1420)]
+    rnd.shuffle(spots)
+    for i in range(n):
+        x, y = spots[i % len(spots)]
+        sp = line_sprite('oh no', rnd.choice([70, 84, 96, 110]), BUTTER if i % 2 else (255, 255, 255), rot=rnd.uniform(-14, 14))
+        ov.append(Overlay(t0 + 0.16 * i, t1, sp, (x + rnd.uniform(-30, 30), y), 'bounce', fade_out=False))
+        hit('pop', t0 + 0.16 * i, 0.3)
+
+
+# 1. the handover
+callout(['her parents actually', 'left her with us'], ['😅'], T['handover'] + 0.1, src_t('handover', 5.5))
+quote(['"you might not see her', 'for many many days"'], src_t('handover', 5.6), src_t('handover', 8.65))
+quote(['"just kidding"'], src_t('handover', 8.7), T['test1'])
+
+# 2. test 1
+callout(['parenting test 1:', 'hold her properly'], [], T['test1'] + 0.05, T['where'] - 0.05, snd=None)
+callout(['josh:'], ['❌'], T['test1'] + 1.5, T['where'] - 0.05, y=1530, snd='thud', size=80, rot=-6)
+
+# 3. the plan
+quote(['"so where are we going', 'today, charis?"'], T['where'] + 0.05, T['capy'])
+quote(['"capybara cafe!"'], src_t('capy', 5.1), T['dogdog'])
+quote(['"dog dog cafe after that?"'], src_t('dogdog', 7.86), src_t('dogdog', 9.95))
+quote(['"yeah!"'], src_t('dogdog', 10.0), T['rule'])
+
+# 4. rule no.1
+quote(['"what did your mama say?"'], T['rule'] + 0.05, src_t('rule', 2.0))
+quote(['"no screen time."'], src_t('rule', 2.04), src_t('rule', 3.4))
+quote(['"no screen time for who?"'], src_t('rule', 3.46), src_t('rule', 5.15))
+quote(['"for uncle josh"'], src_t('rule', 5.2), src_t('rule', 6.9))
+callout(['rule no.1: no screen time', 'for charis AND us'], ['📵'], src_t('rule', 6.95), T['snap1'] - 0.05, snd='ding', vol=0.3, size=54)
+snap('snap1', 1, "she's alive", ['✅'])
+
+# 5. kapi cafe
+callout(['test 2: entertain her'], [], T['feed'] + 0.2, T['claw'] - 0.05, y=1250, snd=None)
+callout(['passed'], ['✅', '🦫'], T['feed'] + 1.3, T['claw'] - 0.05, y=1400, snd='sparkle', size=80, rot=-4)
+callout(['uncle spent how', 'much on this?'], ['💸'], T['claw'] + 0.9, T['smiling'] - 0.05, snd='chaching', vol=0.3)
+quote(['"finally she\'s smiling, bro"'], src_t('smiling', 37.68), T['shiba'])
+
+# 6. dog + cat cafe
+snap('snap2', 2, '4 dogs, 0 bites', ['🐕'], rot=5)
+oh_no(T['spill'] + 0.25, T['spill'] + 1.75)
+callout(['plot twist:', 'josh was the kid'], ['🧋', '😭'], T['spill'] + 1.8, T['toilet'] - 0.05, snd='scratch', vol=0.35)
+quote(['"let\'s tell mama', 'i\'m gonna go poo"'], src_t('toilet', 0.94), src_t('toilet', 2.6))
+callout(["auntie's first", 'poop duty'], ['🚽', '😵'], src_t('toilet', 2.7), T['3hours'] - 0.05, snd='thud', vol=0.3)
+
+# 7. 3 hours in
+quote(['"it\'s been 3 hours guys,', 'we survived 3 hours"'], T['3hours'] + 0.05, T['joshalso'])
+quote(['"okay, uncle josh also?"'], src_t('joshalso', 39.74), src_t('joshalso', 41.3))
+callout(['"no."'], ['💀'], src_t('joshalso', 41.38), T['ko'] - 0.05, y=1330, snd='thud', size=90, rot=-4)
+quote(['"it\'s 4pm."'], T['ko'] + 0.05, src_t('ko', 2.3))
+quote(['"she has KO\'d"'], src_t('ko', 2.34), src_t('ko', 3.0))
+callout(['battery: 0%', '(too much fun)'], ['🪫'], src_t('ko', 3.0), T['snap3'] - 0.05, snd='beep', vol=0.25)
+snap('snap3', 3, "she's sleeping", ['💤'])
+
+# 8. hotel
+quote(['"she\'s asleep, i think"'], T['asleep'] + 0.05, T['acai'])
+callout(['tucked in.', 'acai time'], ['🍧'], T['acai'] + 0.15, T['awake'] - 0.05, snd='sparkle', vol=0.3)
+hit('scratch', T['awake'] - 0.02, 0.45)
+oh_no(T['awake'] + 0.1, T['awake'] + 1.3, n=5, seed=7)
+callout(["she's awake"], ['😳'], T['awake'] + 1.3, T['pasta'] - 0.05, snd=None, size=80)
+callout(['gave her our dinner'], ['🍝'], T['pasta'] + 0.1, T['bluey'] - 0.05, snd=None)
+callout(['rule no.1...', 'broken'], ['📱', '💀'], T['bluey'] + 0.1, T['snap4'] - 0.05, snd='glitch', vol=0.25)
+quote(['(sorry mama)'], T['bluey'] + 1.0, T['snap4'], y=1520, size=48)
+snap('snap4', 4, 'she ate (our dinner)', ['🍝'], rot=4)
+
+# 9. back to mama & papa
+quote(['"are you excited to go back', 'to papa mama now?"'], T['papamama'] + 0.05, src_t('papamama', 3.3))
+quote(['"yes"'], src_t('papamama', 3.34), src_t('papamama', 3.9), size=72)
+callout(['she said yes', 'way too fast'], ['😭'], src_t('papamama', 3.95), T['deliver'] - 0.05, snd='thud', vol=0.3)
+quote(['"transferring the kid over"'], src_t('deliver', 35.08), src_t('deliver', 37.3))
+quote(['"mission accomplished"'], src_t('deliver', 37.34), src_t('deliver', 39.0))
+callout(['cool auntie & uncle?', 'rate us 1-10'], ['👇'], src_t('deliver', 39.1), TOTAL, snd='sparkle', vol=0.3)
+
+render(shots, ov, sfx, og, OUT, total=TOTAL)
+if not STILLS:
+    tmp = OUT + '.ln.mp4'
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', OUT, '-c:v', 'copy', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11',
+                    '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', tmp], check=True)
+    os.replace(tmp, OUT)
+print('wrote', OUT, 'total', TOTAL, {k: round(v, 2) for k, v in T.items()})
