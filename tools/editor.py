@@ -428,8 +428,10 @@ def render(shots, overlays, sfx, og_audio, out_path, vo_path=None, total=None):
     if os.environ.get('AUDIO_ONLY'):
         return _mux(silent, total, sfx, og_audio, out_path, vo_path)
     enc = enc if STILLS else subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}',
-                            '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-tune', 'film',
-                            '-pix_fmt', 'yuv420p', silent], stdin=subprocess.PIPE)
+                            '-r', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv',   # RGB -> BT.709 YUV
+                            '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-tune', 'film', '-pix_fmt', 'yuv420p',
+                            '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+                            silent], stdin=subprocess.PIPE)
     starts = np.cumsum([0] + [s.dur for s in shots])
     white = Image.new('RGB', (OW, OH), (255, 255, 255))
     si, src = -1, None
