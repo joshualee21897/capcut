@@ -67,7 +67,7 @@ for name, c, ss, dur, kw in CUTS:
     T[name] = t
     if c.startswith('IMG_'):                                   # photo snap: blurred, dimmed photo behind the polaroid
         kw.pop('soft', None)
-        shots.append(Shot(P + c + '.jpg', dur, zoom=(1.08, 1.12), trans=kw.get('trans', 'cut'), photo_style='fill', soft=1.0))
+        shots.append(Shot(P + c + '.jpg', dur, zoom=(1.08, 1.12), trans=kw.get('trans', 'cut'), photo_style='fill', soft=0.5))
     else:
         kw.setdefault('zoom', (1.0, 1.06))
         rel = ss - SEG[c]
@@ -225,8 +225,8 @@ quote(['"you might not see her', 'for many many days"'], src_t('handover', 5.6),
 quote(['"just kidding"'], src_t('handover', 8.7), T['test1'])
 
 # 2. test 1
-callout(['parenting test 1:', 'hold her properly'], [], T['test1'] + 0.05, T['where'] - 0.05, snd=None)
-callout(['josh:'], ['❌'], T['test1'] + 1.5, T['where'] - 0.05, y=1530, snd='thud', size=80, rot=-6)
+callout(['parenting test 1:', 'hold her properly'], [], T['test1'] + 0.05, T['where'] - 0.05, y=1120, snd=None)
+callout(['josh:'], ['❌'], T['test1'] + 1.5, T['where'] - 0.05, y=1350, snd='thud', size=80, rot=-6)
 
 # 3. the plan
 quote(['"so where are we going', 'today, charis?"'], T['where'] + 0.05, T['capy'])
@@ -239,7 +239,7 @@ quote(['"what did your mama say?"'], T['rule'] + 0.05, src_t('rule', 2.0))
 quote(['"no screen time."'], src_t('rule', 2.04), src_t('rule', 3.4))
 quote(['"no screen time for who?"'], src_t('rule', 3.46), src_t('rule', 5.15))
 quote(['"for uncle josh"'], src_t('rule', 5.2), src_t('rule', 6.9))
-callout(['rule no.1: no screen time', 'for charis AND us'], ['📵'], src_t('rule', 6.95), T['snap1'] - 0.05, snd='ding', vol=0.3, size=54)
+callout(['rule no.1: no screen time', 'for charis and us'], ['📵'], src_t('rule', 6.95), T['snap1'] - 0.05, snd='ding', vol=0.3, size=54)
 snap('snap1', 1, "she's alive", ['✅'])
 
 # 5. kapi cafe
@@ -260,7 +260,7 @@ quote(['"it\'s been 3 hours guys,', 'we survived 3 hours"'], T['3hours'] + 0.05,
 quote(['"okay, uncle josh also?"'], src_t('joshalso', 39.74), src_t('joshalso', 41.3))
 callout(['"no."'], ['💀'], src_t('joshalso', 41.38), T['ko'] - 0.05, y=1330, snd='thud', size=90, rot=-4)
 quote(['"it\'s 4pm."'], T['ko'] + 0.05, src_t('ko', 2.3))
-quote(['"she has KO\'d"'], src_t('ko', 2.34), src_t('ko', 3.0))
+quote(['"she has ko\'d"'], src_t('ko', 2.34), src_t('ko', 3.0))
 callout(['battery: 0%', '(too much fun)'], ['🪫'], src_t('ko', 3.0), T['snap3'] - 0.05, snd='beep', vol=0.25)
 snap('snap3', 3, "she's sleeping", ['💤'])
 
