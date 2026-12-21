@@ -65,11 +65,9 @@ GRID_TOP = (H - W * 5 // 4) // 2                  # centred 4:5 crop starts here
 title_line('trial parenting', 200, GRID_TOP + 190, ['🍼'])
 title_line('for 6 hours', 180, GRID_TOP + 420, ['😅'])
 
-# the day's emojis around the frame: corners + edges, clear of every face
-for ch, (x, y), size, rot in [('🦫', (230, 760), 230, -12), ('🐕', (1930, 740), 230, 10),   # all inside the 4:5 grid crop
-                              ('🧋', (170, 1300), 200, 9), ('🐱', (1990, 1290), 210, -10),
-                              ('🧸', (1990, 2450), 200, 8), ('🍝', (240, 3030), 220, 10),
-                              ('🍧', (1080, 3110), 210, -6), ('💤', (1930, 2990), 210, -9)]:
+# sparse: 3 of the day's emojis around the frame (5 in total with the header's two), clear of every face
+for ch, (x, y), size, rot in [('🦫', (250, 780), 240, -12), ('🐕', (1960, 1300), 230, 10),   # inside the 4:5 grid crop
+                              ('🍝', (250, 3020), 230, 10)]:
     place(emoji(ch, size, rot), x, y)
 
 im.convert('RGB').save(OUT, quality=95, subsampling=0)
