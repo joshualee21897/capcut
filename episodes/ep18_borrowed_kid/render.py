@@ -48,7 +48,7 @@ CUTS = [
     ('cat1',     '1860', 2.00, 2.80, dict(trans='whip')),                  # feeding the white cat
     ('cat2',     '3787', 1.40, 2.60, dict(trans='punch')),                 # petting the bengal
     ('spill',    '1853', 19.60, 3.60, dict(trans='punch')),                # josh's drink on the floor
-    ('toilet',   '1868', 0.00, 4.80, dict(trans='whip')),                  # "high five, let's tell mama i'm gonna go poo"
+    ('toilet',   '1868', 0.00, 5.30, dict(trans='whip')),                  # "high five, let's tell mama i'm gonna go poo"
     # --- 3 hours in ---------------------------------------------------------------------------------
     ('3hours',   '1872', 0.00, 3.90, dict(trans='whip')),                  # "it's been 3 hours guys, we survived 3 hours"
     ('ko',       '1873', 0.00, 4.60, dict(trans='punch')),                 # "it's 4pm. she has ko'd"
@@ -64,15 +64,16 @@ CUTS = [
     ('deliver',  '2011', 34.80, 4.60, dict(trans='whip')),                 # "transferring the kid over. mission accomplished"
     ('again',    '0133', 11.00, 6.60, dict(trans='whip')),                 # "can i go to capybara cafe again?"
 ]
-# SHORT=1: the ~1:15 cut. Same beats, fewer in-between shots, every shot a little tighter.
+# SHORT=1: the ~1:20 cut. Same beats, fewer in-between shots, every shot a little tighter.
 SHORT = os.environ.get('SHORT') == '1'
 if SHORT:
-    OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep18_trial_parenting_v3_short.mp4')
-    DROP = {'where', 'dogdog', 'claw', 'cat2', '3hours', 'asleep', 'snap4'}
-    TRIM = {'handover': (5.8, 3.0), 'test1': (9.4, 2.6), 'rule': (0.0, 7.8), 'snap1': (0, 1.9), 'buggy1': (1.0, 1.6),
-            'feed': (2.5, 2.8), 'kapidump': (0, 3.0), 'statue': (0, 2.0), 'shiba': (1.0, 2.2), 'snap2': (0, 1.9),
-            'cat1': (2.3, 2.2), 'spill': (19.6, 3.4), 'toilet': (0.4, 4.4), 'snap3': (0, 1.9), 'acai': (32.0, 2.4),
-            'pasta': (0.3, 2.0), 'papamama': (0.0, 4.5), 'deliver': (37.0, 2.4), 'again': (11.2, 5.6)}
+    OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep18_trial_parenting_v4_short.mp4')
+    DROP = {'where', 'dogdog', 'claw', 'cat2', '3hours', 'asleep', 'snap4', 'bluey'}
+    TRIM = {'handover': (5.8, 3.0), 'test1': (9.4, 2.6), 'byemama': (5.5, 4.6), 'capy': (5.0, 2.3), 'rule': (0.0, 9.0),
+            'snap1': (0, 2.2), 'buggy1': (1.0, 2.2), 'feed': (2.5, 3.0), 'kapidump': (0, 3.0), 'statue': (0, 2.2),
+            'shiba': (1.0, 2.4), 'snap2': (0, 2.2), 'cat1': (2.0, 2.6), 'spill': (19.6, 3.6), 'toilet': (0.0, 5.3),
+            'ko': (0.0, 5.35), 'snap3': (0, 2.2), 'acai': (32.0, 2.6), 'pasta': (0.3, 2.2), 'papamama': (0.0, 6.15),
+            'deliver': (37.0, 2.4), 'again': (11.2, 6.2)}
     CUTS = [(n, c, *TRIM.get(n, (ss, d)), kw) for n, c, ss, d, kw in CUTS if n not in DROP]
 COMP = 'acompressor=threshold=0.125:ratio=4:attack=4:release=220:makeup=1'
 
@@ -282,7 +283,7 @@ quote(['what did your mama say?'], T['rule'] + 0.05, src_t('rule', 2.0))
 quote(['no screen time.'], src_t('rule', 2.04), src_t('rule', 3.4))
 quote(['no screen time for who?'], src_t('rule', 3.46), src_t('rule', 5.15))
 quote(['for uncle josh'], src_t('rule', 5.2), src_t('rule', 6.9))
-callout(['rule no.1: no screen time', 'for charis and us'], ['📵'], src_t('rule', 6.95) if not SHORT else src_t('rule', 6.4),
+callout(['rule no.1: no screen time', 'for charis and us'], ['📵'], src_t('rule', 7.1) if SHORT else src_t('rule', 6.95),
         nxt('rule') - 0.05, snd='ding', vol=0.3, size=54)
 snap('snap1', 1, "she's alive", ['✅'])
 
@@ -312,14 +313,16 @@ callout(['cat whisperer'], ['🐱'], T['cat1'] + 0.3, cat_end - 0.05, y=1300, sn
 oh_no(T['spill'] + 0.25, T['spill'] + 1.75)
 callout(['plot twist:', 'josh was the kid'], ['🧋', '😭'], T['spill'] + 1.8, nxt('spill') - 0.05, snd='scratch', vol=0.35)
 quote(["let's tell mama", "i'm gonna go poo"], src_t('toilet', 0.94), src_t('toilet', 2.6))
-callout(["auntie's first", 'poop duty'], ['🚽', '😵'], src_t('toilet', 2.7), nxt('toilet') - 0.05, snd='thud', vol=0.3)
+callout(["auntie's first", 'poop duty'], ['🚽', '😵'], src_t('toilet', 3.5), nxt('toilet') - 0.05, y=1330, snd='thud',
+        vol=0.3)   # after the high five, under her face
 
 # 9. 3 hours in
 if has('3hours'):
     quote(["it's been 3 hours guys,", 'we survived 3 hours'], T['3hours'] + 0.05, nxt('3hours'))
 quote(["it's 4pm."], T['ko'] + 0.05, src_t('ko', 2.3))
-quote(["she has ko'd"], src_t('ko', 2.34), src_t('ko', 3.0))
-callout(['battery: 0%', '(too much fun)'], ['🪫'], src_t('ko', 3.0), nxt('ko') - 0.05, snd='beep', vol=0.25)
+quote(["she has ko'd"], src_t('ko', 2.34), min(src_t('ko', 4.5), nxt('ko')))
+callout(['battery: 0%', '(too much fun)'], ['🪫'], src_t('ko', 3.4 if SHORT else 3.0), nxt('ko') - 0.05, y=1230, snd='beep',
+        vol=0.25)
 snap('snap3', 4, "she's sleeping", ['💤'])
 
 # 10. hotel
@@ -330,14 +333,18 @@ hit('scratch', T['awake'] - 0.02, 0.45)
 oh_no(T['awake'] + 0.1, T['awake'] + 1.2, n=5, seed=7)
 callout(["she's awake.", 'fully recharged'], ['😳'], T['awake'] + 1.0, nxt('awake') - 0.05, snd=None, size=70)
 callout(['gave her our dinner'], ['🍝'], T['pasta'] + 0.1, nxt('pasta') - 0.05, snd=None)
-callout(['rule no.1...', 'broken'], ['📱', '💀'], T['bluey'] + 0.1, nxt('bluey') - 0.05, snd='glitch', vol=0.25)
-quote(['(sorry mama)'], T['bluey'] + 1.0, nxt('bluey'))
+if has('bluey'):
+    callout(['rule no.1...', 'broken'], ['📱', '💀'], T['bluey'] + 0.1, nxt('bluey') - 0.05, snd='glitch', vol=0.25)
+    quote(['(sorry mama)'], T['bluey'] + 1.0, nxt('bluey'))
 if has('snap4'):
     snap('snap4', 5, 'she ate (our dinner)', ['🍝'], rot=4)
 
 # 11. back to mama & papa
 quote(['are you excited to go back', 'to papa mama now?'], T['papamama'] + 0.05, src_t('papamama', 3.3))
-quote(['yes'], src_t('papamama', 3.34), src_t('papamama', 3.9))
+quote(['yes'], src_t('papamama', 3.34), src_t('papamama', 3.95))
+if nxt('papamama') >= src_t('papamama', 6.1):                # asked twice, yes twice
+    quote(['shall we go back to papa mama now?'], src_t('papamama', 4.02), src_t('papamama', 5.75))
+    quote(['yes'], src_t('papamama', 5.8), nxt('papamama'))
 callout(['she said yes', 'way too fast'], ['😭'], src_t('papamama', 3.95), nxt('papamama') - 0.05, snd='thud', vol=0.3)
 if src_t('deliver', 35.08) >= T['deliver']:
     quote(['transferring the kid over'], src_t('deliver', 35.08), src_t('deliver', 37.3))
@@ -345,7 +352,7 @@ quote(['mission accomplished'], max(src_t('deliver', 37.34), T['deliver'] + 0.05
 
 # 12. the real review: she wants to go again
 quote(['can i go to capybara cafe again?'], src_t('again', 11.4), src_t('again', 17.0))
-callout(['i think we passed', 'the parenting test?'], ['🥺'], src_t('again', 14.6) if not SHORT else src_t('again', 14.4), TOTAL,
+callout(['i think we passed', 'the parenting test?'], ['🥺'], src_t('again', 14.6), TOTAL,
         y=1260, snd='sparkle', vol=0.3)
 
 render(shots, ov, sfx, og, OUT, total=TOTAL)
