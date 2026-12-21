@@ -3,7 +3,7 @@ Chronological. Charis sets rule no.1 in the car (no screen time, for her AND us)
 "Reporting to mama" photo snaps: shutter + flash + polaroid drop (no words on the card), update line underneath.
 Intro header (Bootzy, white) until the first car ride; speech = movie-style subtitles; butter Bootzy callouts
 pop in word by word, straight unless the tilt is the joke. "oh no" stacks at the spill and when she wakes up.
-Josh's upside-down carry: underwear pixelated in the segment file itself (IMG_1787.mp4, see storyboard.md).
+Josh's upside-down carry: underwear under a grey/white mosaic, baked into the segment by pixelate_1787.py.
 
 usage: python3 audio_prep.py                         (once the segments are in /home/user/footage_kid6h/clips)
        EDIT_SCALE=1 EDIT_LOOK=none python3 render.py [out.mp4]
@@ -312,7 +312,7 @@ cat_end = nxt('cat2') if has('cat2') else nxt('cat1')
 callout(['cat whisperer'], ['🐱'], T['cat1'] + 0.3, cat_end - 0.05, y=1300, snd='sparkle', vol=0.25, size=70)
 oh_no(T['spill'] + 0.25, T['spill'] + 1.75)
 callout(['plot twist:', 'josh was the kid'], ['🧋', '😭'], T['spill'] + 1.8, nxt('spill') - 0.05, snd='scratch', vol=0.35)
-quote(["let's tell mama", "i'm gonna go poo"], src_t('toilet', 0.94), src_t('toilet', 2.6))
+quote(["let's tell mama", 'i bring you go poo poo'], src_t('toilet', 0.94), src_t('toilet', 2.6))
 callout(["auntie's first", 'poop duty'], ['🚽', '😵'], src_t('toilet', 3.5), nxt('toilet') - 0.05, y=1330, snd='thud',
         vol=0.3)   # after the high five, under her face
 
@@ -328,7 +328,7 @@ snap('snap3', 4, "she's sleeping", ['💤'])
 # 10. hotel
 if has('asleep'):
     quote(["she's asleep, i think"], T['asleep'] + 0.05, nxt('asleep'))
-callout(['tucked in.', 'acai time'], ['🍧'], T['acai'] + 0.15, nxt('acai') - 0.05, snd='sparkle', vol=0.3)
+callout(['adults break time', 'with acai'], ['🍧'], T['acai'] + 0.15, nxt('acai') - 0.05, snd='sparkle', vol=0.3)
 hit('scratch', T['awake'] - 0.02, 0.45)
 oh_no(T['awake'] + 0.1, T['awake'] + 1.2, n=5, seed=7)
 callout(["she's awake.", 'fully recharged'], ['😳'], T['awake'] + 1.0, nxt('awake') - 0.05, snd=None, size=70)
