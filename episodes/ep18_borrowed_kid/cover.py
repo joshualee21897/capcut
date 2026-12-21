@@ -1,6 +1,5 @@
 """ep18 cover: the three of us in the car (IMG_3709 selfie, Charis laughing), full 4K vertical.
-Two-line white Bootzy header with iOS emojis right after the words, plus iOS emojis from the day scattered around
-the frame edges (never over a face). Title sits inside the centred 4:5 grid crop, over the car ceiling.
+Two-line white Bootzy header with 4 iOS emojis scattered around it (not inline), never over a face. Title sits inside the centred 4:5 grid crop, over the car ceiling.
 Emojis come from assets/emoji_ios_160 (160px Apple set) so they stay crisp at 4K.
 
 usage: python3 episodes/ep18_borrowed_kid/cover.py /path/to/IMG_3709.JPG [x_offset_px=150]
@@ -55,19 +54,23 @@ def title_line(s, size, y, ems=()):
     ImageDraw.Draw(sh).text((x, y + 12), s, font=f, fill=(0, 0, 0, 160), anchor='lt', stroke_width=4, stroke_fill=(0, 0, 0, 160))
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(26)))
     ImageDraw.Draw(im).text((x, y), s, font=f, fill=(255, 255, 255), anchor='lt')
+    box = (x + l, y + t, x + r, y + b)
     ex = x + r + gap
     for ch in ems:
         place(emoji(ch, es), ex + es / 2, y + (b + t) / 2 - size * 0.02)
         ex += es + gap
+    return box
 
 
 GRID_TOP = (H - W * 5 // 4) // 2                  # centred 4:5 crop starts here (570)
-title_line('trial parenting', 200, GRID_TOP + 190, ['🍼'])
-title_line('for 6 hours', 180, GRID_TOP + 420, ['😅'])
+b1 = title_line('trial parenting', 200, GRID_TOP + 200)
+b2 = title_line('for 6 hours', 180, GRID_TOP + 430)
 
-# sparse: 3 of the day's emojis around the frame (5 in total with the header's two), clear of every face
-for ch, (x, y), size, rot in [('🦫', (250, 780), 240, -12), ('🐕', (1960, 1300), 230, 10),   # inside the 4:5 grid crop
-                              ('🍝', (250, 3020), 230, 10)]:
+# emojis scattered AROUND the title (not inline), small and tilted, like the proposal post; 4 in total
+for ch, (x, y), size, rot in [('🍼', (b1[0] - 40, b1[1] - 95), 170, -14),       # above the start of line 1
+                              ('🦫', (b1[2] + 70, b1[1] - 40), 190, 12),        # top right of line 1
+                              ('🐕', (b2[0] - 150, b2[3] + 20), 160, 10),       # low left of line 2
+                              ('😅', (b2[2] + 130, b2[3] + 50), 150, -8)]:      # just past the end of line 2
     place(emoji(ch, size, rot), x, y)
 
 im.convert('RGB').save(OUT, quality=95, subsampling=0)
