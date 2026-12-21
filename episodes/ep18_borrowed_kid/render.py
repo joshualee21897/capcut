@@ -19,7 +19,7 @@ from film_subs import FilmLine
 F = '/home/user/footage_kid6h/clips/'
 P = '/home/user/footage_kid6h/photos/'
 SFXD = os.path.join(ROOT, 'assets', 'sfx') + '/'
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep18_trial_parenting_v2.mp4')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep18_trial_parenting_v3.mp4')
 SEG = {l.split()[0]: float(l.split()[1]) for l in open(os.path.join(HERE, 'segments.txt')) if l.strip()}
 
 # (name, clip or photo, ss in ORIGINAL clip seconds, dur, shot kwargs)
@@ -36,16 +36,14 @@ CUTS = [
     ('snap1',    'IMG_3709', 0, 2.30, dict(trans='flash')),
     # --- kapi cafe ----------------------------------------------------------------------------------
     ('buggy1',   '3712', 1.00, 2.20, dict(trans='whip')),                  # buggy ride in
-    ('buggy2',   '3719', 5.00, 2.20, dict(trans='punch')),                 # peace sign on the buggy
     ('feed',     '1822', 2.50, 3.20, dict(trans='whip', speed=1.2)),
     ('claw',     '1837', 9.20, 2.60, dict(trans='whip')),                  # "got it!"
     ('smiling',  '1837', 37.50, 2.00, {}),                                 # "finally she's smiling, bro"
-    ('kapidump', 'IMG_3737', 0, 4.20, dict(trans='flash')),                # 3 polaroids for mama
+    ('kapidump', 'IMG_3737', 0, 3.40, dict(trans='flash')),                # 3 polaroids for mama, one frame
     # --- car to the dog + cat cafe ------------------------------------------------------------------
-    ('car2',     '1838', 0.00, 2.40, dict(trans='whip')),                  # "day out with the child"
-    ('car2b',    '1838', 7.90, 2.40, dict(trans='punch')),                 # "we are about to reach"
+    ('statue',   'IMG_1840', 0, 2.40, dict(trans='whip')),                 # charis with the dog statue outside
     # --- dog + cat cafe -----------------------------------------------------------------------------
-    ('shiba',    '1847', 1.00, 2.60, dict(trans='whip', speed=1.2)),
+    ('shiba',    '1848', 1.00, 2.60, dict(trans='whip')),                  # petting the shiba
     ('snap2',    'IMG_3776', 0, 2.30, dict(trans='flash')),
     ('cat1',     '1860', 2.00, 2.80, dict(trans='whip')),                  # feeding the white cat
     ('cat2',     '3787', 1.40, 2.60, dict(trans='punch')),                 # petting the bengal
@@ -75,7 +73,8 @@ for name, c, ss, dur, kw in CUTS:
     kw = dict(kw)
     T[name] = t
     if c.startswith('IMG_'):                                   # photo snap: blurred, dimmed photo behind the polaroid
-        shots.append(Shot(P + c + '.jpg', dur, zoom=(1.08, 1.12), trans=kw.get('trans', 'cut'), photo_style='fill', soft=0.5))
+        shots.append(Shot(P + c + '.jpg', dur, zoom=(1.08, 1.12), trans=kw.get('trans', 'cut'), photo_style='fill',
+                          soft=0.0 if name == 'statue' else 0.5))
     else:
         kw.setdefault('zoom', (1.0, 1.06))
         rel = ss - SEG[c]
@@ -249,7 +248,7 @@ callout(['mama hands her over', 'to uncle josh'], ['🫣'], T['handover'] + 0.2,
 
 # 2. test 1
 callout(['parenting test 1:', 'hold her properly'], [], T['test1'] + 0.05, T['byemama'] - 0.05, y=1120, snd=None)
-callout(['josh:'], ['❌'], T['test1'] + 1.5, T['byemama'] - 0.05, y=1350, snd='thud', size=80, rot=-6)
+callout(['josh:'], ['❌'], T['test1'] + 1.5, T['byemama'] - 0.05, y=1245, snd='thud', size=80, rot=-6)
 
 # 3. her parents really left
 callout(['her parents actually', 'left her with us'], ['😅'], T['byemama'] + 0.1, T['where'] - 0.05)
@@ -273,27 +272,24 @@ snap('snap1', 1, "she's alive", ['✅'])
 
 # 6. kapi cafe
 callout(['buggy ride to the', 'capybara cafe'], ['🦫'], T['buggy1'] + 0.15, T['feed'] - 0.05, snd=None)
-callout(['test 2: entertain her'], [], T['feed'] + 0.2, T['claw'] - 0.05, y=1200, snd=None)
-callout(['passed'], ['✅', '🦫'], T['feed'] + 1.3, T['claw'] - 0.05, y=1350, snd='sparkle', size=80)
+callout(['test 2: entertain her'], [], T['feed'] + 0.2, T['claw'] - 0.05, y=1210, snd=None)
+callout(['passed'], ['✅', '🦫'], T['feed'] + 1.3, T['claw'] - 0.05, y=1290, snd='sparkle', size=80)
 callout(['uncle spent how', 'much on this?'], ['💸'], T['claw'] + 0.9, T['smiling'] - 0.05, snd='chaching', vol=0.3)
 quote(["finally she's smiling, bro"], src_t('smiling', 37.68), T['kapidump'])
 k0, k1 = T['kapidump'], T['kapidump'] + CUT['kapidump'][3]
-DUMP = [('IMG_3737', 2, 'fed the capybaras', ['🦫'], -6, (500, 790)),
-        ('IMG_3728', 3, 'met the capy plushies', ['🧸'], 5, (585, 810)),
-        ('IMG_3757', 4, 'happiest kid alive', ['😍'], -2, (530, 800))]
-for j, (ph, n, upd, em, rot, pos) in enumerate(DUMP):
-    a = k0 + j * 1.35
-    b = k0 + (j + 1) * 1.35 if j < len(DUMP) - 1 else k1
-    snap_at(a, k1, ph, rot, pos)                               # each card stays: they pile up
-    update_line(a + 0.35, b - 0.03, n, upd, em)
+DUMP = [('IMG_3737', -7, (255, 800)), ('IMG_3728', 4, (540, 730)), ('IMG_3757', -3, (825, 820))]
+for j, (ph, rot, pos) in enumerate(DUMP):                    # three snaps, quick-fire, all stay in frame
+    a = k0 + j * 0.3
+    hit('shutter', a - 0.05, 0.45)
+    ov.append(Flash(a, a + 0.22, None, (0, 0), 'none'))
+    ov.append(Overlay(a + 0.08, k1, snap_card(P + ph + '.jpg', w=330, rot=rot), pos, 'drop', safe=False))
+update_line(k0 + 1.0, k1, 2, 'capybara day: 10/10', ['🦫'])
 
-# 7. on the way to the dog + cat cafe
-quote(['day out with the child'], src_t('car2', 0.0), T['car2b'])
-quote(['we are about to reach'], src_t('car2b', 8.06), src_t('car2b', 9.0))
-callout(['next stop:', 'dog & cat cafe'], ['🐕', '🐱'], T['car2b'] + 0.1, T['shiba'] - 0.05, snd='ding', vol=0.25)
+# 7. where we are now: the dog + cat cafe
+callout(['next stop:', 'dog & cat cafe'], ['🐕', '🐱'], T['statue'] + 0.15, T['shiba'] - 0.05, y=990, snd='ding', vol=0.25)
 
 # 8. dog + cat cafe
-snap('snap2', 5, '4 dogs, 0 bites', ['🐕'], rot=5)
+snap('snap2', 3, '4 dogs, 0 bites', ['🐕'], rot=5)
 callout(['cat whisperer'], ['🐱'], T['cat1'] + 0.3, T['spill'] - 0.05, y=1300, snd='sparkle', vol=0.25, size=70)
 oh_no(T['spill'] + 0.25, T['spill'] + 1.75)
 callout(['plot twist:', 'josh was the kid'], ['🧋', '😭'], T['spill'] + 1.8, T['toilet'] - 0.05, snd='scratch', vol=0.35)
@@ -305,7 +301,7 @@ quote(["it's been 3 hours guys,", 'we survived 3 hours'], T['3hours'] + 0.05, T[
 quote(["it's 4pm."], T['ko'] + 0.05, src_t('ko', 2.3))
 quote(["she has ko'd"], src_t('ko', 2.34), src_t('ko', 3.0))
 callout(['battery: 0%', '(too much fun)'], ['🪫'], src_t('ko', 3.0), T['snap3'] - 0.05, snd='beep', vol=0.25)
-snap('snap3', 6, "she's sleeping", ['💤'])
+snap('snap3', 4, "she's sleeping", ['💤'])
 
 # 10. hotel
 quote(["she's asleep, i think"], T['asleep'] + 0.05, T['acai'])
@@ -316,7 +312,7 @@ callout(["she's awake.", 'fully recharged'], ['😳'], T['awake'] + 1.0, T['past
 callout(['gave her our dinner'], ['🍝'], T['pasta'] + 0.1, T['bluey'] - 0.05, snd=None)
 callout(['rule no.1...', 'broken'], ['📱', '💀'], T['bluey'] + 0.1, T['snap4'] - 0.05, snd='glitch', vol=0.25)
 quote(['(sorry mama)'], T['bluey'] + 1.0, T['snap4'])
-snap('snap4', 7, 'she ate (our dinner)', ['🍝'], rot=4)
+snap('snap4', 5, 'she ate (our dinner)', ['🍝'], rot=4)
 
 # 11. back to mama & papa
 quote(['are you excited to go back', 'to papa mama now?'], T['papamama'] + 0.05, src_t('papamama', 3.3))
