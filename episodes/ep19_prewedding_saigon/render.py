@@ -56,11 +56,11 @@ def slice_words(words, a, b):
     return [dict(w=x['w'], s=x['s'] - a, e=x['e'] - a) for x in words if a - 0.05 <= x['s'] < b]
 
 
-def find_span(words, first, last, after=0.0):
-    """Start/end (clean-VO seconds) of the stretch from word `first` to word `last` (normalised, first match)."""
+def find_span(words, first, last, after=0.0, nth=1):
+    """Start/end (clean-VO seconds) of the stretch from word `first` to the nth `last` after it (normalised)."""
     nw = lambda w: re.sub(r'[^a-z0-9]', '', w.lower())
     i = next(k for k, x in enumerate(words) if nw(x['w']) == first and x['s'] >= after)
-    j = next(k for k in range(i, len(words)) if nw(words[k]['w']) == last)
+    j = [k for k in range(i, len(words)) if nw(words[k]['w']) == last][nth - 1]
     return max(words[i]['s'] - 0.06, 0.0), words[j]['e'] + 0.12
 
 
@@ -72,14 +72,14 @@ PIECES = [
     dict(kind='OG', clip='4642', a=3.4, b=6.4, text='oh my god oh my god so good',
          shots=[('4642', 3.4, 3.0, dict(zoom=(1.0, 1.05)), None)]),
     dict(kind='BEAT', dur=1.5, shots=[('4683', 2.0, 1.5, dict(speed=0.7, trans='flash'), None)]),
-    dict(kind='J', key='j1',
-         text="So… we survived {another} pre-wedding shoot. This time, we flew to Saigon. Welcome to episode three of "
-              "AbsolutLEE I Do. We went with Le Thanh Phuong Bridal and booked their Saigon View package: two gowns, "
-              "two suits, and two outdoor locations.",
+    dict(kind='J', key='j1', span=('so', 'locations'),
+         text="So, we survived {another} pre-wedding shoot. This time, we flew to Ho Chi Minh. Welcome to episode 3 of "
+              "AbsolutLEE I Do. We went with Le Thanh Phuong Bridal and booked their Saigon View package. 2 gowns, "
+              "2 suits and 2 outdoor locations.",
          shots=[('1606', 3.0, 2.6, dict(trans='zoomblur'), None), ('3514', 0.5, 2.2, dict(trans='whip'), 'this'),
                 ('3514', 6.0, 2.6, dict(trans='punch'), 'welcome'), ('3515', 0.3, 2.4, dict(trans='whip'), None),   # framed prints
-                ('3515', 4.2, 2.2, dict(trans='whip'), 'we'), ('3515', 6.2, 2.0, dict(trans='punch'), None),        # wall of frames, lounge
-                ('3518', 3.5, 2.4, dict(trans='slide'), 'two'), ('3518', 8.5, 1.8, dict(trans='punch'), None)]),  # studio set, makeup area
+                ('3515', 4.2, 2.2, dict(trans='whip'), 'went'), ('3515', 6.2, 2.0, dict(trans='punch'), None),        # wall of frames, lounge
+                ('3518', 3.5, 2.4, dict(trans='slide'), '2'), ('3518', 8.5, 1.8, dict(trans='punch'), None)]),  # studio set, makeup area
     dict(kind='R', key='r2a', vo='r2', span=('we', 'touches'),
          text="We got there around 2pm, and I went {straight into the makeup chair.} It was relaxing to just sit there "
               "and watch the look come together. Once my face was done, I got to walk through {rows and racks of gowns,} "
@@ -90,14 +90,17 @@ PIECES = [
                 ('1612', 0.3, 1.2, dict(trans='flash'), 'once'), ('1613', 0.2, 1.8, dict(trans='whip'), 'walk'),   # racks of gowns
                 ('1614', 0.8, 1.1, dict(trans='punch'), 'some'), ('1615', 5.5, 1.6, dict(trans='whip'), 'picked'),
                 ('3629', 3.0, 1.2, dict(trans='whip'), 'then'), ('3631', 1.0, 1.3, dict(trans='punch'), 'last')]),
-    dict(kind='J', key='j3a', text="Meanwhile, I was in their back room, picking from racks and racks of suits.",
+    dict(kind='J', key='j3a', span=('meanwhile', 'suits'),
+         text="Meanwhile, I was in their back room, picking from racks and racks of suits.",
          shots=[('3569', 0.5, 1.6, dict(trans='whip'), None), ('3569', 4.5, 1.4, dict(trans='punch'), None),
                 ('3597', 3.0, 1.8, dict(trans='whip'), None)]),
-    dict(kind='J', key='j3b', text="Our first location was a cosy whisky bar.",
-         shots=[('3636', 6.0, 1.4, dict(trans='whip'), None), ('3639', 1.0, 1.4, dict(trans='punch'), None)]),
-    dict(kind='J', key='j3c',
-         text="And honestly, our photographer was so helpful. For {awkward potatoes} like us, they told us exactly "
-              "where to look, where to put our hands, and even when not to kiss.",
+    dict(kind='J', key='j3b', span=('our', 'bar', 2),
+         text="Our first location was a cozy bar, because we had our {first date} at the bar.",
+         shots=[('3636', 6.0, 1.4, dict(trans='whip'), None), ('3639', 1.0, 1.4, dict(trans='punch'), 'because'),
+                ('4630', 4.0, 1.6, dict(trans='whip'), 'first')]),
+    dict(kind='J', key='j3c', span=('and', 'kiss'),
+         text="And honestly, our photographer was so helpful for {awkward potatoes} like us. They told us exactly "
+              "where to look, where to put our hands and even when to kiss.",
          shots=[('3644', 0.0, 2.4, dict(trans='whip'), None), ('1645', 2.0, 1.8, dict(trans='punch'), 'for'),
                 ('4630', 2.0, 1.8, dict(trans='whip'), 'where'), ('4633', 9.0, 2.0, dict(trans='punch'), None),   # glasses together, smiling at each other (R's pick)
                 ('4641', 0.0, 2.2, dict(trans='whip'), 'even')]),                                  # the quick twirl
@@ -111,14 +114,15 @@ PIECES = [
                 ('3652', 1.0, 1.4, dict(trans='punch'), '1966'), ('4670', 2.0, 1.8, dict(trans='whip'), 'new'),
                 ('4687', 0.5, 1.4, dict(speed=0.7, trans='flash'), None),
                 ('4689', 1.0, 1.8, dict(trans='punch'), 'joshuas'), ('4690', 1.0, 1.6, dict(trans='punch'), 'very')]),
-    dict(kind='J', key='j5a', text="We wrapped at nine.",
+    dict(kind='J', key='j5a', span=('we', 'hours'), text="We wrapped up after 6 hours.",
          shots=[('4694', 3.0, 1.5, dict(trans='whip'), None)]),
     dict(kind='OG', clip='3656', a=1.7, b=3.9, text='we are done', pic=('3653', 9.4),   # sound from 3656, Rochelle's face to camera
          shots=[('3656', 1.7, 2.2, dict(trans='punch'), None)]),
-    dict(kind='BEAT', dur=1.6, shots=[('3656', 6.2, 1.6, dict(trans='whip'), None)]),           # both of them smiling, walking off
-    dict(kind='J', key='j5b',
+    dict(kind='J', key='j5c', span=('cant', 'concept'), text="Can't believe Rochelle wanted {one more concept.}",
+         shots=[('3656', 6.2, 1.6, dict(trans='whip'), None)]),                                  # both of them smiling, walking off
+    dict(kind='J', key='j5b', span=('back', 'month'),
          text="Back at the studio, they gave us {every single raw file.} Just bring your own thumb drive. Now comes "
-              "the hard part: picking only 35, and they'll edit them within a month.",
+              "the hard part. Picking only 35 and they will edit them within a month.",
          shots=[('3663', 1.0, 2.5, dict(trans='whip'), None), ('3663', 8.0, 2.5, dict(trans='punch'), 'just'),
                 ('3666', 3.0, 2.5, dict(trans='whip'), 'now'), ('3666', 8.0, 2.5, dict(trans='punch'), None)]),
     dict(kind='R', key='r6', span=('so', 'photos'), tail=1.6,
@@ -129,14 +133,17 @@ CALLOUTS = [   # one per {phrase}, in script order: (lines, emojis, y)
     ([('ANOTHER', 210, 'c'), ('pre-wedding shoot', 80, 'c')], ['😅', '💍'], HIGH),   # faces sit low in the car selfie
     ([('STRAIGHT INTO', 100, 'c'), ('MAKEUP', 220, 'c')], ['💄', '✨'], LOW),
     ([('RACKS', 210, 'c'), ('of gowns', 90, 'c')], ['👰', '✨'], LOW),
+    ([('FIRST', 170, 'c'), ('DATE', 230, 'c')], ['🍸', '💕'], LOW),
     ([('AWKWARD', 150, 'c'), ('POTATOES', 175, 'c')], ['🥔', '😅'], LOW),
     ([('1966', 240, 'c'), ('FORD MUSTANG', 110, 'c')], ['🚗', '✨'], LOW),
     ([('MAFIA', 230, 'c'), ('hairstyle', 90, 'c')], ['🕶️', '😎'], LOW),
+    ([('ONE MORE', 140, 'c'), ('CONCEPT', 190, 'c')], ['😩', '📸'], LOW),
     ([('EVERY', 140, 'l'), ('RAW FILE', 190, 'r')], ['💾', '📸'], LOW),
 ]
 
 # ------------------------------------------------------------------ voice per piece (real or placeholder)
 J_TEXT = {p['key']: p['text'] for p in PIECES if p['kind'] == 'J'}
+J_CURSOR = [0.0]                                              # Joshua's sections are in recording order
 for p in PIECES:
     if p['kind'] == 'R':
         words, wav = (R2_WORDS, R2_WAV) if p.get('vo') == 'r2' else (R_WORDS, R_WAV)
@@ -146,7 +153,8 @@ for p in PIECES:
         p['dur'] = b - a + p.get('tail', 0)
     elif p['kind'] == 'J':
         if HAVE_J and 'span' in p:
-            a, b = find_span(J_WORDS, *p['span'])
+            a, b = find_span(J_WORDS, *p['span'][:2], after=J_CURSOR[0], nth=(p['span'][2:] or (1,))[0])
+            J_CURSOR[0] = b - 0.1
             p['src'], p['a'], p['b'] = J_DIR + 'vo_clean.wav', a, b
             p['words'] = slice_words(J_WORDS, a, b)
             p['dur'] = b - a
@@ -296,12 +304,12 @@ for name, spr, c in parts:
         hit(snd, t0, 0.5)
 
 # tags + the package card
-tag_in('saigon, vietnam', word_at(j1, 'saigon') - 0.1, t_title - 0.05, (W / 2, 520), '📍')
+tag_in('ho chi minh city, vietnam', word_at(j1, 'ho') - 0.1, t_title - 0.05, (W / 2, 520), '📍')
 t_pkg = t_title_end + 0.05
 tag_in('le thanh phuong bridal', t_pkg, t_pkg + 2.0, (W / 2, 520), '💐')
 t_sv = [tk['s'] for tk in toks if tk['para'] == j1 and tk['w'].lower().startswith('view')][0] - 0.3
 for k, (lab, ch) in enumerate([('saigon view package', '📸'), ('2 gowns', '👰'), ('2 suits', '🤵'), ('2 outdoor locations', '📍')]):
-    tt = t_sv + (0 if k == 0 else 0.55 + 0.45 * (k - 1) + (word_at(j1, 'two') - t_sv - 0.55 if k == 1 else 0))
+    tt = t_sv + (0 if k == 0 else 0.55 + 0.45 * (k - 1) + (word_at(j1, '2') - t_sv - 0.55 if k == 1 else 0))
     tag_in(lab, tt, PIECES[j1]['t0'] + PIECES[j1]['dur'], (W / 2, 1060 + 80 * k), ch, 46 if k == 0 else 42)
 r2a = PI['r2a']
 tag_in('2pm: makeup', PIECES[r2a]['t0'] + 0.1, word_at(r2a, 'once'), (W / 2, 520), '⏰')
