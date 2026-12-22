@@ -14,7 +14,7 @@ needs: bash fetch_segments.sh (clips), /home/user/vo_w3/r_clean/vo_clean.wav + w
 """
 import json, os, re, subprocess, sys
 import numpy as np
-os.environ.setdefault('EDIT_LOOK', 'mid_warm')          # same look as ep 2: clips matched first, then one shared warmth
+os.environ.setdefault('EDIT_LOOK', 'none')              # no grade: bar + night footage keeps its deep blacks (the matched grade washed it out)
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -88,7 +88,7 @@ PIECES = [
          shots=[('3536', 1.0, 1.3, dict(speed=1.3, trans='whip'), None), ('3543', 2.0, 1.3, dict(speed=1.3, trans='punch'), 'it'),
                 ('3555', 1.0, 1.3, dict(speed=1.3, trans='punch'), 'watch'), ('3564', 2.0, 1.2, dict(speed=1.3, trans='punch'), None),
                 ('1612', 0.3, 1.2, dict(trans='flash'), 'once'), ('1613', 0.2, 1.8, dict(trans='whip'), 'walk'),   # racks of gowns
-                ('1614', 1.9, 1.1, dict(trans='punch'), 'some'), ('1615', 3.0, 1.6, dict(trans='whip'), 'picked'),
+                ('1614', 1.9, 1.1, dict(trans='punch'), 'some'), ('1615', 5.5, 1.6, dict(trans='whip'), 'picked'),
                 ('3629', 3.0, 1.2, dict(trans='whip'), 'then'), ('3631', 1.0, 1.3, dict(trans='punch'), 'last')]),
     dict(kind='J', key='j3a', text="Meanwhile, I was in their back room, picking from racks and racks of suits.",
          shots=[('3569', 0.5, 1.6, dict(trans='whip'), None), ('3569', 4.5, 1.4, dict(trans='punch'), None),
@@ -99,7 +99,7 @@ PIECES = [
          text="And honestly, our photographer was so helpful. For {awkward potatoes} like us, they told us exactly "
               "where to look, where to put our hands, and even when not to kiss.",
          shots=[('3644', 0.0, 2.4, dict(trans='whip'), None), ('1645', 2.0, 1.8, dict(trans='punch'), 'for'),
-                ('4630', 2.0, 1.8, dict(trans='whip'), 'where'), ('4634', 0.5, 2.0, dict(trans='punch'), None),
+                ('4630', 2.0, 1.8, dict(trans='whip'), 'where'), ('4634', 0.0, 2.0, dict(trans='punch'), None),
                 ('4641', 0.0, 2.2, dict(trans='whip'), 'even')]),                                  # the quick twirl
     dict(kind='OG', clip='4655', a=2.7, b=5.6, text='no no no no kiss right now no kiss okay',
          shots=[('4655', 2.7, 2.9, dict(trans='punch'), None)]),
@@ -107,7 +107,7 @@ PIECES = [
     dict(kind='R', key='r4', span=('for', 'serious'), after=9.0,
          text="For our second location, we topped up for a vintage car, a {1966 Ford Mustang} convertible. New gown, "
               "black suit and of course, Joshua's {mafia hairstyle.} Very ah beng, very serious.",
-         shots=[('3650', 1.0, 1.6, dict(trans='whip'), None), ('3655', 6.0, 2.0, dict(trans='zoomblur'), 'vintage'),
+         shots=[('3649', 2.2, 1.6, dict(trans='whip'), None), ('3655', 6.0, 2.0, dict(trans='zoomblur'), 'vintage'),
                 ('3652', 1.0, 1.4, dict(trans='punch'), '1966'), ('4670', 2.0, 1.8, dict(trans='whip'), 'new'),
                 ('4687', 0.5, 1.4, dict(speed=0.7, trans='flash'), None),
                 ('4689', 1.0, 1.8, dict(trans='punch'), 'joshuas'), ('4690', 1.0, 1.6, dict(trans='punch'), 'very')]),
@@ -115,6 +115,7 @@ PIECES = [
          shots=[('4694', 3.0, 1.5, dict(trans='whip'), None)]),
     dict(kind='OG', clip='3656', a=1.7, b=3.9, text='we are done', pic=('3653', 9.4),   # sound from 3656, Rochelle's face to camera
          shots=[('3656', 1.7, 2.2, dict(trans='punch'), None)]),
+    dict(kind='BEAT', dur=1.6, shots=[('3656', 6.2, 1.6, dict(trans='whip'), None)]),           # both of them smiling, walking off
     dict(kind='J', key='j5b',
          text="Back at the studio, they gave us {every single raw file.} Just bring your own thumb drive. Now comes "
               "the hard part: picking only 35, and they'll edit them within a month.",
@@ -431,8 +432,8 @@ for name, x, ch, d, ang in [('bar', 280, '🍸', 0.7, 3), ('car', 800, '🚗', 0
     ov.append(Overlay(t_end + d, TOTAL, fp, (x, 1390), 'pop', fade_out=False, safe=False))
     hit('pop', t_end + d, 0.4)
     q = word_at(r6, 'bar' if name == 'bar' else 'vintage')
-    ov.append(Overlay(q, TOTAL, plain(ch, 130), (x + (-170 if name == 'bar' else 170), 1270), 'bounce',
-                      6 if name == 'bar' else -6, fade_out=False))
+    corner = (x - 215, 1540) if name == 'bar' else (x + 215, 1240)     # bar: bottom-left corner, car: top-right corner
+    ov.append(Overlay(q, TOTAL, plain(ch, 115), corner, 'bounce', 6 if name == 'bar' else -6, fade_out=False, safe=False))
     hit('pop', q, 0.4)
 pop('👀', word_at(r6, 'keep'), (W / 2, 1640), 140, dur=TOTAL - word_at(r6, 'keep'))
 
