@@ -12,7 +12,7 @@ W, H = 1080, 1920
 # right = like/comment/share rail, bottom = username/caption/progress bar
 SAFE = (110, 190, 940, 1480)          # x0, y0, x1, y1
 
-EMOJI_CODES = {'🧸': '1f9f8', '😍': '1f60d', '🥰': '1f970', '🐱': '1f431', '🥺': '1f97a', '😅': '1f605', '🙃': '1f643', '📵': '1f4f5', '🦫': '1f9ab', '🐕': '1f415', '🧋': '1f9cb', '🚽': '1f6bd', '😵': '1f635', '🪫': '1faab', '🍧': '1f367', '🍝': '1f35d', '💤': '1f4a4', '🏆': '1f3c6', '😤': '1f624', '🤷': '1f937', '🎀': '1f380', '😳': '1f633', '🍅': '1f345', '🦴': '1f9b4', '🩺': '1fa7a', '💅': '1f485', '🫣': '1fae3', '🤡': '1f921', '🚶': '1f6b6', '👶': '1f476', '🍼': '1f37c', '📍': '1f4cd', '💸': '1f4b8', '🧵': '1f9f5', '🗓': '1f5d3', '✅': '2705', '✨': '2728',
+EMOJI_CODES = {'💇‍♀️': '1f487-200d-2640-fe0f', '🕶️': '1f576-fe0f', '🥔': '1f954', '💾': '1f4be', '🍸': '1f378', '🇻🇳': '1f1fb-1f1f3', '🍾': '1f37e', '🧸': '1f9f8', '😍': '1f60d', '🥰': '1f970', '🐱': '1f431', '🥺': '1f97a', '😅': '1f605', '🙃': '1f643', '📵': '1f4f5', '🦫': '1f9ab', '🐕': '1f415', '🧋': '1f9cb', '🚽': '1f6bd', '😵': '1f635', '🪫': '1faab', '🍧': '1f367', '🍝': '1f35d', '💤': '1f4a4', '🏆': '1f3c6', '😤': '1f624', '🤷': '1f937', '🎀': '1f380', '😳': '1f633', '🍅': '1f345', '🦴': '1f9b4', '🩺': '1fa7a', '💅': '1f485', '🫣': '1fae3', '🤡': '1f921', '🚶': '1f6b6', '👶': '1f476', '🍼': '1f37c', '📍': '1f4cd', '💸': '1f4b8', '🧵': '1f9f5', '🗓': '1f5d3', '✅': '2705', '✨': '2728',
                '🤵': '1f935', '💍': '1f48d', '🦩': '1f9a9', '🍺': '1f37a', '😍': '1f60d', '🎉': '1f389',
                '👀': '1f440', '📏': '1f4cf', '🇹🇭': '1f1f9-1f1ed', '💛': '1f49b', '✈️': '2708', '👔': '1f454',
                '✂️': '2702', '🥰': '1f970', '❤️': '2764', '📸': '1f4f8', '🤍': '1f90d',
@@ -50,7 +50,13 @@ def text(img, xy, s, f, fill, anchor='mm', shadow=10, shadow_alpha=170):
     ImageDraw.Draw(img).text(xy, s, font=f, fill=fill, anchor=anchor)
 
 
+EMOJI_HI = ROOT / 'assets' / 'emoji_ios_160'                      # same Apple set at 160px: crisp at callout sizes
+
+
 def emoji(ch, size):
+    hi = EMOJI_HI / f'{EMOJI_CODES[ch]}.png'
+    if size > 64 and hi.exists():
+        return Image.open(hi).convert('RGBA').resize((size, size), Image.LANCZOS)
     e = Image.open(EMOJI / f'{EMOJI_CODES[ch]}.png').convert('RGBA').resize((size, size), Image.LANCZOS)
     return e.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2)) if size > 64 else e
 

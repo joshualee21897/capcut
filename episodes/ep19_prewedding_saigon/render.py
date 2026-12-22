@@ -1,0 +1,361 @@
+"""AbsolutLEE I DO ep 3: pre-wedding shoot (Saigon), storyboard.md v4. Same edit as ep 1 / ep 2:
+R + J voiceover in sections, eye-level karaoke captions, series title card, light-blue tags, Bootzy callouts with
+emoji pairs, real-audio lines between the VO, receipt finale with two turning cutouts, clean cut ending.
+
+The timeline is a list of PIECES in order: VO sections (Rochelle's recording now, Joshua's as timed placeholders
+until he records), real-audio clips (OG, picture stays in sync with its sound) and short silent beats.
+Each piece carries its own shots; shots fill the piece, optionally pinned to start on a spoken word.
+
+usage: EDIT_SCALE=1 python3 episodes/ep19_prewedding_saigon/render.py [out.mp4]
+       STILLS="3.5,20" STILLS_DIR=/some/dir ... render.py          (layout stills only)
+       PLAN_ONLY=1 ... render.py                                    (print the timeline)
+needs: bash fetch_segments.sh (clips), /home/user/vo_w3/r_clean/vo_clean.wav + words_clean.json (tools/vo_clean.py),
+       /home/user/vo_w3/j_clean/... once Joshua's VO exists (else placeholders), cutouts from make_cutouts.py
+"""
+import json, os, re, subprocess, sys
+import numpy as np
+os.environ.setdefault('EDIT_LOOK', 'mid_warm')          # same look as ep 2: clips matched first, then one shared warmth
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, '..', '..')
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from editor import *            # noqa
+from receipt import receipt_sprite
+
+F = '/home/user/footage_w3/clips/'
+VO = '/home/user/vo_w3/'
+CUT = '/home/user/footage_w3/cutouts/'
+SFX = os.path.join(ROOT, 'assets', 'sfx') + '/'
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep19_prewedding_v1.mp4')
+SEG = {l.split()[0]: float(l.split()[1]) for l in open(os.path.join(HERE, 'segments.txt')) if l.strip()}
+CAP_Y, CAP_Y_END = 760, 250                                   # captions at eye level; top for the receipt finale
+LOW, HIGH = 1180, 430
+OG_AF = 'highpass=f=90,acompressor=threshold=0.1:ratio=4:attack=5:release=200:makeup=2,loudnorm=I=-17:TP=-2'
+
+
+def clip(n):
+    return F + f'IMG_{n}.mp4'
+
+
+def words_of(path):
+    w = json.load(open(path))
+    return w['words'] if isinstance(w, dict) else w
+
+
+# ------------------------------------------------------------------ voice sources
+R_WORDS = words_of(VO + 'r_clean/words_clean.json')
+R_WAV = VO + 'r_clean/vo_clean.wav'
+J_DIR = VO + 'j_clean/'
+HAVE_J = os.path.exists(J_DIR + 'vo_clean.wav')
+J_WORDS = words_of(J_DIR + 'words_clean.json') if HAVE_J else None
+
+
+def slice_words(words, a, b):
+    return [dict(w=x['w'], s=x['s'] - a, e=x['e'] - a) for x in words if a - 0.05 <= x['s'] < b]
+
+
+def find_span(words, first, last, after=0.0):
+    """Start/end (clean-VO seconds) of the stretch from word `first` to word `last` (normalised, first match)."""
+    nw = lambda w: re.sub(r'[^a-z0-9]', '', w.lower())
+    i = next(k for k, x in enumerate(words) if nw(x['w']) == first and x['s'] >= after)
+    j = next(k for k in range(i, len(words)) if nw(words[k]['w']) == last)
+    return words[i]['s'] - 0.06, words[j]['e'] + 0.12
+
+
+# ------------------------------------------------------------------ the script, piece by piece
+# kind: 'R'/'J' = voiceover section (text = what is said; {braces} = Bootzy callout phrase),
+#       'OG' = real audio from a clip (clip, src_a, src_b, caption), 'BEAT' = silent picture beat.
+# shots: (clip or photo, src_ss, nominal_dur, kwargs, anchor_word or None)
+PIECES = [
+    dict(kind='OG', clip='4642', a=3.4, b=6.4, text='oh my god oh my god so good',
+         shots=[('4642', 3.4, 3.0, dict(zoom=(1.0, 1.05)), None)]),
+    dict(kind='BEAT', dur=1.5, shots=[('4683', 2.0, 1.5, dict(speed=0.7, trans='flash'), None)]),
+    dict(kind='J', key='j1',
+         text="So… we survived {another} pre-wedding shoot. This time, we flew to Saigon. Welcome to episode three of "
+              "AbsolutLEE I Do. We went with Le Thanh Phuong Bridal and booked their Saigon View package: two gowns, "
+              "two suits, and two outdoor locations.",
+         shots=[('1606', 3.0, 2.6, dict(trans='zoomblur'), None), ('3514', 0.5, 2.2, dict(trans='whip'), 'this'),
+                ('3514', 6.0, 2.6, dict(trans='punch'), 'welcome'), ('3518', 6.0, 2.4, dict(trans='whip'), None),
+                ('3515', 6.0, 2.2, dict(trans='whip'), 'we'), ('3515', 14.0, 2.0, dict(trans='punch'), None),
+                ('3518', 2.0, 2.4, dict(trans='slide'), 'two')]),
+    dict(kind='R', key='r2a', span=('we', 'location'),
+         text="We got there around 2pm, and I went {straight into makeup.} Once my face was done, I picked my two "
+              "gowns, one for each location,",
+         shots=[('3536', 1.0, 1.2, dict(speed=1.5, trans='whip'), None), ('3543', 2.0, 1.1, dict(speed=1.5, trans='punch'), None),
+                ('3555', 1.0, 1.1, dict(speed=1.5, trans='punch'), None), ('3564', 2.0, 1.1, dict(speed=1.5, trans='punch'), None),
+                ('1612', 0.3, 1.4, dict(trans='flash'), 'once'), ('1615', 3.0, 2.0, dict(trans='whip'), 'picked')]),
+    dict(kind='OG', clip='1614', a=0.0, b=2.1, text='i am not ready',
+         shots=[('1614', 0.0, 2.1, dict(trans='punch'), None)]),
+    dict(kind='R', key='r2b', span=('then', 'look'),
+         text="then I went back to do my hair, {a short wavy look.}",
+         shots=[('3629', 3.0, 1.4, dict(trans='whip'), None), ('3631', 1.0, 1.5, dict(trans='punch'), None)]),
+    dict(kind='J', key='j3a', text="Meanwhile, I was in their back room, picking from racks and racks of suits.",
+         shots=[('3569', 0.5, 1.6, dict(trans='whip'), None), ('3569', 4.5, 1.4, dict(trans='punch'), None),
+                ('3597', 3.0, 1.8, dict(trans='whip'), None)]),
+    dict(kind='OG', clip='1623', a=40.2, b=42.7, text='honestly when else are you going to do this',
+         shots=[('1623', 40.2, 2.5, dict(trans='punch'), None)]),
+    dict(kind='J', key='j3b', text="Our first location was a cosy whisky bar.",
+         shots=[('3636', 6.0, 1.4, dict(trans='whip'), None), ('3639', 1.0, 1.4, dict(trans='punch'), None)]),
+    dict(kind='OG', clip='3637', a=0.0, b=4.4, text='happy hour means cheaper alcohol',
+         shots=[('3637', 0.0, 4.4, dict(trans='whip'), None)]),
+    dict(kind='J', key='j3c',
+         text="And honestly, our photographer was so helpful. For {awkward potatoes} like us, they told us exactly "
+              "where to look, where to put our hands, and even when not to kiss.",
+         shots=[('3644', 0.0, 2.4, dict(trans='whip'), None), ('1645', 2.0, 1.8, dict(trans='punch'), 'for'),
+                ('4630', 2.0, 1.8, dict(trans='whip'), 'where'), ('4634', 0.5, 2.0, dict(trans='punch'), None),
+                ('4639', 1.0, 2.2, dict(trans='whip'), 'even')]),
+    dict(kind='OG', clip='4655', a=2.7, b=5.6, text='no no no no kiss right now no kiss okay',
+         shots=[('4655', 2.7, 2.9, dict(trans='punch'), None)]),
+    dict(kind='BEAT', dur=1.5, shots=[('4635', 0.6, 1.5, dict(trans='flash'), None)]),       # …the kiss anyway
+    dict(kind='R', key='r4', span=('for', 'serious'), after=9.0,
+         text="For our second location, we topped up for a vintage car, a {1966 Ford Mustang} convertible. New gown, "
+              "black suit and of course, Joshua's {mafia hairstyle.} Very ah beng, very serious.",
+         shots=[('3650', 1.0, 1.6, dict(trans='whip'), None), ('3655', 6.0, 2.0, dict(trans='zoomblur'), 'vintage'),
+                ('3652', 1.0, 1.4, dict(trans='punch'), '1966'), ('4670', 2.0, 1.8, dict(trans='whip'), 'new'),
+                ('4687', 0.5, 1.4, dict(speed=0.7, trans='flash'), None),
+                ('4689', 1.0, 1.8, dict(trans='punch'), 'joshuas'), ('4690', 1.0, 1.6, dict(trans='punch'), 'very')]),
+    dict(kind='J', key='j5a', text="We wrapped at nine.",
+         shots=[('4694', 3.0, 1.5, dict(trans='whip'), None)]),
+    dict(kind='OG', clip='3656', a=1.7, b=3.9, text='we are done',
+         shots=[('3656', 1.7, 2.2, dict(trans='punch'), None)]),
+    dict(kind='J', key='j5b',
+         text="Back at the studio, they gave us {every single raw file.} Just bring your own thumb drive. Now comes "
+              "the hard part: picking only 35, and they'll edit them within a month.",
+         shots=[('3663', 1.0, 2.5, dict(trans='whip'), None), ('3663', 8.0, 2.5, dict(trans='punch'), 'just'),
+                ('3666', 3.0, 2.5, dict(trans='whip'), 'now'), ('3666', 8.0, 2.5, dict(trans='punch'), None)]),
+    dict(kind='R', key='r6', span=('so', 'photos'), tail=1.6,
+         text="So which is your favourite? The bar or the vintage car? Keep a lookout for the final photos.",
+         shots=[('3639', 0.0, 6.0, dict(soft=0.45, zoom=(1.0, 1.05), trans='flash'), None)]),
+]
+CALLOUTS = [   # one per {phrase}, in script order: (lines, emojis, y)
+    ([('ANOTHER', 210, 'c'), ('pre-wedding shoot', 80, 'c')], ['😅', '💍'], LOW),
+    ([('STRAIGHT INTO', 100, 'c'), ('MAKEUP', 220, 'c')], ['💄', '✨'], LOW),
+    ([('SHORT', 150, 'l'), ('& WAVY', 175, 'r')], ['💇‍♀️', '✨'], LOW),
+    ([('AWKWARD', 150, 'c'), ('POTATOES', 175, 'c')], ['🥔', '😅'], LOW),
+    ([('1966', 240, 'c'), ('FORD MUSTANG', 110, 'c')], ['🚗', '✨'], LOW),
+    ([('MAFIA', 230, 'c'), ('hairstyle', 90, 'c')], ['🕶️', '😎'], LOW),
+    ([('EVERY', 140, 'l'), ('RAW FILE', 190, 'r')], ['💾', '📸'], LOW),
+]
+
+# ------------------------------------------------------------------ voice per piece (real or placeholder)
+J_TEXT = {p['key']: p['text'] for p in PIECES if p['kind'] == 'J'}
+for p in PIECES:
+    if p['kind'] == 'R':
+        a, b = find_span(R_WORDS, *p['span'], after=p.get('after', 0.0))
+        p['src'], p['a'], p['b'] = R_WAV, a, b
+        p['words'] = slice_words(R_WORDS, a, b)
+        p['dur'] = b - a + p.get('tail', 0)
+    elif p['kind'] == 'J':
+        if HAVE_J and 'span' in p:
+            a, b = find_span(J_WORDS, *p['span'])
+            p['src'], p['a'], p['b'] = J_DIR + 'vo_clean.wav', a, b
+            p['words'] = slice_words(J_WORDS, a, b)
+            p['dur'] = b - a
+        else:                                                  # placeholder until Joshua records: timed silence
+            ws, end = synthetic_vo_words([p['text']], wps=3.1)
+            p['src'], p['words'], p['dur'] = None, ws, end + 0.1
+    elif p['kind'] == 'OG':
+        p['dur'] = p['b'] - p['a']
+        n = len(p['text'].split())
+        st = p['dur'] * 0.85 / n
+        p['words'] = [dict(w=w, s=0.05 + k * st, e=0.05 + (k + 1) * st) for k, w in enumerate(p['text'].split())]
+    else:
+        p['words'] = []
+
+t = 0.0
+for p in PIECES:
+    p['t0'] = t
+    t += p['dur']
+TOTAL = round(t, 3)
+
+# ------------------------------------------------------------------ captions (one token list over the whole timeline)
+toks, paras = [], []
+for pi, p in enumerate(PIECES):
+    if not p['words']:
+        continue
+    vo_words = [dict(w=x['w'], s=x['s'] + p['t0'], e=x['e'] + p['t0']) for x in p['words']]
+    for tk in align_script([p['text']], vo_words):
+        tk['para'] = pi
+        tk['phrase'] = None if tk['phrase'] is None else (pi, tk['phrase'])
+        toks.append(tk)
+ids = sorted({tk['phrase'] for tk in toks if tk['phrase'] is not None})
+for tk in toks:                                                # phrase ids in timeline order
+    if tk['phrase'] is not None:
+        tk['phrase'] = ids.index(tk['phrase'])
+t_finale = [p for p in PIECES if p.get('key') == 'r6'][0]['t0']
+kar, phrases = build_captions(toks, y_at=lambda tt: CAP_Y_END if tt >= t_finale - 0.05 else CAP_Y)
+
+
+def word_at(pi, word):
+    nw = lambda w: re.sub(r'[^a-z0-9]', '', w.lower())
+    return next(tk['s'] for tk in toks if tk['para'] == pi and nw(tk['w']) == word)
+
+
+# ------------------------------------------------------------------ shots: fill each piece, pinned to anchor words
+shots, og, SHOT_AT = [], [], {}
+for pi, p in enumerate(PIECES):
+    a, b = p['t0'], p['t0'] + p['dur']
+    plan = p['shots']
+    if p['kind'] == 'OG':                                      # picture stays in sync with its sound
+        n, ss, _, kw, _ = plan[0]
+        shots.append(Shot(clip(n), p['dur'], ss - SEG[n], **{k: v for k, v in kw.items() if k != 'speed'}))
+        SHOT_AT[(pi, 0)] = a
+        og.append((clip(n), p['a'] - SEG[n], p['dur'], a, 1.0, OG_AF))
+        continue
+    pins = [(0, a)] + [(k, min(max(word_at(pi, anc) - 0.08, a), b)) for k, (_, _, _, _, anc) in enumerate(plan)
+                       if anc and k] + [(len(plan), b)]
+    durs = [d for (_, _, d, _, _) in plan]
+    for (k0, t0), (k1, t1) in zip(pins, pins[1:]):
+        nom = sum(durs[k0:k1]) or 1
+        for k in range(k0, k1):
+            durs[k] = max((t1 - t0) * durs[k] / nom, 0.35)
+    sc = (b - a) / sum(durs)
+    tt = a
+    for k, ((n, ss, _, kw, _), d) in enumerate(zip(plan, durs)):
+        d *= sc
+        src = clip(n) if not n.startswith('IMG_') else n
+        shots.append(Shot(src, d, ss - SEG.get(n, 0), **kw))
+        SHOT_AT[(pi, k)] = tt
+        tt += d
+PI = {p.get('key', f"{p['kind']}{i}"): i for i, p in enumerate(PIECES)}
+P_OG = {p['clip']: i for i, p in enumerate(PIECES) if p['kind'] == 'OG'}
+
+# ------------------------------------------------------------------ voice track: Rochelle (and later Joshua) + silence
+SR = 48000
+mix = np.zeros(int((TOTAL + 0.5) * SR), np.float32)
+_cache = {}
+for p in PIECES:
+    if p.get('src'):
+        if p['src'] not in _cache:
+            _cache[p['src']] = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p['src'], '-f', 'f32le', '-ac', '1',
+                                                             '-ar', str(SR), '-'], capture_output=True).stdout, np.float32)
+        x = _cache[p['src']][int(p['a'] * SR):int(p['b'] * SR)].copy()
+        fade = int(0.012 * SR)
+        x[:fade] *= np.linspace(0, 1, fade); x[-fade:] *= np.linspace(1, 0, fade)
+        i0 = int(p['t0'] * SR)
+        mix[i0:i0 + len(x)] += x
+VO_MIX = os.path.join(ROOT, 'renders', 'ep19_vo_mix.wav')
+subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', VO_MIX],
+               input=mix.tobytes(), check=True)
+
+# ------------------------------------------------------------------ overlays
+ov, top, sfx = [], [], []
+hit = lambda name, tt, vol=0.45: sfx.append((SFX + name + '.wav', max(tt, 0), vol))
+
+
+def plain(ch, size):
+    """iOS emoji, soft shadow, no outline (pops on the footage without a sticker border)."""
+    e = emoji(ch, size)
+    c = Image.new('RGBA', (size + 40, size + 40), (0, 0, 0, 0))
+    sh = Image.new('RGBA', c.size, (0, 0, 0, 0))
+    sh.paste((0, 0, 0, 110), (20, 26), e)
+    c.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)))
+    c.alpha_composite(e, (20, 20))
+    return c
+
+
+def pop(ch, tt, pos, size=170, dur=1.6, wob=8, sound='pop', pair=None):
+    ov.append(Overlay(tt, tt + dur, plain(ch, size), pos, 'bounce', wob))
+    hit(sound, tt, 0.4)
+    if pair:
+        p2 = (pos[0] + (-150 if pos[0] > W / 2 else 150), pos[1] + 110)
+        ov.append(Overlay(tt + 0.15, tt + dur, plain(pair, int(size * 0.8)), p2, 'bounce', -wob))
+
+
+def tag_in(label, t0, t1, pos, ch=None, size=44):
+    ov.append(Overlay(t0, t1, sprite_tag(label, size, ch), pos, 'bounce'))
+    hit('click', t0, 0.6)
+
+
+# hook: rewind into the start of the day
+hit('rewind', PIECES[PI['j1']]['t0'] - 0.35, 0.5)
+
+# series title card on "welcome to episode three…", until "we went with"
+j1 = PI['j1']
+t_title = word_at(j1, 'welcome') - 0.1
+t_title_end = [tk['s'] for tk in toks if tk['para'] == j1 and tk['w'].lower() == 'we' and tk['s'] > t_title][0] - 0.05
+dim, parts = series_title_parts('[ ep 3: pre-wedding shoot ]', cy=H // 2 + 60)
+ov.append(Overlay(t_title, t_title_end, dim, (0, 0), 'fade', full=True))
+delays = {'tag1': 0.15, 'absolutlee': 0.45, 'i': 0.8, 'd': 0.95, 'ring': 1.2, 'tag2': 1.55,
+          'emoji0': 1.8, 'emoji1': 1.9, 'emoji2': 2.0, 'emoji3': 2.1, 'emoji4': 2.2}
+for name, spr, c in parts:
+    t0 = t_title + delays.get(name, 1.5)
+    anim = 'bounce' if name.startswith('emoji') or name == 'ring' else 'pop'
+    ov.append(Overlay(t0, t_title_end, spr, c, anim, 4 if name.startswith('emoji') else 0))
+    snd = {'tag1': 'click', 'tag2': 'click', 'ring': 'sparkle', 'absolutlee': 'thud', 'i': 'thud', 'd': 'thud'}.get(name)
+    if snd:
+        hit(snd, t0, 0.5)
+
+# tags + the package card
+tag_in('saigon, vietnam', word_at(j1, 'saigon') - 0.1, t_title - 0.05, (W / 2, 520), '📍')
+t_pkg = t_title_end + 0.05
+tag_in('le thanh phuong bridal', t_pkg, t_pkg + 2.0, (W / 2, 520), '💐')
+t_sv = [tk['s'] for tk in toks if tk['para'] == j1 and tk['w'].lower().startswith('view')][0] - 0.3
+for k, (lab, ch) in enumerate([('saigon view package', '📸'), ('2 gowns', '👰'), ('2 suits', '🤵'), ('2 outdoor locations', '📍')]):
+    tt = t_sv + (0 if k == 0 else 0.55 + 0.45 * (k - 1) + (word_at(j1, 'two') - t_sv - 0.55 if k == 1 else 0))
+    tag_in(lab, tt, PIECES[j1]['t0'] + PIECES[j1]['dur'], (W / 2, 1060 + 80 * k), ch, 46 if k == 0 else 42)
+r2a = PI['r2a']
+tag_in('2pm: makeup', PIECES[r2a]['t0'] + 0.1, word_at(r2a, 'once'), (W / 2, 520), '⏰')
+hit('tick', PIECES[r2a]['t0'] + 0.2, 0.35)
+pop('✨', word_at(r2a, 'once') + 0.2, (840, 1150), 150, sound='sparkle', pair='💄')
+tag_in('gown 1 + gown 2', word_at(r2a, 'picked'), PIECES[r2a]['t0'] + PIECES[r2a]['dur'] + 2.1, (W / 2, 520), '👰')
+tag_in('location 1: whisky bar', PIECES[PI['j3b']]['t0'] + 0.1, PIECES[P_OG['3637']]['t0'] + 2.0, (W / 2, 520), '📍')
+pop('🥂', SHOT_AT[(PI['j3c'], 3)] + 0.2, (820, 1180), 170, sound='clink')
+pop('😳', PIECES[P_OG['4655']]['t0'] + 0.8, (830, 1150), 170, sound='scratch')
+pop('🤍', PIECES[P_OG['4655'] + 1]['t0'] + 0.2, (830, 1150), 170, sound='sparkle', pair='💋')
+r4 = PI['r4']
+tag_in('location 2: vintage car', PIECES[r4]['t0'] + 0.1, word_at(r4, 'new'), (W / 2, 520), '📍')
+hit('scratch', word_at(r4, 'joshuas'), 0.4)
+pop('🎉', PIECES[P_OG['3656']]['t0'] + 0.6, (820, 1150), 180, sound='pop', pair='🥳')
+j5b = PI['j5b']
+tag_in('bring your own thumb drive', word_at(j5b, 'just'), word_at(j5b, 'now'), (W / 2, 520), '💾')
+
+# karaoke on top; hidden while the title card is up
+top += [k for k in kar if not (t_title <= k.t0 < t_title_end - 0.3)]
+for (txt, p0, p1), (lines, ch, y) in zip(phrases, CALLOUTS):
+    end = max(p1 + 0.7, p0 + 1.4)
+    for i, (spr, (dx, dy)) in enumerate(callout_lines(lines, ch)):
+        is_emoji = i >= len(lines)
+        t0 = p0 + 0.12 * i + (0.05 if is_emoji else 0)
+        top.insert(0, Overlay(t0, end, spr, (W / 2 + dx, y + dy), 'bounce', (8 if i % 2 else -8) if is_emoji else 0))
+    hit('thud', p0, 0.5)
+    hit('pop', p0 + 0.12 * len(lines) + 0.05, 0.4)
+
+# receipt finale + two small turning cutouts (bar look left, Mustang look right) with the question emojis
+r6 = PI['r6']
+t_end = PIECES[r6]['t0']
+rc = receipt_sprite('le thanh phuong bridal', '222 phan van han, saigon', 'tue 16 dec',
+                    [('saigon view package', 'US$960'), ('   2 gowns + 2 suits', ''), ('   makeup & hair, bouquet', ''),
+                     ('   2 outdoor locations', ''), ('   35 retouched photos + album', ''),
+                     ('vintage car top-up', 'US$99'), ('   1966 ford mustang, 2 hrs', '')],
+                    'US$1,059', None, ['* all raw files on the day', '* edited photos in ~1 month'])
+s_rc = min(1.0, (1480 - 330) / rc.height, 660 / rc.width)
+rc = rc.resize((int(rc.width * s_rc), int(rc.height * s_rc)), Image.LANCZOS)
+ov.append(Overlay(t_end + 0.15, TOTAL, rc, (W / 2, 330 + rc.height / 2), 'slide_up', fade_out=False))
+hit('printer', t_end + 0.15, 0.5)
+hit('chaching', t_end + 0.8, 0.45)
+for name, x, ch, d, wob in [('bar', 120, '🍸', 0.7, 6), ('car', 960, '🚗', 0.9, -6)]:
+    pth = CUT + f'{name}.png'
+    if os.path.exists(pth):
+        cs = cutout_sprite(pth, 600)
+        ov.append(Overlay(t_end + d, TOTAL, cs, (x, 1560 - cs.height / 2), 'bounce', wob, fade_out=False))
+        hit('pop', t_end + d, 0.4)
+    q = word_at(r6, 'bar' if name == 'bar' else 'vintage')
+    ov.append(Overlay(q, TOTAL, plain(ch, 150), (x + (70 if name == 'bar' else -70), 1600), 'bounce', wob, fade_out=False))
+    hit('pop', q, 0.4)
+pop('👀', word_at(r6, 'keep'), (W / 2, 1640), 140, dur=TOTAL - word_at(r6, 'keep'))
+
+if os.environ.get('PLAN_ONLY'):
+    for i, p in enumerate(PIECES):
+        print(f"{p['t0']:6.2f}  {p['kind']:4s} {p.get('key', p.get('clip', '')):6s} {p['dur']:.2f}s  "
+              f"{'(placeholder)' if p['kind'] == 'J' and not p.get('src') else ''}")
+    print('phrases', [(x[0], round(x[1], 2)) for x in phrases])
+    print('total', TOTAL)
+    sys.exit()
+
+render(shots, ov + top, sfx, og, OUT, VO_MIX, TOTAL)
+if not STILLS:
+    tmp = OUT + '.ln.mp4'
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', OUT, '-c:v', 'copy', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11',
+                    '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', tmp], check=True)
+    os.replace(tmp, OUT)
+print('wrote', OUT, 'total', TOTAL)
