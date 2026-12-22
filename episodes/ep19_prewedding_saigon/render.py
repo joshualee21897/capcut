@@ -99,7 +99,7 @@ PIECES = [
          text="And honestly, our photographer was so helpful. For {awkward potatoes} like us, they told us exactly "
               "where to look, where to put our hands, and even when not to kiss.",
          shots=[('3644', 0.0, 2.4, dict(trans='whip'), None), ('1645', 2.0, 1.8, dict(trans='punch'), 'for'),
-                ('4630', 2.0, 1.8, dict(trans='whip'), 'where'), ('4634', 0.0, 2.0, dict(trans='punch'), None),
+                ('4630', 2.0, 1.8, dict(trans='whip'), 'where'), ('4633', 9.0, 2.0, dict(trans='punch'), None)   # glasses together, smiling at each other (R's pick),
                 ('4641', 0.0, 2.2, dict(trans='whip'), 'even')]),                                  # the quick twirl
     dict(kind='OG', clip='4655', a=2.7, b=5.6, text='no no no no kiss right now no kiss okay',
          shots=[('4655', 2.7, 2.9, dict(trans='punch'), None)]),
