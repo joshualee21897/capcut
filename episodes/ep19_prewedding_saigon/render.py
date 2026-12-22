@@ -29,6 +29,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep19_
 SEG = {l.split()[0]: float(l.split()[1]) for l in open(os.path.join(HERE, 'segments.txt')) if l.strip()}
 CAP_Y, CAP_Y_END = 760, 250                                   # captions at eye level; top for the receipt finale
 LOW, HIGH = 1180, 430
+SGD_ALT = '≈ S$1,366'                                          # US$1,059 at ~1.29; confirm with R + J
 OG_AF = 'highpass=f=90,acompressor=threshold=0.1:ratio=4:attack=5:release=200:makeup=2,loudnorm=I=-17:TP=-2'
 
 
@@ -74,35 +75,31 @@ PIECES = [
               "AbsolutLEE I Do. We went with Le Thanh Phuong Bridal and booked their Saigon View package: two gowns, "
               "two suits, and two outdoor locations.",
          shots=[('1606', 3.0, 2.6, dict(trans='zoomblur'), None), ('3514', 0.5, 2.2, dict(trans='whip'), 'this'),
-                ('3514', 6.0, 2.6, dict(trans='punch'), 'welcome'), ('3518', 6.0, 2.4, dict(trans='whip'), None),
-                ('3515', 6.0, 2.2, dict(trans='whip'), 'we'), ('3515', 14.0, 2.0, dict(trans='punch'), None),
-                ('3518', 2.0, 2.4, dict(trans='slide'), 'two')]),
+                ('3514', 6.0, 2.6, dict(trans='punch'), 'welcome'), ('3515', 0.3, 2.4, dict(trans='whip'), None),   # framed prints
+                ('3515', 4.2, 2.2, dict(trans='whip'), 'we'), ('3515', 6.2, 2.0, dict(trans='punch'), None),        # wall of frames, lounge
+                ('3518', 3.5, 2.4, dict(trans='slide'), 'two'), ('3518', 8.5, 1.8, dict(trans='punch'), None)]),  # studio set, makeup area
     dict(kind='R', key='r2a', span=('we', 'location'),
          text="We got there around 2pm, and I went {straight into makeup.} Once my face was done, I picked my two "
               "gowns, one for each location,",
          shots=[('3536', 1.0, 1.2, dict(speed=1.5, trans='whip'), None), ('3543', 2.0, 1.1, dict(speed=1.5, trans='punch'), None),
                 ('3555', 1.0, 1.1, dict(speed=1.5, trans='punch'), None), ('3564', 2.0, 1.1, dict(speed=1.5, trans='punch'), None),
-                ('1612', 0.3, 1.4, dict(trans='flash'), 'once'), ('1615', 3.0, 2.0, dict(trans='whip'), 'picked')]),
-    dict(kind='OG', clip='1614', a=0.0, b=2.1, text='i am not ready',
-         shots=[('1614', 0.0, 2.1, dict(trans='punch'), None)]),
+                ('1612', 0.3, 1.4, dict(trans='flash'), 'once'), ('1613', 0.2, 1.3, dict(trans='whip'), 'picked'),   # racks of gowns
+                ('1614', 1.9, 1.0, dict(trans='punch'), 'each')]),
+    dict(kind='BEAT', dur=1.3, shots=[('1615', 3.0, 1.3, dict(trans='whip'), None)]),          # her pick in the mirror
     dict(kind='R', key='r2b', span=('then', 'look'),
          text="then I went back to do my hair, {a short wavy look.}",
          shots=[('3629', 3.0, 1.4, dict(trans='whip'), None), ('3631', 1.0, 1.5, dict(trans='punch'), None)]),
     dict(kind='J', key='j3a', text="Meanwhile, I was in their back room, picking from racks and racks of suits.",
          shots=[('3569', 0.5, 1.6, dict(trans='whip'), None), ('3569', 4.5, 1.4, dict(trans='punch'), None),
                 ('3597', 3.0, 1.8, dict(trans='whip'), None)]),
-    dict(kind='OG', clip='1623', a=40.2, b=42.8, text='but honestly when else are you gonna use this',
-         shots=[('1623', 40.2, 2.6, dict(trans='punch'), None)]),
     dict(kind='J', key='j3b', text="Our first location was a cosy whisky bar.",
          shots=[('3636', 6.0, 1.4, dict(trans='whip'), None), ('3639', 1.0, 1.4, dict(trans='punch'), None)]),
-    dict(kind='OG', clip='3637', a=0.0, b=4.4, text='happy hour means cheaper alcohol',
-         shots=[('3637', 0.0, 4.4, dict(trans='whip'), None)]),
     dict(kind='J', key='j3c',
          text="And honestly, our photographer was so helpful. For {awkward potatoes} like us, they told us exactly "
               "where to look, where to put our hands, and even when not to kiss.",
          shots=[('3644', 0.0, 2.4, dict(trans='whip'), None), ('1645', 2.0, 1.8, dict(trans='punch'), 'for'),
                 ('4630', 2.0, 1.8, dict(trans='whip'), 'where'), ('4634', 0.5, 2.0, dict(trans='punch'), None),
-                ('4639', 1.0, 2.2, dict(trans='whip'), 'even')]),
+                ('4641', 0.0, 2.2, dict(trans='whip'), 'even')]),                                  # the quick twirl
     dict(kind='OG', clip='4655', a=2.7, b=5.6, text='no no no no kiss right now no kiss okay',
          shots=[('4655', 2.7, 2.9, dict(trans='punch'), None)]),
     dict(kind='BEAT', dur=1.5, shots=[('4635', 0.6, 1.5, dict(trans='flash'), None)]),       # …the kiss anyway
@@ -115,7 +112,7 @@ PIECES = [
                 ('4689', 1.0, 1.8, dict(trans='punch'), 'joshuas'), ('4690', 1.0, 1.6, dict(trans='punch'), 'very')]),
     dict(kind='J', key='j5a', text="We wrapped at nine.",
          shots=[('4694', 3.0, 1.5, dict(trans='whip'), None)]),
-    dict(kind='OG', clip='3656', a=1.7, b=3.9, text='we are done',
+    dict(kind='OG', clip='3656', a=1.7, b=3.9, text='we are done', pic=('3653', 9.4),   # sound from 3656, Rochelle's face to camera
          shots=[('3656', 1.7, 2.2, dict(trans='punch'), None)]),
     dict(kind='J', key='j5b',
          text="Back at the studio, they gave us {every single raw file.} Just bring your own thumb drive. Now comes "
@@ -197,7 +194,8 @@ for pi, p in enumerate(PIECES):
     plan = p['shots']
     if p['kind'] == 'OG':                                      # picture stays in sync with its sound
         n, ss, _, kw, _ = plan[0]
-        shots.append(Shot(clip(n), p['dur'], ss - SEG[n], **{k: v for k, v in kw.items() if k != 'speed'}))
+        pn, pss = p.get('pic', (n, ss))                        # optional: different picture under the same sound
+        shots.append(Shot(clip(pn), p['dur'], pss - SEG[pn], **{k: v for k, v in kw.items() if k != 'speed'}))
         SHOT_AT[(pi, 0)] = a
         og.append((clip(n), p['a'] - SEG[n], p['dur'], a, 1.0, OG_AF))
         continue
@@ -297,8 +295,8 @@ r2a = PI['r2a']
 tag_in('2pm: makeup', PIECES[r2a]['t0'] + 0.1, word_at(r2a, 'once'), (W / 2, 520), '⏰')
 hit('tick', PIECES[r2a]['t0'] + 0.2, 0.35)
 pop('✨', word_at(r2a, 'once') + 0.2, (840, 1150), 150, sound='sparkle', pair='💄')
-tag_in('gown 1 + gown 2', word_at(r2a, 'picked'), PIECES[r2a]['t0'] + PIECES[r2a]['dur'] + 2.1, (W / 2, 520), '👰')
-tag_in('location 1: whisky bar', PIECES[PI['j3b']]['t0'] + 0.1, PIECES[P_OG['3637']]['t0'] + 2.0, (W / 2, 520), '📍')
+tag_in('so many gowns to choose from', word_at(r2a, 'picked'), PIECES[r2a]['t0'] + PIECES[r2a]['dur'] + 1.3, (W / 2, 520), '👰')
+tag_in('location 1: whisky bar', PIECES[PI['j3b']]['t0'] + 0.1, PIECES[PI['j3b']]['t0'] + PIECES[PI['j3b']]['dur'] + 1.5, (W / 2, 520), '📍')
 pop('🥂', SHOT_AT[(PI['j3c'], 3)] + 0.2, (820, 1180), 170, sound='clink')
 pop('😳', PIECES[P_OG['4655']]['t0'] + 0.8, (830, 1150), 170, sound='scratch')
 pop('🤍', PIECES[P_OG['4655'] + 1]['t0'] + 0.2, (830, 1150), 170, sound='sparkle', pair='💋')
@@ -308,15 +306,32 @@ hit('scratch', word_at(r4, 'joshuas'), 0.4)
 pop('🎉', PIECES[P_OG['3656']]['t0'] + 0.6, (820, 1150), 180, sound='pop', pair='🥳')
 j5b = PI['j5b']
 tag_in('bring your own thumb drive', word_at(j5b, 'just'), word_at(j5b, 'now'), (W / 2, 520), '💾')
-# sneak peek: four of the raw photos drop in as polaroids on "now comes the hard part: picking only 35"
+# sneak peek: four of the raw photos pop in as a gallery wall of framed prints on "now comes the hard part…"
 PH = '/home/user/footage_w3/photos/'
 t_sp, t_sp_end = word_at(j5b, 'now'), PIECES[j5b]['t0'] + PIECES[j5b]['dur']
 tag_in('sneak peek (unedited)', t_sp, t_sp_end, (W / 2, 520), '👀')
-for k, (ph, pos, ang) in enumerate([('bar_toast', (330, 1250), -8), ('car_sunglasses', (750, 1230), 7),
-                                     ('bar_twirl', (360, 1350), 5), ('car_kiss', (730, 1360), -6)]):
-    tt = t_sp + 0.25 + 0.55 * k
-    ov.append(Overlay(tt, t_sp_end, polaroid(PH + ph + '.jpg', width=380, angle=ang), pos, 'drop', safe=False))
-    hit('shutter', tt + 0.3, 0.45)
+SNEAK = os.environ.get('SNEAK', 'wall')                       # wall | album | contact (see sneak_peek_options.jpg)
+
+
+def framed_fit(path, w, h):
+    """Photo cropped to w x h inside a thin gold frame + cream mat, soft shadow (gallery-wall print)."""
+    ph = ImageOps.fit(ImageOps.exif_transpose(Image.open(path)).convert('RGB'), (w - 62, h - 62), Image.LANCZOS)
+    card = Image.new('RGBA', (w, h), (196, 160, 96, 255))
+    ImageDraw.Draw(card).rectangle((9, 9, w - 10, h - 10), fill=(250, 247, 240, 255))
+    card.paste(ph, (31, 31))
+    out = Image.new('RGBA', (w + 70, h + 70), (0, 0, 0, 0))
+    sh = Image.new('RGBA', out.size, (0, 0, 0, 0))
+    sh.paste((0, 0, 0, 150), (41, 49, 41 + w, 49 + h))
+    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    out.alpha_composite(card, (35, 35))
+    return out
+
+
+for k, (ph, pos) in enumerate([('bar_toast', (305, 1040)), ('car_sunglasses', (775, 1040)),
+                               ('bar_twirl', (305, 1440)), ('car_kiss', (775, 1440))]):
+    tt = t_sp + 0.2 + 0.45 * k
+    ov.append(Overlay(tt, t_sp_end, framed_fit(PH + ph + '.jpg', 430, 370), pos, 'pop', safe=False))
+    hit('shutter', tt + 0.05, 0.4)
 
 # karaoke on top; hidden while the title card is up
 top += [k for k in kar if not (t_title <= k.t0 < t_title_end - 0.3)]
@@ -336,22 +351,43 @@ rc = receipt_sprite('le thanh phuong bridal', '222 phan van han, saigon', 'tue 1
                     [('saigon view package', 'US$960'), ('   2 gowns + 2 suits', ''), ('   makeup & hair, bouquet', ''),
                      ('   2 outdoor locations', ''), ('   35 retouched photos + album', ''),
                      ('vintage car top-up', 'US$99'), ('   1966 ford mustang, 2 hrs', '')],
-                    'US$1,059', None, ['* all raw files on the day', '* edited photos in ~1 month'])
-s_rc = min(1.0, (1250 - 330) / rc.height, 600 / rc.width)    # leaves the bottom corners for the cutouts
+                    'US$1,059', SGD_ALT, ['* all raw files on the day', '* edited photos in ~1 month',
+                                          '* sgd based on exchange rate'])
+s_rc = min(1.0, (1180 - 330) / rc.height, 600 / rc.width)    # leaves the bottom for the two framed photos
 rc = rc.resize((int(rc.width * s_rc), int(rc.height * s_rc)), Image.LANCZOS)
 ov.append(Overlay(t_end + 0.15, TOTAL, rc, (W / 2, 330 + rc.height / 2), 'slide_up', fade_out=False))
 hit('printer', t_end + 0.15, 0.5)
 hit('chaching', t_end + 0.8, 0.45)
-for name, x, ch, d, wob in [('bar', 160, '🍸', 0.7, 6), ('car', 900, '🚗', 0.9, -6)]:
-    pth = CUT + f'{name}.png'
-    if os.path.exists(pth):
-        cs = cutout_sprite(pth, 430)
-        ov.append(Overlay(t_end + d, TOTAL, cs, (x, 1640 - cs.height / 2), 'bounce', wob, fade_out=False))
-        hit('pop', t_end + d, 0.4)
+
+
+def framed(path, w, angle=0):
+    """Photo in a thin gold frame with a cream mat (gallery-wall style), soft shadow."""
+    ph = ImageOps.exif_transpose(Image.open(path)).convert('RGB')
+    fr, mat = 9, 22
+    pw = w - 2 * (fr + mat)
+    ph = ph.resize((pw, int(pw * ph.height / ph.width)), Image.LANCZOS)
+    card = Image.new('RGBA', (w, ph.height + 2 * (fr + mat)), (196, 160, 96, 255))
+    ImageDraw.Draw(card).rectangle((fr, fr, card.width - fr - 1, card.height - fr - 1), fill=(250, 247, 240, 255))
+    card.paste(ph, (fr + mat, fr + mat))
+    pad = 40
+    out = Image.new('RGBA', (card.width + 2 * pad, card.height + 2 * pad), (0, 0, 0, 0))
+    sh = Image.new('RGBA', out.size, (0, 0, 0, 0))
+    sh.paste((0, 0, 0, 140), (pad + 6, pad + 14, pad + 6 + card.width, pad + 14 + card.height))
+    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
+    out.alpha_composite(card, (pad, pad))
+    return out.rotate(angle, resample=Image.BICUBIC, expand=True) if angle else out
+
+
+PH = '/home/user/footage_w3/photos/'
+for name, x, ch, d, ang in [('bar', 280, '🍸', 0.7, 3), ('car', 800, '🚗', 0.9, -3)]:
+    fp = framed(PH + f'end_{name}.jpg', 450, ang)
+    ov.append(Overlay(t_end + d, TOTAL, fp, (x, 1390), 'pop', fade_out=False, safe=False))
+    hit('pop', t_end + d, 0.4)
     q = word_at(r6, 'bar' if name == 'bar' else 'vintage')
-    ov.append(Overlay(q, TOTAL, plain(ch, 130), (x + (120 if name == 'bar' else -130), 1250), 'bounce', wob, fade_out=False))
+    ov.append(Overlay(q, TOTAL, plain(ch, 130), (x + (-170 if name == 'bar' else 170), 1270), 'bounce',
+                      6 if name == 'bar' else -6, fade_out=False))
     hit('pop', q, 0.4)
-pop('👀', word_at(r6, 'keep'), (W / 2, 1560), 140, dur=TOTAL - word_at(r6, 'keep'))
+pop('👀', word_at(r6, 'keep'), (W / 2, 1640), 140, dur=TOTAL - word_at(r6, 'keep'))
 
 if os.environ.get('PLAN_ONLY'):
     for i, p in enumerate(PIECES):
