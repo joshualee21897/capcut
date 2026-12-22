@@ -1,4 +1,4 @@
-# AbsolutLEE I DO · Wedding series ep 3: pre-wedding shoot (Saigon), storyboard v3
+# AbsolutLEE I DO · Wedding series ep 3: pre-wedding shoot (Saigon), storyboard v4
 
 Target length: about 1:20–1:30. Vertical 9:16. Same edit as ep 1 and ep 2:
 - R + J voiceover, eye-level captions without punctuation (not the movie-style subtitles)
@@ -33,47 +33,41 @@ Target length: about 1:20–1:30. Vertical 9:16. Same edit as ep 1 and ep 2:
 | 9:04pm | "We are done!" | 3656 |
 | 9:42pm | Back at the studio: every raw file on the screen, transferred to your own drive | 3662–3667 |
 
-## Voiceover v3: version A as a conversation (R = Rochelle, J = Joshua), about 80s
+## Voiceover v4: one section each, few handovers (R = Rochelle, J = Joshua), about 80s
 
-Told like you're catching a friend up on the day: you answer and finish each other's lines. Record it together in one
-take if you can (one phone between you is fine), so the back-and-forth sounds real. Lines in *(brackets)* are real
-audio from the clips, played in between.
+Each of you tells one part of the day in your own words, then hands over: J → R → J → R → J → R.
+Lines in *(brackets)* are real audio from the clips, played in between.
 
 > *(hook, photographer: "oh my god… so good")*
 >
-> J: So… we survived another pre-wedding shoot.
-> R: Another one! This time, in Saigon. Welcome to episode three of AbsolutLEE I Do.
+> **J (the shoot):** So… we survived another pre-wedding shoot. This time, we flew to Saigon. Welcome to episode three
+> of AbsolutLEE I Do. We went with Le Thanh Phuong Bridal and booked their Saigon View package: two gowns, two suits,
+> and two outdoor locations.
 >
-> J: We went with Le Thanh Phuong Bridal, and booked their Saigon View package.
-> R: Which basically means two gowns, two suits, and two outdoor locations.
->
-> J: We got there around two, and you went straight into makeup.
-> R: And you went suit shopping!
-> J: In their back room! Racks and racks of suits, I just had to pick one.
-> *(1623, stylist: "honestly, when else are you going to do this?")*
-> R: Then it was my turn. One gown for each location…
+> **R (getting ready):** We got there around 2pm, and I went straight into makeup. Once my face was done, I picked my
+> two gowns, one for each location…
 > *(1614, R: "I am not ready")*
-> R: …and they redid my hair to match.
+> …and then they redid my hair to match the first look.
 >
-> J: Location one was this cosy whisky bar.
+> **J (suits + the bar):** Meanwhile, I was in their back room, picking from racks and racks of suits.
+> *(1623, stylist: "honestly, when else are you going to do this?")*
+> Our first location was a cosy whisky bar.
 > *(3637, R: "happy hour means cheaper alcohol")*
-> R: And honestly, our photographer was so helpful. For awkward potatoes like us, they told us exactly where to look, where to put our hands…
-> J: …and when not to kiss.
+> And honestly, our photographer was so helpful. For awkward potatoes like us, they told us exactly where to look,
+> where to put our hands, and even when not to kiss.
 > *(4655, photographer: "no kiss right now")*
 >
-> R: Then we changed for location two, and topped up for a vintage car.
-> J: A 1966 Ford Mustang convertible. Which, of course, came with my mafia hairstyle.
-> R: Very mafia. Very serious.
+> **R (the Mustang):** For our second location, we topped up for a vintage car, a 1966 Ford Mustang convertible.
+> New gown, black suit, and of course, Joshua's mafia hairstyle. Very mafia, very serious.
 >
-> J: We wrapped at nine…
+> **J (wrapping up):** We wrapped at nine.
 > *(3656, J: "we are done!")*
-> R: …and back at the studio, they gave us every single raw file. Just bring your own thumb drive.
-> J: Now comes the hard part: picking only 35. They'll edit them within a month.
-> R: So, bar or Mustang? Which look is your favourite?
-> J: Keep a lookout for the final photos!
+> Back at the studio, they gave us every single raw file. Just bring your own thumb drive. Now comes the hard part:
+> picking only 35, and they'll edit them within a month.
+>
+> **R (the question):** So, bar or Mustang? Which look is your favourite? Keep a lookout for the final photos!
 
-(About 200 words. Mafia hairstyle moved to the Mustang look, where it actually happened. Ends on a question, no
-"wedding prep shenanigans" line. Version B (casual, about the experience) was set aside: R picked A on 22 Dec.)
+(About 200 words. No bar name, no Lee Jong Suk moment (R, 22 Dec). Mafia hairstyle sits in the Mustang part.)
 
 ## Storyboard
 
@@ -86,10 +80,10 @@ audio from the clips, played in between.
 | 4 | 3569 suit racks, 3597 selfie in the white shirt, 1623 fitting ("when else are you going to do this?") | VO J + OG 1623 | Callout **THREE-PIECE** 🤵🧵. Pop on each rack cut |
 | 6 | 1614 "I am not ready", 1615 gown in the mirror, 3629/3631 hair + necklace, 3625 "oh my god" | VO R + OG 1614 / 3625 | Callout **GOWN 1** 👰✨, polaroid stills of gown 1 with shutter SFX |
 | 7 | 1635 "very ready, very excited", 1637 couple selfie | OG 1635 | 🥹 pops beside them |
-| 8 | 3636/3637 walk in the gown, "the bar!", "happy hour means cheaper alcohol" | OG 3637 + VO J | Tag 📍 [ location 1: the bar ] |
-| 9 | Bar montage: 3639 bottle wall, 3644/1645 Rochelle on the sofa (photographer posing her hands), 4630 couple, 4634 toast "1, 2, 3, dô!", 4655 "no kiss right now", 4635 the kiss anyway, 4639/4642 dance + dip | VO R + J ("…and when not to kiss") + OG 4655 | Callout **AWKWARD POTATOES** 🥔🥔 on "awkward potatoes like us", 🥂 on the toast, 😳 on "no kiss right now" |
+| 8 | 3636/3637 walk in the gown, "the bar!", "happy hour means cheaper alcohol" | OG 3637 + VO J | Tag 📍 [ location 1: whisky bar ] |
+| 9 | Bar montage: 3639 bottle wall, 3644/1645 Rochelle on the sofa (photographer posing her hands), 4630 couple, 4634 toast "1, 2, 3, dô!", 4655 "no kiss right now", 4635 the kiss anyway, 4639/4642 dance + dip | VO J ("…and even when not to kiss") + OG 4655 | Callout **AWKWARD POTATOES** 🥔🥔 on "awkward potatoes like us", 🥂 on the toast, 😳 on "no kiss right now" |
 | 10 | 3650 night walk in gown 2, 3651/3652/3655 the Mustang pulls up | VO J ¶ vintage car | Callout **1966 MUSTANG** 🚗✨. Tag [ location 2: vintage car ] |
-| 11 | Mustang montage: 4670 on the car, 4673, 4677, 4683/4687 veil kiss, then 4689/4690 Joshua in sunglasses on "my mafia hairstyle" | VO J + R ("very mafia, very serious") | Slow-mo on the veil kiss, 🤍 pop. Freeze on the sunglasses with record-scratch: callout **MAFIA MODE** 🕶️😎 |
+| 11 | Mustang montage: 4670 on the car, 4673, 4677, 4683/4687 veil kiss, then 4689/4690 Joshua in sunglasses on "my mafia hairstyle" | VO R ("…Joshua's mafia hairstyle. very mafia, very serious") | Slow-mo on the veil kiss, 🤍 pop. Freeze on the sunglasses with record-scratch: callout **MAFIA MODE** 🕶️😎 |
 | 12 | 3656 "we are done!" | OG 3656 | 🎉 |
 | 13 | 3663/3666 raw files on the studio screen | VO J ¶ raw files | Callout **EVERY RAW FILE** 💾📸. Tag [ bring your own thumb drive ] |
 | 14 | **Receipt finale** over a people-free bar or Mustang background, with two small turning cutouts: bar look (left), Mustang look (right) | VO R + J ending | Receipt (below). Ends on the question ("bar or Mustang?" / "which one would you pick?") with 🍸 vs 🚗 popping in by each cutout, clean cut |
@@ -114,7 +108,7 @@ TOTAL                      us$1,059
 ```
 
 ## Questions for R + J
-1. What's the bar called? (Clips 3636/3639; it can go on the location tag.)
-2. Keep the "why do you look like Lee Jong Suk?" moment at the gate (3514)? It's a fun callout for Joshua.
+1. ~~Bar name?~~ Not needed (R, 22 Dec): tag reads [ location 1: whisky bar ].
+2. ~~Lee Jong Suk moment?~~ Dropped (R, 22 Dec).
 3. ~~OK to show the photographer and the makeup/hair artists?~~ Yes (R, 22 Dec).
 4. Once you have a few raw photos you like, send them over: a 3–4 photo "sneak peek" polaroid stack right before the receipt would land nicely.
