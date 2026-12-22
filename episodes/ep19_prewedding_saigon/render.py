@@ -88,7 +88,7 @@ PIECES = [
          shots=[('3536', 1.0, 1.3, dict(speed=1.3, trans='whip'), None), ('3543', 2.0, 1.3, dict(speed=1.3, trans='punch'), 'it'),
                 ('3555', 1.0, 1.3, dict(speed=1.3, trans='punch'), 'watch'), ('3564', 2.0, 1.2, dict(speed=1.3, trans='punch'), None),
                 ('1612', 0.3, 1.2, dict(trans='flash'), 'once'), ('1613', 0.2, 1.8, dict(trans='whip'), 'walk'),   # racks of gowns
-                ('1614', 1.9, 1.1, dict(trans='punch'), 'some'), ('1615', 5.5, 1.6, dict(trans='whip'), 'picked'),
+                ('1614', 0.8, 1.1, dict(trans='punch'), 'some'), ('1615', 5.5, 1.6, dict(trans='whip'), 'picked'),
                 ('3629', 3.0, 1.2, dict(trans='whip'), 'then'), ('3631', 1.0, 1.3, dict(trans='punch'), 'last')]),
     dict(kind='J', key='j3a', text="Meanwhile, I was in their back room, picking from racks and racks of suits.",
          shots=[('3569', 0.5, 1.6, dict(trans='whip'), None), ('3569', 4.5, 1.4, dict(trans='punch'), None),
@@ -217,6 +217,15 @@ for pi, p in enumerate(PIECES):
         shots.append(Shot(src, d, ss - SEG.get(n, 0), **kw))
         SHOT_AT[(pi, k)] = tt
         tt += d
+_len = {}
+for sh in shots:                                               # a shot running past its clip would freeze on the last frame
+    if isinstance(sh.src, str) and sh.src.endswith('.mp4'):
+        if sh.src not in _len:
+            _len[sh.src] = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of',
+                                                 'csv=p=0', sh.src], capture_output=True, text=True).stdout or 0)
+        over = sh.ss + sh.dur * sh.speed - _len[sh.src]
+        if over > 0.02:
+            print(f'WARNING freeze: {os.path.basename(sh.src)} runs {over:.2f}s past its end (ss {sh.ss:.2f}, dur {sh.dur:.2f})')
 PI = {p.get('key', f"{p['kind']}{i}"): i for i, p in enumerate(PIECES)}
 P_OG = {p['clip']: i for i, p in enumerate(PIECES) if p['kind'] == 'OG'}
 
