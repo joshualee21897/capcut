@@ -17,6 +17,6 @@ common=(-c:v libx264 -preset slow -profile:v high -level 4.2 -b:v ${kbps}k -maxr
         -r 30 -g 60 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv)
 ffmpeg -y -v error -i "$in" -vf "$vf" "${common[@]}" -pass 1 -passlogfile "$log" -an -f mp4 /dev/null
 ffmpeg -y -v error -i "$in" -vf "$vf" "${common[@]}" -pass 2 -passlogfile "$log" \
-  -c:a aac -b:a 256k -ar 48000 -movflags +faststart "$out"
+  -c:a aac -b:a 256k -ar 48000 -ac 2 -movflags +faststart "$out"
 rm -rf "$(dirname "$log")"
 ls -la "$out"
