@@ -45,6 +45,8 @@ def words_of(path):
 # ------------------------------------------------------------------ voice sources
 R_WORDS = words_of(VO + 'r_clean/words_clean.json')
 R_WAV = VO + 'r_clean/vo_clean.wav'
+R2_WORDS = words_of(VO + 'r2_clean/words_clean.json')       # re-recorded getting-ready part (22 Dec)
+R2_WAV = VO + 'r2_clean/vo_clean.wav'
 J_DIR = VO + 'j_clean/'
 HAVE_J = os.path.exists(J_DIR + 'vo_clean.wav')
 J_WORDS = words_of(J_DIR + 'words_clean.json') if HAVE_J else None
@@ -78,17 +80,16 @@ PIECES = [
                 ('3514', 6.0, 2.6, dict(trans='punch'), 'welcome'), ('3515', 0.3, 2.4, dict(trans='whip'), None),   # framed prints
                 ('3515', 4.2, 2.2, dict(trans='whip'), 'we'), ('3515', 6.2, 2.0, dict(trans='punch'), None),        # wall of frames, lounge
                 ('3518', 3.5, 2.4, dict(trans='slide'), 'two'), ('3518', 8.5, 1.8, dict(trans='punch'), None)]),  # studio set, makeup area
-    dict(kind='R', key='r2a', span=('we', 'location'),
-         text="We got there around 2pm, and I went {straight into makeup.} Once my face was done, I picked my two "
-              "gowns, one for each location,",
-         shots=[('3536', 1.0, 1.2, dict(speed=1.5, trans='whip'), None), ('3543', 2.0, 1.1, dict(speed=1.5, trans='punch'), None),
-                ('3555', 1.0, 1.1, dict(speed=1.5, trans='punch'), None), ('3564', 2.0, 1.1, dict(speed=1.5, trans='punch'), None),
-                ('1612', 0.3, 1.4, dict(trans='flash'), 'once'), ('1613', 0.2, 1.3, dict(trans='whip'), 'picked'),   # racks of gowns
-                ('1614', 1.9, 1.0, dict(trans='punch'), 'each')]),
-    dict(kind='BEAT', dur=1.3, shots=[('1615', 3.0, 1.3, dict(trans='whip'), None)]),          # her pick in the mirror
-    dict(kind='R', key='r2b', span=('then', 'look'),
-         text="then I went back to do my hair, {a short wavy look.}",
-         shots=[('3629', 3.0, 1.4, dict(trans='whip'), None), ('3631', 1.0, 1.5, dict(trans='punch'), None)]),
+    dict(kind='R', key='r2a', vo='r2', span=('we', 'touches'),
+         text="We got there around 2pm, and I went {straight into the makeup chair.} It was relaxing to just sit there "
+              "and watch the look come together. Once my face was done, I got to walk through {rows and racks of gowns,} "
+              "some timeless and some just plain fun. I picked two, one for each concept, and then went back to the "
+              "chair for the hair and last touches.",
+         shots=[('3536', 1.0, 1.3, dict(speed=1.3, trans='whip'), None), ('3543', 2.0, 1.3, dict(speed=1.3, trans='punch'), 'it'),
+                ('3555', 1.0, 1.3, dict(speed=1.3, trans='punch'), 'watch'), ('3564', 2.0, 1.2, dict(speed=1.3, trans='punch'), None),
+                ('1612', 0.3, 1.2, dict(trans='flash'), 'once'), ('1613', 0.2, 1.8, dict(trans='whip'), 'walk'),   # racks of gowns
+                ('1614', 1.9, 1.1, dict(trans='punch'), 'some'), ('1615', 3.0, 1.6, dict(trans='whip'), 'picked'),
+                ('3629', 3.0, 1.2, dict(trans='whip'), 'then'), ('3631', 1.0, 1.3, dict(trans='punch'), 'last')]),
     dict(kind='J', key='j3a', text="Meanwhile, I was in their back room, picking from racks and racks of suits.",
          shots=[('3569', 0.5, 1.6, dict(trans='whip'), None), ('3569', 4.5, 1.4, dict(trans='punch'), None),
                 ('3597', 3.0, 1.8, dict(trans='whip'), None)]),
@@ -126,7 +127,7 @@ PIECES = [
 CALLOUTS = [   # one per {phrase}, in script order: (lines, emojis, y)
     ([('ANOTHER', 210, 'c'), ('pre-wedding shoot', 80, 'c')], ['😅', '💍'], HIGH),   # faces sit low in the car selfie
     ([('STRAIGHT INTO', 100, 'c'), ('MAKEUP', 220, 'c')], ['💄', '✨'], LOW),
-    ([('SHORT', 150, 'l'), ('& WAVY', 175, 'r')], ['💇‍♀️', '✨'], LOW),
+    ([('RACKS', 210, 'c'), ('of gowns', 90, 'c')], ['👰', '✨'], LOW),
     ([('AWKWARD', 150, 'c'), ('POTATOES', 175, 'c')], ['🥔', '😅'], LOW),
     ([('1966', 240, 'c'), ('FORD MUSTANG', 110, 'c')], ['🚗', '✨'], LOW),
     ([('MAFIA', 230, 'c'), ('hairstyle', 90, 'c')], ['🕶️', '😎'], LOW),
@@ -137,9 +138,10 @@ CALLOUTS = [   # one per {phrase}, in script order: (lines, emojis, y)
 J_TEXT = {p['key']: p['text'] for p in PIECES if p['kind'] == 'J'}
 for p in PIECES:
     if p['kind'] == 'R':
-        a, b = find_span(R_WORDS, *p['span'], after=p.get('after', 0.0))
-        p['src'], p['a'], p['b'] = R_WAV, a, b
-        p['words'] = slice_words(R_WORDS, a, b)
+        words, wav = (R2_WORDS, R2_WAV) if p.get('vo') == 'r2' else (R_WORDS, R_WAV)
+        a, b = find_span(words, *p['span'], after=p.get('after', 0.0))
+        p['src'], p['a'], p['b'] = wav, a, b
+        p['words'] = slice_words(words, a, b)
         p['dur'] = b - a + p.get('tail', 0)
     elif p['kind'] == 'J':
         if HAVE_J and 'span' in p:
@@ -295,7 +297,7 @@ r2a = PI['r2a']
 tag_in('2pm: makeup', PIECES[r2a]['t0'] + 0.1, word_at(r2a, 'once'), (W / 2, 520), '⏰')
 hit('tick', PIECES[r2a]['t0'] + 0.2, 0.35)
 pop('✨', word_at(r2a, 'once') + 0.2, (840, 1150), 150, sound='sparkle', pair='💄')
-tag_in('so many gowns to choose from', word_at(r2a, 'picked'), PIECES[r2a]['t0'] + PIECES[r2a]['dur'] + 1.3, (W / 2, 520), '👰')
+tag_in('gown 1 + gown 2', word_at(r2a, 'picked'), word_at(r2a, 'then'), (W / 2, 520), '👰')
 tag_in('location 1: whisky bar', PIECES[PI['j3b']]['t0'] + 0.1, PIECES[PI['j3b']]['t0'] + PIECES[PI['j3b']]['dur'] + 1.5, (W / 2, 520), '📍')
 pop('🥂', SHOT_AT[(PI['j3c'], 3)] + 0.2, (820, 1180), 170, sound='clink')
 pop('😳', PIECES[P_OG['4655']]['t0'] + 0.8, (830, 1150), 170, sound='scratch')
@@ -306,32 +308,77 @@ hit('scratch', word_at(r4, 'joshuas'), 0.4)
 pop('🎉', PIECES[P_OG['3656']]['t0'] + 0.6, (820, 1150), 180, sound='pop', pair='🥳')
 j5b = PI['j5b']
 tag_in('bring your own thumb drive', word_at(j5b, 'just'), word_at(j5b, 'now'), (W / 2, 520), '💾')
-# sneak peek: four of the raw photos pop in as a gallery wall of framed prints on "now comes the hard part…"
+# sneak peek: four of the raw photos in an open wedding album (page turns to the second spread) on "now comes the hard part…"
 PH = '/home/user/footage_w3/photos/'
 t_sp, t_sp_end = word_at(j5b, 'now'), PIECES[j5b]['t0'] + PIECES[j5b]['dur']
 tag_in('sneak peek (unedited)', t_sp, t_sp_end, (W / 2, 520), '👀')
-SNEAK = os.environ.get('SNEAK', 'wall')                       # wall | album | contact (see sneak_peek_options.jpg)
 
 
-def framed_fit(path, w, h):
-    """Photo cropped to w x h inside a thin gold frame + cream mat, soft shadow (gallery-wall print)."""
-    ph = ImageOps.fit(ImageOps.exif_transpose(Image.open(path)).convert('RGB'), (w - 62, h - 62), Image.LANCZOS)
-    card = Image.new('RGBA', (w, h), (196, 160, 96, 255))
-    ImageDraw.Draw(card).rectangle((9, 9, w - 10, h - 10), fill=(250, 247, 240, 255))
-    card.paste(ph, (31, 31))
-    out = Image.new('RGBA', (w + 70, h + 70), (0, 0, 0, 0))
-    sh = Image.new('RGBA', out.size, (0, 0, 0, 0))
-    sh.paste((0, 0, 0, 150), (41, 49, 41 + w, 49 + h))
-    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
-    out.alpha_composite(card, (35, 35))
-    return out
+class Album(Overlay):
+    """Open wedding album, two photos per spread; the right page turns over to the next spread.
+    spreads: [(left_path, right_path, left_label, right_label), ...]; turn_at: [times the page starts turning]."""
+    PW, PH_, M = 450, 640, 32                                  # page size, photo margin
+
+    def __init__(self, t0, t1, spreads, pos, turn_at, turn_dur=0.6):
+        super().__init__(t0, t1, Image.new('RGBA', (1, 1)), pos, 'none', safe=False, fade_out=True)
+        self.turn_at, self.turn_dur = turn_at, turn_dur
+        self.pages = [(self._page(l, ll, 'L'), self._page(r, rl, 'R')) for l, r, ll, rl in spreads]
+
+    def _page(self, path, label, side):
+        pg = Image.new('RGBA', (self.PW, self.PH_), (250, 247, 240, 255))
+        ph = ImageOps.fit(ImageOps.exif_transpose(Image.open(path)).convert('RGB'),
+                          (self.PW - 2 * self.M, self.PH_ - 2 * self.M - 50), Image.LANCZOS)
+        pg.paste(ph, (self.M, self.M))
+        ImageDraw.Draw(pg).text((self.PW / 2, self.PH_ - 42), label, font=font('script', 40), fill=(130, 112, 95), anchor='mm')
+        g = Image.linear_gradient('L').rotate(90 if side == 'L' else -90).resize((40, self.PH_))   # gutter shading at the spine
+        shade = Image.new('RGBA', (40, self.PH_), (60, 45, 30, 0))
+        shade.putalpha(g.point(lambda v: int(v * 0.35)))
+        pg.alpha_composite(shade, (self.PW - 40, 0) if side == 'L' else (0, 0))
+        return pg
+
+    def draw(self, canvas, t):
+        if not (self.t0 <= t < self.t1):
+            return
+        k = sum(1 for ta in self.turn_at if t >= ta + self.turn_dur)          # spreads fully turned
+        L, R = self.pages[min(k, len(self.pages) - 1)]
+        spread = Image.new('RGBA', (2 * self.PW, self.PH_), (0, 0, 0, 0))
+        spread.alpha_composite(L, (0, 0)); spread.alpha_composite(R, (self.PW, 0))
+        nxt = [ta for ta in self.turn_at if ta <= t < ta + self.turn_dur]
+        if nxt and k + 1 < len(self.pages):
+            u = (t - nxt[0]) / self.turn_dur
+            L2, R2 = self.pages[k + 1]
+            spread.alpha_composite(R2, (self.PW, 0))                           # next right page underneath
+            if u < 0.5:                                                       # current right page folds toward the spine
+                wpx = max(1, int(self.PW * (1 - 2 * u)))
+                fold = Image.blend(R.convert('RGB'), Image.new('RGB', R.size, (40, 30, 20)), 0.35 * u * 2).resize((wpx, self.PH_))
+                spread.paste(fold, (self.PW, 0))
+            else:                                                             # next left page opens out from the spine
+                wpx = max(1, int(self.PW * (2 * u - 1)))
+                fold = Image.blend(L2.convert('RGB'), Image.new('RGB', L2.size, (40, 30, 20)), 0.35 * (1 - u) * 2).resize((wpx, self.PH_))
+                spread.paste(fold, (self.PW - wpx, 0))
+        ImageDraw.Draw(spread).line((self.PW, 0, self.PW, self.PH_), fill=(205, 196, 182, 255), width=3)
+        a = t - self.t0
+        sc = max(0.01, ease_out_back(min(a / 0.35, 1)))
+        alpha = min(a / 0.2, 1) * (min((self.t1 - t) / 0.15, 1) if self.fade_out else 1)
+        pad = 40
+        out = Image.new('RGBA', (spread.width + 2 * pad, spread.height + 2 * pad), (0, 0, 0, 0))
+        sh = Image.new('RGBA', out.size, (0, 0, 0, 0))
+        sh.paste((0, 0, 0, 150), (pad + 6, pad + 16, pad + 6 + spread.width, pad + 16 + spread.height))
+        out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
+        out.alpha_composite(spread, (pad, pad))
+        if sc != 1:
+            out = out.resize((int(out.width * sc), int(out.height * sc)), Image.BILINEAR)
+        if alpha < 1:
+            out.putalpha(out.split()[3].point(lambda v: int(v * alpha)))
+        canvas.alpha_composite(out, (int(self.pos[0] - out.width / 2), int(self.pos[1] - out.height / 2)))
 
 
-for k, (ph, pos) in enumerate([('bar_toast', (305, 1040)), ('car_sunglasses', (775, 1040)),
-                               ('bar_twirl', (305, 1440)), ('car_kiss', (775, 1440))]):
-    tt = t_sp + 0.2 + 0.45 * k
-    ov.append(Overlay(tt, t_sp_end, framed_fit(PH + ph + '.jpg', 430, 370), pos, 'pop', safe=False))
-    hit('shutter', tt + 0.05, 0.4)
+t_turn = t_sp + (t_sp_end - t_sp) * 0.5
+ov.append(Album(t_sp + 0.1, t_sp_end, [(PH + 'bar_toast.jpg', PH + 'car_sunglasses.jpg', 'the bar', 'the mustang'),
+                                       (PH + 'bar_twirl.jpg', PH + 'car_kiss.jpg', 'the bar', 'the mustang')],
+                (W / 2, 1240), [t_turn]))                     # centred, a little low: clear of the captions at eye level
+hit('whoosh', t_sp + 0.1, 0.3)
+hit('swoosh_up', t_turn, 0.35)                                # page turn
 
 # karaoke on top; hidden while the title card is up
 top += [k for k in kar if not (t_title <= k.t0 < t_title_end - 0.3)]
