@@ -21,6 +21,8 @@ ap.add_argument('--rnn', action='store_true', help='speech-model denoise (wind, 
 ap.add_argument('--audio', help='pre-cleaned copy of raw on the SAME timeline (e.g. DeepFilterNet output): edges are found '
                                 'on raw, but the audio that is cut and exported comes from this file')
 ap.add_argument('--dfn', action='store_true', help='audio is already DeepFilterNet-clean: skip the denoisers in the chain')
+ap.add_argument('--deess', type=float, default=0.35, help='de-esser strength; 0 = use a gentle 7.5 kHz dip instead '
+                                                         '(the de-esser can swallow a bright voice whole and make it sound muffled)')
 a = ap.parse_args()
 
 SR, HOP = 48000, 480                                    # 10 ms envelope frames
@@ -167,9 +169,11 @@ chain = ','.join(DEN + [
                   'equalizer=f=220:t=q:w=1.2:g=-2', 'equalizer=f=4200:t=q:w=1.0:g=3', 'equalizer=f=11000:t=q:w=0.8:g=1.5',
                   'deesser=i=0.3', 'acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=3',
                   f'atempo={a.tempo}', 'loudnorm=I=-16:TP=-1.5:LRA=7'])
+DEESS = f'deesser=i={a.deess}' if a.deess > 0 else 'equalizer=f=7500:t=q:w=1.5:g=-2'
 if a.dfn:
     graph = ("[0:a]highpass=f=120:p=2,highpass=f=120:p=2,"                                  # b/p thumps
-             "equalizer=f=250:t=q:w=1.2:g=-2,equalizer=f=4200:t=q:w=1.0:g=2.5,deesser=i=0.35,"
+             "equalizer=f=250:t=q:w=1.2:g=-2,equalizer=f=4200:t=q:w=1.0:g=2.5,"
+             f"{DEESS},"
              "acompressor=threshold=-22dB:ratio=2.5:attack=10:release=160:makeup=2,"
              f"atempo={a.tempo},loudnorm=I=-16:TP=-1.5:LRA=7[out]")
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', tmp, '-filter_complex', graph, '-map', '[out]', '-ar', '48000',

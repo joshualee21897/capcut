@@ -101,8 +101,8 @@ PIECES = [
     dict(kind='J', key='j3c', span=('and', 'kiss'),
          text="And honestly, our photographer was so helpful for {awkward potatoes} like us. They told us exactly "
               "where to look, where to put our hands and even when to kiss.",
-         shots=[('3644', 0.0, 2.4, dict(trans='whip'), None), ('1645', 2.0, 1.8, dict(trans='punch'), 'for'),
-                ('4630', 2.0, 1.8, dict(trans='whip'), 'where'), ('4633', 9.0, 2.0, dict(trans='punch'), None),   # glasses together, smiling at each other (R's pick)
+         shots=[('3644', 0.0, 2.4, dict(trans='whip'), None), ('4629', 0.5, 1.8, dict(trans='punch'), 'for'),
+                ('1645', 2.0, 1.8, dict(trans='whip'), 'where'), ('4633', 9.0, 2.0, dict(trans='punch'), None),   # glasses together, smiling at each other (R's pick)
                 ('4641', 0.0, 2.2, dict(trans='whip'), 'even')]),                                  # the quick twirl
     dict(kind='OG', clip='4655', a=2.7, b=5.6, text='no no no no kiss right now no kiss okay',
          shots=[('4655', 2.7, 2.9, dict(trans='punch'), None)]),
@@ -307,9 +307,12 @@ for name, spr, c in parts:
 tag_in('ho chi minh city, vietnam', word_at(j1, 'ho') - 0.1, t_title - 0.05, (W / 2, 520), '📍')
 t_pkg = t_title_end + 0.05
 tag_in('le thanh phuong bridal', t_pkg, t_pkg + 2.0, (W / 2, 520), '💐')
-t_sv = [tk['s'] for tk in toks if tk['para'] == j1 and tk['w'].lower().startswith('view')][0] - 0.3
-for k, (lab, ch) in enumerate([('saigon view package', '📸'), ('2 gowns', '👰'), ('2 suits', '🤵'), ('2 outdoor locations', '📍')]):
-    tt = t_sv + (0 if k == 0 else 0.55 + 0.45 * (k - 1) + (word_at(j1, '2') - t_sv - 0.55 if k == 1 else 0))
+_j1w = [tk for tk in toks if tk['para'] == j1]
+_nw = lambda w: re.sub(r'[^a-z0-9]', '', w.lower())
+_twos = [tk['s'] for tk in _j1w if _nw(tk['w']) == '2']                 # "2 gowns, 2 suits and 2 outdoor locations"
+t_pkg_view = next(tk['s'] for tk in _j1w if _nw(tk['w']) == 'saigon') - 0.05
+for k, ((lab, ch), tt) in enumerate(zip([('saigon view package', '📸'), ('2 gowns', '👰'), ('2 suits', '🤵'),
+                                         ('2 outdoor locations', '📍')], [t_pkg_view] + [x - 0.05 for x in _twos[:3]])):
     tag_in(lab, tt, PIECES[j1]['t0'] + PIECES[j1]['dur'], (W / 2, 1060 + 80 * k), ch, 46 if k == 0 else 42)
 r2a = PI['r2a']
 tag_in('2pm: makeup', PIECES[r2a]['t0'] + 0.1, word_at(r2a, 'once'), (W / 2, 520), '⏰')
@@ -325,7 +328,6 @@ tag_in('location 2: vintage car', PIECES[r4]['t0'] + 0.1, word_at(r4, 'new'), (W
 hit('scratch', word_at(r4, 'joshuas'), 0.4)
 pop('🎉', PIECES[P_OG['3656']]['t0'] + 0.6, (820, 1150), 180, sound='pop', pair='🥳')
 j5b = PI['j5b']
-tag_in('bring your own thumb drive', word_at(j5b, 'just'), word_at(j5b, 'now'), (W / 2, 520), '💾')
 # sneak peek: four of the raw photos in an open wedding album (page turns to the second spread) on "now comes the hard part…"
 PH = '/home/user/footage_w3/photos/'
 t_sp, t_sp_end = word_at(j5b, 'now'), PIECES[j5b]['t0'] + PIECES[j5b]['dur']
