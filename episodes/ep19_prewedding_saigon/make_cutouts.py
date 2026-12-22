@@ -8,7 +8,7 @@ from rembg import remove, new_session
 
 C, OUT = '/home/user/footage_w3/clips/', '/home/user/footage_w3/cutouts/'
 SEG = {l.split()[0]: float(l.split()[1]) for l in open(os.path.join(os.path.dirname(__file__), 'segments.txt')) if l.strip()}
-LOOKS = {'bar': ('4637', 1.2), 'car': ('4674', 1.0)}     # (clip, ORIGINAL-clip second): both standing, full body
+LOOKS = {'bar': ('4637', 1.2), 'car': ('4674', 3.0)}     # (clip, ORIGINAL-clip second): both standing, full body
 os.makedirs(OUT, exist_ok=True)
 sess = new_session('u2net_human_seg')
 prev = []

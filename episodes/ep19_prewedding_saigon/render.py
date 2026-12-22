@@ -58,7 +58,7 @@ def find_span(words, first, last, after=0.0):
     nw = lambda w: re.sub(r'[^a-z0-9]', '', w.lower())
     i = next(k for k, x in enumerate(words) if nw(x['w']) == first and x['s'] >= after)
     j = next(k for k in range(i, len(words)) if nw(words[k]['w']) == last)
-    return words[i]['s'] - 0.06, words[j]['e'] + 0.12
+    return max(words[i]['s'] - 0.06, 0.0), words[j]['e'] + 0.12
 
 
 # ------------------------------------------------------------------ the script, piece by piece
@@ -91,8 +91,8 @@ PIECES = [
     dict(kind='J', key='j3a', text="Meanwhile, I was in their back room, picking from racks and racks of suits.",
          shots=[('3569', 0.5, 1.6, dict(trans='whip'), None), ('3569', 4.5, 1.4, dict(trans='punch'), None),
                 ('3597', 3.0, 1.8, dict(trans='whip'), None)]),
-    dict(kind='OG', clip='1623', a=40.2, b=42.7, text='honestly when else are you going to do this',
-         shots=[('1623', 40.2, 2.5, dict(trans='punch'), None)]),
+    dict(kind='OG', clip='1623', a=40.2, b=42.8, text='but honestly when else are you gonna use this',
+         shots=[('1623', 40.2, 2.6, dict(trans='punch'), None)]),
     dict(kind='J', key='j3b', text="Our first location was a cosy whisky bar.",
          shots=[('3636', 6.0, 1.4, dict(trans='whip'), None), ('3639', 1.0, 1.4, dict(trans='punch'), None)]),
     dict(kind='OG', clip='3637', a=0.0, b=4.4, text='happy hour means cheaper alcohol',
@@ -127,7 +127,7 @@ PIECES = [
          shots=[('3639', 0.0, 6.0, dict(soft=0.45, zoom=(1.0, 1.05), trans='flash'), None)]),
 ]
 CALLOUTS = [   # one per {phrase}, in script order: (lines, emojis, y)
-    ([('ANOTHER', 210, 'c'), ('pre-wedding shoot', 80, 'c')], ['😅', '💍'], LOW),
+    ([('ANOTHER', 210, 'c'), ('pre-wedding shoot', 80, 'c')], ['😅', '💍'], HIGH),   # faces sit low in the car selfie
     ([('STRAIGHT INTO', 100, 'c'), ('MAKEUP', 220, 'c')], ['💄', '✨'], LOW),
     ([('SHORT', 150, 'l'), ('& WAVY', 175, 'r')], ['💇‍♀️', '✨'], LOW),
     ([('AWKWARD', 150, 'c'), ('POTATOES', 175, 'c')], ['🥔', '😅'], LOW),
@@ -308,6 +308,15 @@ hit('scratch', word_at(r4, 'joshuas'), 0.4)
 pop('🎉', PIECES[P_OG['3656']]['t0'] + 0.6, (820, 1150), 180, sound='pop', pair='🥳')
 j5b = PI['j5b']
 tag_in('bring your own thumb drive', word_at(j5b, 'just'), word_at(j5b, 'now'), (W / 2, 520), '💾')
+# sneak peek: four of the raw photos drop in as polaroids on "now comes the hard part: picking only 35"
+PH = '/home/user/footage_w3/photos/'
+t_sp, t_sp_end = word_at(j5b, 'now'), PIECES[j5b]['t0'] + PIECES[j5b]['dur']
+tag_in('sneak peek (unedited)', t_sp, t_sp_end, (W / 2, 520), '👀')
+for k, (ph, pos, ang) in enumerate([('bar_toast', (330, 1250), -8), ('car_sunglasses', (750, 1230), 7),
+                                     ('bar_twirl', (360, 1350), 5), ('car_kiss', (730, 1360), -6)]):
+    tt = t_sp + 0.25 + 0.55 * k
+    ov.append(Overlay(tt, t_sp_end, polaroid(PH + ph + '.jpg', width=380, angle=ang), pos, 'drop', safe=False))
+    hit('shutter', tt + 0.3, 0.45)
 
 # karaoke on top; hidden while the title card is up
 top += [k for k in kar if not (t_title <= k.t0 < t_title_end - 0.3)]
@@ -328,21 +337,21 @@ rc = receipt_sprite('le thanh phuong bridal', '222 phan van han, saigon', 'tue 1
                      ('   2 outdoor locations', ''), ('   35 retouched photos + album', ''),
                      ('vintage car top-up', 'US$99'), ('   1966 ford mustang, 2 hrs', '')],
                     'US$1,059', None, ['* all raw files on the day', '* edited photos in ~1 month'])
-s_rc = min(1.0, (1480 - 330) / rc.height, 660 / rc.width)
+s_rc = min(1.0, (1250 - 330) / rc.height, 600 / rc.width)    # leaves the bottom corners for the cutouts
 rc = rc.resize((int(rc.width * s_rc), int(rc.height * s_rc)), Image.LANCZOS)
 ov.append(Overlay(t_end + 0.15, TOTAL, rc, (W / 2, 330 + rc.height / 2), 'slide_up', fade_out=False))
 hit('printer', t_end + 0.15, 0.5)
 hit('chaching', t_end + 0.8, 0.45)
-for name, x, ch, d, wob in [('bar', 120, '🍸', 0.7, 6), ('car', 960, '🚗', 0.9, -6)]:
+for name, x, ch, d, wob in [('bar', 160, '🍸', 0.7, 6), ('car', 900, '🚗', 0.9, -6)]:
     pth = CUT + f'{name}.png'
     if os.path.exists(pth):
-        cs = cutout_sprite(pth, 600)
-        ov.append(Overlay(t_end + d, TOTAL, cs, (x, 1560 - cs.height / 2), 'bounce', wob, fade_out=False))
+        cs = cutout_sprite(pth, 430)
+        ov.append(Overlay(t_end + d, TOTAL, cs, (x, 1640 - cs.height / 2), 'bounce', wob, fade_out=False))
         hit('pop', t_end + d, 0.4)
     q = word_at(r6, 'bar' if name == 'bar' else 'vintage')
-    ov.append(Overlay(q, TOTAL, plain(ch, 150), (x + (70 if name == 'bar' else -70), 1600), 'bounce', wob, fade_out=False))
+    ov.append(Overlay(q, TOTAL, plain(ch, 130), (x + (120 if name == 'bar' else -130), 1250), 'bounce', wob, fade_out=False))
     hit('pop', q, 0.4)
-pop('👀', word_at(r6, 'keep'), (W / 2, 1640), 140, dur=TOTAL - word_at(r6, 'keep'))
+pop('👀', word_at(r6, 'keep'), (W / 2, 1560), 140, dur=TOTAL - word_at(r6, 'keep'))
 
 if os.environ.get('PLAN_ONLY'):
     for i, p in enumerate(PIECES):

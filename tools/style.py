@@ -55,7 +55,7 @@ EMOJI_HI = ROOT / 'assets' / 'emoji_ios_160'                      # same Apple s
 
 def emoji(ch, size):
     hi = EMOJI_HI / f'{EMOJI_CODES[ch]}.png'
-    if size > 64 and hi.exists():
+    if hi.exists() and (size > 64 or not (EMOJI / f'{EMOJI_CODES[ch]}.png').exists()):
         return Image.open(hi).convert('RGBA').resize((size, size), Image.LANCZOS)
     e = Image.open(EMOJI / f'{EMOJI_CODES[ch]}.png').convert('RGBA').resize((size, size), Image.LANCZOS)
     return e.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2)) if size > 64 else e
