@@ -1,4 +1,4 @@
-# AbsolutLEE I DO · Wedding series ep 3: pre-wedding shoot (Saigon), storyboard v1
+# AbsolutLEE I DO · Wedding series ep 3: pre-wedding shoot (Saigon), storyboard v2
 
 Target length: about 1:20–1:30. Vertical 9:16. Same edit as ep 1 and ep 2:
 - R + J voiceover, eye-level captions without punctuation (not the movie-style subtitles)
@@ -54,10 +54,30 @@ Target length: about 1:20–1:30. Vertical 9:16. Same edit as ep 1 and ep 2:
 > R: Night streets, a long veil and a very tired smile.
 >
 > J: We wrapped at 9pm, went back to the studio, and they gave us **every raw file** on the spot. Just bring your own thumb drive.
-> R: Now we pick our 35 favourites, and they edit them within a month.
-> J: So **keep a lookout** for the final photos. Follow us for more wedding prep shenanigans!
+> R: Now comes the hard part: picking just 35.
+> J: Bar or Mustang? Tell us your favourite look, and **keep a lookout** for the final photos next month.
 
-(About 190 words. Real-audio lines in brackets play between your lines.)
+(About 190 words. Real-audio lines in brackets play between your lines. New ending: no "wedding prep shenanigans" line, ends on a question instead.)
+
+## Draft voiceover, version B: fun + casual, about the experience (about 75s)
+
+> J: So… we survived our pre-wedding shoot.
+> R: Eight hours, two gowns, two suits and one very hands-on photographer. Welcome to episode three of AbsolutLEE I Do.
+>
+> R: We booked Le Thanh Phuong Bridal in Saigon, their Saigon View package. And honestly? Most of the first two hours was just me, in a chair.
+> J: I thought I'd be done in ten minutes. Then they gave me the mafia hairstyle. *(real audio: "how do I have 4 heads?")*
+> R: Picking gowns was the fun part. Picking one I could actually walk in? Less fun. *(real audio: "I am not ready")*
+>
+> J: First location: a whisky bar. During happy hour. But we were working. *(real audio: "happy hour means cheaper alcohol")*
+> R: Our photographer was so good, and so specific. *(real audio: "chin down a little bit" / "look at your wife" / "no kiss right now")*
+> J: My favourite part of the day? The vintage Mustang. Totally worth the top-up.
+> R: My least favourite part? Walking through Saigon in a train this long.
+>
+> J: By nine, we were done. *(real audio: "we are done!")* And they hand you every raw photo, right there and then.
+> R: Now comes the hardest part of the whole shoot: picking only 35.
+> J: Which one would you pick? Final photos coming next month.
+
+(About 180 words. Version B leans on your reactions: the same clips work for both, but B gives more room to the real-audio moments, so cuts 5, 6, 8 and 9 run a bit longer.)
 
 ## Storyboard
 
@@ -77,7 +97,7 @@ Target length: about 1:20–1:30. Vertical 9:16. Same edit as ep 1 and ep 2:
 | 11 | Mustang montage: 4670 on the car, 4673, 4677, 4683/4687 veil kiss, 4689 Joshua in sunglasses | VO R | Slow-mo on the veil kiss, 🤍 pop. Freeze on the sunglasses with 😎 |
 | 12 | 3656 "we are done!" | OG 3656 | 🎉 |
 | 13 | 3663/3666 raw files on the studio screen | VO J ¶ raw files | Callout **EVERY RAW FILE** 💾📸. Tag [ bring your own thumb drive ] |
-| 14 | **Receipt finale** over a people-free bar or Mustang background, with two small turning cutouts: bar look (left), Mustang look (right) | VO R + J ending | Receipt (below). Ends on "keep a lookout 👀" and a clean cut |
+| 14 | **Receipt finale** over a people-free bar or Mustang background, with two small turning cutouts: bar look (left), Mustang look (right) | VO R + J ending | Receipt (below). Ends on the question ("bar or Mustang?" / "which one would you pick?") with 🍸 vs 🚗 popping in by each cutout, clean cut |
 
 ### Receipt (finale)
 ```
@@ -101,5 +121,5 @@ TOTAL                      us$1,059
 ## Questions for R + J
 1. What's the bar called? (Clips 3636/3639; it can go on the location tag.)
 2. Keep the "why do you look like Lee Jong Suk?" moment at the gate (3514)? It's a fun callout for Joshua.
-3. OK to show the photographer and the makeup/hair artists (faces visible in 3608–3633, 4634)?
+3. ~~OK to show the photographer and the makeup/hair artists?~~ Yes (R, 22 Dec).
 4. Once you have a few raw photos you like, send them over: a 3–4 photo "sneak peek" polaroid stack right before the receipt would land nicely.
