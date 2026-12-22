@@ -392,11 +392,11 @@ class Album(Overlay):
 
 
 t_turn = t_sp + (t_sp_end - t_sp) * 0.5
-_alb = ['bar_toast', 'car_sunglasses', 'bar_twirl', 'car_kiss']
+_alb = ['bar_toast', 'car_sit', 'bar_twirl', 'car_kiss']
 if not all(os.path.exists(PH + f + '.jpg') for f in _alb):
     print('WARNING: sneak-peek photos missing in', PH, '- album left out')
 else:
-  ov.append(Album(t_sp + 0.1, t_sp_end, [(PH + 'bar_toast.jpg', PH + 'car_sunglasses.jpg', 'the bar', 'the mustang'),
+  ov.append(Album(t_sp + 0.1, t_sp_end, [(PH + 'bar_toast.jpg', PH + 'car_sit.jpg', 'the bar', 'the mustang'),
                                        (PH + 'bar_twirl.jpg', PH + 'car_kiss.jpg', 'the bar', 'the mustang')],
                 (W / 2, 1240), [t_turn]))                   # centred, a little low: clear of the captions at eye level
 hit('whoosh', t_sp + 0.1, 0.3)
