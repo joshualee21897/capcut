@@ -40,3 +40,11 @@ Running device: a film-frame counter in the corner ("🎞️ 07/30") that ticks 
 | R10 | Lift (2050) | Honestly, compared to our pre-wedding shoot, this felt so much more casual. And if indoors isn't your thing, you can shoot outdoors, anywhere in Saigon you love. | |
 | R11 | Reveal: BTS -> film photos | Ten days later, the film came back. Just us, eating and lazing at home… which is pretty much our whole relationship. | |
 | R12 | Receipt -> best film photo | So, would you pick the gowns, or 30 shots on film? | receipt |
+
+## Next render (v6), waiting on Joshua
+v5 approved. Two additions, rendered together once both are in:
+1. A 2 s opening clip of the couple in the indoor studio shoot, before "this is 6:33am". Options sent:
+   A = IMG_3880 from ~4.2 s (cake, photographer counts "one, one, two, three", "three" at 5.24-5.66) - recommended;
+   B = IMG_3897 from ~0.3 s (head hold + camera, no count); C = IMG_3858 from 0.0 s ("okay, one, two, three", "three" at 1.26-1.74).
+   None of the three is used elsewhere in v5. Shutter sound + white flash on the cut to 6:33am.
+2. The film scans: r10 reveal shots + end film strip.
