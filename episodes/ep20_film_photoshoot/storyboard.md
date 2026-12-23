@@ -19,7 +19,7 @@ Running device: a film-frame counter in the corner ("🎞️ 07/30") that ticks 
 | 8 | Lying on the tatami (3903–3909) → Joshua flat on the floor (2049) | J: "30 shots later… I was done." | counter hits 30/30 |
 | 9 | Lift mirror selfie (2050) | R: "Then we waited 10 days for the film to come back." | [ 10 days later ] |
 | 10 | Reveal: each BTS clip wipes into its film photo (4–6 pairs) | R: "No retakes, no edits, and honestly, we love every single one." | film frames |
-| 11 | Receipt | — | Naa Film Photography, Couple Package (indoor studio) 5,200,000 VND ≈ S$??? · 1 roll, 30 film photos + 15 retouched · makeup + hair · studio rental · 3–3.5 hrs · own outfits. Fineprint: originals in 10 days, retouched 7 days after picking |
+| 11 | Receipt | — | Naa Film Photography, Couple Package (indoor studio) 5,200,000 VND ≈ S$??? · 1 roll = 30 film photos (15 retouched) · hair + makeup · studio rental · own outfits. Fineprint: originals in 10 days, retouched 7 days after picking |
 | 12 | End on the best film photo | R: "Would you trust yourselves with only 30 shots?" | — |
 
 ## Script v4 (Rochelle to camera, Joshua x2)
