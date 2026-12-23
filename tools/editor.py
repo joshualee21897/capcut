@@ -423,20 +423,65 @@ def render(shots, overlays, sfx, og_audio, out_path, vo_path=None, total=None):
     total = total or sum(s.dur for s in shots)
     nframes = int(round(total * FPS))
     silent = str(CACHE / 'video_only.mp4')
-    if STILLS:
-        enc = subprocess.Popen(['cat'], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
     if os.environ.get('AUDIO_ONLY'):
         return _mux(silent, total, sfx, og_audio, out_path, vo_path)
+    starts = np.cumsum([0] + [s.dur for s in shots])
+    n0, n1, si = 0, nframes, -1
+    jobs = 1 if STILLS else min(int(os.environ.get('EDIT_JOBS', '1')), len(shots))
+    if jobs > 1 and not any(s.trans == 'slide' for s in shots):     # ('slide' needs the previous shot's last frame)
+        first = [int(np.ceil(x * FPS - 1e-6)) for x in starts[:-1]]  # first output frame of each shot
+        cuts = sorted({min(range(len(shots)), key=lambda i: abs(first[i] - nframes * j / jobs)) for j in range(jobs)} | {0})
+        parts, pids = [], []
+        for c, i in enumerate(cuts):
+            parts.append(str(CACHE / f'part_{os.getpid()}_{c}.mp4'))
+            pid = os.fork()
+            if pid == 0:
+                n0, n1, si, silent = first[i], first[cuts[c + 1]] if c + 1 < len(cuts) else nframes, i - 1, parts[-1]
+                break
+            pids.append(pid)
+        else:
+            bad = [pid for pid in pids if os.waitpid(pid, 0)[1] != 0]
+            if bad:
+                raise RuntimeError(f'{len(bad)} render part(s) failed')
+            lst = CACHE / f'parts_{os.getpid()}.txt'
+            lst.write_text(''.join(f"file '{q}'\n" for q in parts))
+            subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', silent], check=True)
+            for q in parts + [str(lst)]:
+                os.remove(q)
+            return _mux(silent, total, sfx, og_audio, out_path, vo_path)
+        try:
+            _draw(shots, overlays, silent, starts, n0, n1, si)
+            os._exit(0)
+        except BaseException:
+            import traceback
+            traceback.print_exc()
+            os._exit(1)
+    _draw(shots, overlays, silent, starts, n0, n1, si)
+    if STILLS:
+        return total
+    return _mux(silent, total, sfx, og_audio, out_path, vo_path)
+
+
+def _draw(shots, overlays, silent, starts, n0, n1, si):
+    if STILLS:
+        enc = subprocess.Popen(['cat'], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
     enc = enc if STILLS else subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}',
                             '-r', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv',   # RGB -> BT.709 YUV
                             '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-tune', 'film', '-pix_fmt', 'yuv420p',
                             '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
                             silent], stdin=subprocess.PIPE)
-    starts = np.cumsum([0] + [s.dur for s in shots])
     white = Image.new('RGB', (OW, OH), (255, 255, 255))
-    si, src = -1, None
-    for n in range(nframes):
+    src = None
+    for n in range(n0, n1):
         t = n / FPS
+        if STILLS:
+            k = min(int(np.searchsorted(starts, t, 'right')) - 1, len(shots) - 1)
+            if shots[k].trans != 'slide' and not any(starts[k] - 0.02 <= x <= starts[k + 1] + 0.02 for x in STILLS):
+                continue
+            if si < k - 1:
+                if src:
+                    src.close(); src = None
+                si = k - 1
         while si + 1 < len(shots) and t >= starts[si + 1]:
             if src:
                 src.close()
@@ -504,12 +549,11 @@ def render(shots, overlays, sfx, og_audio, out_path, vo_path=None, total=None):
             im.save(os.path.join(STILLS_DIR, f'still_{t:06.2f}.jpg'), quality=88)
             continue
         enc.stdin.write(im.tobytes())
-    src.close()
+    if src:
+        src.close()
     enc.stdin.close()
-    enc.wait()
-    if STILLS:
-        return total
-    return _mux(silent, total, sfx, og_audio, out_path, vo_path)
+    if enc.wait():
+        raise RuntimeError('video encode failed')
 
 
 def _mux(silent, total, sfx, og_audio, out_path, vo_path):

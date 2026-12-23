@@ -3,8 +3,8 @@ Same look as ep 1-3: Rochelle's voiceover to camera with Joshua's two punchlines
 series title card, light-blue tags, Bootzy callouts with emoji pairs, real-audio moments, receipt finale.
 New for this one: a film-frame counter (07/30 ...) that clicks up on the photographer's "one, two, three" moments.
 
-The film scans arrive ~28 Dec. Until then the reveal + end frames use stills from the behind-the-scenes clips:
-drop the scans into /home/user/footage_w4/photos/ (film_1.jpg ... film_6.jpg, end_1.jpg, end_2.jpg) and re-render.
+The film scans arrive ~28 Dec. Until then r10 (the reveal) and the end film strip use behind-the-scenes stand-ins:
+the strip picks up /home/user/footage_w4/photos/film_1..3.jpg by itself; r10's five shots need swapping by hand.
 
 usage: EDIT_SCALE=1 python3 episodes/ep20_film_photoshoot/render.py [out.mp4]
        STILLS="3.5,20" STILLS_DIR=/some/dir ... render.py          (layout stills only)
@@ -67,15 +67,15 @@ PIECES = [
     dict(kind='R', key='r1', span=('after', 'saigon'),
          text="After all the gowns at our pre-wedding shoot, we wanted something more… us. Welcome to episode 4 of "
               "AbsolutLEE I Do. This time, we did a film photoshoot in Saigon.",
-         shots=[('2034', 10.5, 1.8, dict(trans='whip'), None), ('2035', 0.0, 1.2, dict(speed=0.6, trans='punch'), None),
+         shots=[('2034', 11.5, 1.8, dict(speed=0.75, trans='whip'), None), ('2035', 0.0, 1.2, dict(speed=0.6, trans='punch'), None),
                 ('3822', 0.4, 1.6, dict(trans='whip'), 'welcome'), ('3822', 3.0, 2.2, dict(trans='punch'), None),
                 ('2036', 0.0, 2.0, dict(speed=0.8, trans='whip'), 'this')]),
     dict(kind='R', key='r2', span=('we', 'retouched'), after=9.3,
          text="We booked Naa's couple package. 5.2 million dong for one roll of film, hair and makeup, and the studio. "
               "One roll means 30 photos, and we get to pick 15 of them to be retouched.",
-         shots=[('3827', 0.3, 2.2, dict(trans='whip'), None), ('3825', 0.3, 2.4, dict(trans='punch'), 'million'),  # the studio, nobody in it:
-                ('3827', 13.0, 2.0, dict(trans='whip'), 'hair'), ('3827', 10.4, 1.8, dict(trans='punch'), 'one'),  # living room, wall + bunny shelf,
-                ('3825', 2.6, 1.8, dict(trans='whip'), None)]),                                                    # hallway to the kitchen
+         shots=[('3827', 0.3, 3.1, dict(trans='whip'), None),                     # the empty studio at 0:13...
+                ('3857', 0.5, 1.4, dict(trans='punch'), 'for'), ('3871', 5.0, 1.6, dict(trans='whip'), 'hair'),   # ...then both of us
+                ('3861', 0.3, 1.8, dict(trans='punch'), 'means'), ('3882', 0.0, 2.2, dict(trans='whip'), 'get')]),  # (wide: tags sit below faces)
     dict(kind='R', key='r3', span=('the', 'forever'), after=19.0,
          text="The catch? {No retakes.} Blink, and that's your photo forever.",
          shots=[('3889', 0.5, 1.6, dict(trans='flash'), None), ('3874', 1.0, 2.0, dict(trans='punch'), 'blink')]),   # wide: callout clear of faces
@@ -83,8 +83,12 @@ PIECES = [
          shots=[('3825', 9.6, 2.0, dict(trans='punch'), None)]),
     dict(kind='R', key='r4', span=('we', 'homely'), after=23.0,
          text="We picked the indoor studio, because it just looks very homely.",
-         shots=[('3827', 8.6, 1.0, dict(trans='whip'), None), ('3827', 14.6, 1.0, dict(trans='punch'), None),   # mirror corner, bunny wall
-                ('3826', 8.0, 1.6, dict(trans='whip'), 'it')]),
+         shots=[('3825', 0.0, 2.8, dict(trans='whip'), None)]),                   # one slow look around the living room
+    dict(kind='BEAT', key='room', dur=3.2,                                         # airtime for the studio, no voice
+         shots=[('3827', 10.9, 1.6, dict(speed=0.8, trans='punch'), None), ('3827', 14.2, 1.6, dict(speed=0.9, trans='punch'), None)]),
+    dict(kind='OG', clip='3826', a=2.7, b=4.75, text="it's a cat hello", audio='/home/user/footage_w4/aud_clean/3826_dfn.wav',
+         times=[(0.10, 0.45), (0.48, 0.58), (0.60, 1.04), (1.44, 1.80)],
+         shots=[('3826', 2.7, 2.05, dict(trans='whip'), None)]),
     dict(kind='R', key='r5', span=('i', 'scrolling'), after=26.0,
          text="I got my hair and makeup done while trying to catch a nap, while Joshua was just {doom scrolling.}",
          shots=[('3829', 1.0, 1.2, dict(speed=1.5, trans='whip'), None), ('3834', 4.0, 1.2, dict(speed=1.5, trans='punch'), None),
@@ -92,23 +96,26 @@ PIECES = [
                 ('2038', 0.2, 3.0, dict(zoom=(1.0, 1.08), trans='whip'), 'joshua')]),
     dict(kind='R', key='r6', span=('with', 'outfits'),
          text="With no gowns and no suits this time, we brought our own {matching denim} outfits.",
-         shots=[('2040', 0.3, 1.8, dict(trans='whip'), None), ('2039', 15.0, 1.6, dict(trans='punch'), 'we'),
+         shots=[('2040', 1.2, 1.8, dict(trans='whip'), None), ('2045', 0.8, 1.6, dict(speed=0.5, trans='punch'), 'we'),
                 ('2041', 101.5, 1.8, dict(trans='whip'), 'matching')]),                                # both posing to camera
     dict(kind='R', key='r7', span=('during', 'same'),
          text="During the shoot, the photographer tells you exactly how to pose, and her assistant keeps moving the props, "
               "so no two shots look the same.",
-         shots=[('3856', 2.0, 1.8, dict(trans='whip'), None), ('3863', 1.0, 1.8, dict(trans='punch'), 'exactly'),
-                ('2045', 3.0, 2.4, dict(speed=1.6, trans='whip'), 'assistant'),     # corner timelapse: assistant moving the fan + props
-                ('2045', 16.8, 2.2, dict(speed=2.4, trans='punch'), 'so')]),         # …pose after pose: hug from behind, hands over eyes, reading
-    dict(kind='OG', clip='3876', a=0.3, b=3.6, text="okay let's shoot one two three",
-         shots=[('3876', 0.3, 3.3, dict(zoom=(1.0, 1.06)), None)]),
+         shots=[('3855', 1.0, 1.8, dict(trans='whip'), None), ('3866', 0.5, 1.8, dict(trans='punch'), 'exactly'),
+                ('2045', 3.2, 2.4, dict(speed=1.5, trans='whip'), 'assistant'),     # corner timelapse: assistant moving the fan + props
+                ('2045', 18.4, 2.2, dict(speed=1.0, trans='punch'), 'so')]),         # both in frame: hug from behind, hands over his eyes
+    dict(kind='OG', clip='3876', a=0.0, b=3.7, text="okay that's cute one two three",
+         times=[(0.24, 0.96), (1.18, 1.50), (1.50, 1.76), (2.04, 2.52), (2.68, 3.14), (3.24, 3.56)],
+         shots=[('3876', 0.0, 3.7, dict(zoom=(1.0, 1.06)), None)]),
     dict(kind='R', key='r8', span=('we', 'home'), after=43.0,
          text="We read a book together, shared a cake… basically a {lazy weekend} at home.",
-         shots=[('3858', 0.2, 1.4, dict(trans='whip'), None), ('3872', 0.5, 1.4, dict(trans='punch'), 'shared'),
-                ('3879', 0.5, 1.6, dict(trans='punch'), None), ('3885', 1.0, 1.4, dict(trans='whip'), 'basically'),
-                ('3894', 0.4, 1.6, dict(trans='punch'), 'weekend')]),
+         shots=[('3857', 5.5, 1.4, dict(trans='whip'), None), ('3871', 8.3, 1.4, dict(trans='punch'), 'shared'),
+                ('3885', 1.0, 1.4, dict(trans='whip'), 'basically'),
+                ('3893', 0.3, 1.6, dict(trans='punch'), 'weekend')]),
     dict(kind='J', key='j2', span=('only', 'ever'), text="Only 30 shots, all indoors, done before 10am? Best shoot ever.",
-         shots=[('2045', 22.0, 1.8, dict(speed=1.2, trans='whip'), None),      # timelapse: both flopping onto the floor ('2049', 6.0, 3.0, dict(trans='punch'), 'done'),
+         shots=[('3905', 0.2, 1.3, dict(trans='whip'), None),            # (the timelapse has one of them hidden here)
+                ('3887', 0.2, 1.3, dict(trans='punch'), 'all'),
+                ('3895', 0.2, 1.8, dict(trans='whip'), 'done'),
                 ('2049', 12.0, 2.0, dict(trans='punch'), 'best')]),
     dict(kind='R', key='r9', span=('honestly', 'prefer'),
          text="Honestly, compared to a pre-wedding shoot, this felt so much more casual. And if indoors isn't your thing, "
@@ -118,9 +125,9 @@ PIECES = [
     dict(kind='R', key='r10', span=('10', 'flat'),
          text="10 days later, the film came back to us. Just us, eating and lazing at home… pretty much our relationship "
               "once we get our own flat.",
-         shots=[('3880', 0.3, 1.8, dict(trans='flash'), None), ('3888', 0.5, 1.6, dict(trans='punch'), 'just'),
-                ('3890', 1.0, 1.8, dict(trans='whip'), 'eating'), ('3896', 0.3, 1.8, dict(trans='punch'), 'pretty'),
-                ('3907', 0.3, 1.8, dict(trans='whip'), 'once')]),
+         shots=[('3886', 0.3, 1.8, dict(trans='flash'), None), ('3883', 0.0, 1.6, dict(trans='punch'), 'just'),   # STAND-INS:
+                ('3867', 0.3, 1.8, dict(trans='whip'), 'eating'), ('3898', 0.3, 1.8, dict(trans='punch'), 'pretty'),  # film scans
+                ('3903', 0.3, 1.8, dict(trans='whip'), 'once')]),                                                    # replace these five
     dict(kind='R', key='r11', span=('would', 'this'), tail=2.4, text="Would you try this?",
          shots=[('3863', 14.0, 4.0, dict(soft=0.45, zoom=(1.0, 1.05), trans='flash'), None)]),
 ]
@@ -128,7 +135,7 @@ CALLOUTS = [   # one per {phrase}, in script order: (lines, emojis, y)
     ([('NO', 170, 'c'), ('RETAKES', 200, 'c')], ['🎞️', '😬'], HIGH),
     ([('DOOM', 220, 'c'), ('scrolling', 90, 'c')], ['📱', '😴'], LOW),
     ([('MATCHING', 150, 'c'), ('DENIM', 220, 'c')], ['👖', '💙'], LOW),
-    ([('LAZY', 220, 'c'), ('weekend', 100, 'c')], ['🍰', '🏠'], LOW),
+    ([('LAZY', 220, 'c'), ('weekend', 100, 'c')], ['🍰', '🏠'], HIGH),
 ]
 
 # ------------------------------------------------------------------ voice per piece
@@ -143,7 +150,8 @@ for p in PIECES:
         p['dur'] = p['b'] - p['a']
         n = len(p['text'].split())
         st = p['dur'] * 0.85 / n
-        p['words'] = [dict(w=w, s=0.05 + k * st, e=0.05 + (k + 1) * st) for k, w in enumerate(p['text'].split())]
+        tm = p.get('times') or [(0.05 + k * st, 0.05 + (k + 1) * st) for k in range(n)]      # real word times when known
+        p['words'] = [dict(w=w, s=a, e=b) for w, (a, b) in zip(p['text'].split(), tm)]
     else:
         p['words'] = []
 
@@ -170,7 +178,6 @@ for tk in toks:
 PI = {p.get('key', f"{p['kind']}{i}"): i for i, p in enumerate(PIECES)}
 P_OG = {p['clip']: i for i, p in enumerate(PIECES) if p['kind'] == 'OG'}
 t_finale = PIECES[PI['r11']]['t0']
-kar, phrases = build_captions(toks, y_at=lambda tt: CAP_Y_END if tt >= t_finale - 0.05 else CAP_Y)
 _nw = lambda w: re.sub(r'[^a-z0-9]', '', w.lower())
 
 
@@ -180,6 +187,18 @@ def word_at(pi, word, nth=1):
 
 def end_of(key):
     return PIECES[PI[key]]['t0'] + PIECES[PI[key]]['dur']
+
+
+# a few lines sit off the usual height so they never cross a face: (start, end, y), matched on when the line starts
+_w = lambda k, w, nth=1: word_at(PI[k], w, nth)
+CAP_MOVES = [(0, PIECES[0]['dur'], 745),                                  # cold open: between his chin and her hair
+             (_w('r5', 'while') - 0.05, _w('r5', 'while', 2) - 0.05, 556),   # above her head in the hair chair
+             (_w('r5', 'while', 2) - 0.05, end_of('r5'), 400),               # above Joshua on his phone
+             (_w('r6', 'with') - 0.05, _w('r6', 'time') - 0.05, 770),         # under Joshua's chin
+             (_w('r7', 'props') - 0.4, end_of('r7'), 340),                   # above the hug in the timelapse
+             (_w('j2', 'best') - 0.05, end_of('j2'), 1250)]                  # under his face, on the mat
+kar, phrases = build_captions(toks, y_at=lambda tt: CAP_Y_END if tt >= t_finale - 0.05 else
+                              next((y for a, b, y in CAP_MOVES if a <= tt < b), CAP_Y))
 
 
 # ------------------------------------------------------------------ shots: fill each piece, pinned to anchor words
@@ -290,18 +309,19 @@ for k, (lab, ch, tt) in enumerate([
         ('hair + makeup', '💄', word_at(r2, 'hair')),
         ('studio rental', '🏠', word_at(r2, 'studio')),
         ('1 roll = 30 film photos (15 retouched)', '🎞️', word_at(r2, '30'))]):
-    tag_in(lab, tt - 0.05, t_r2_end + (0.6 if k == 3 else 0), (W / 2, 1060 + 80 * k), ch, 44 if k == 0 else 42)
-tag_in('indoor studio', PIECES[PI['r4']]['t0'] + 0.1, end_of('r4'), (W / 2, 470), '🏠')
-pop('🐱', SHOT_AT[(PI['r4'], 2)] + 0.2, (830, 1170), 160, sound='pop')
+    tag_in(lab, tt - 0.05, t_r2_end, (W / 2, 1220 + 80 * k), ch, 44 if k == 0 else 42)
+tag_in('indoor studio', PIECES[PI['r4']]['t0'] + 0.1, end_of('room'), (W / 2, 470), '🏠')
+for k in (0, 1):
+    hit('shutter', SHOT_AT[(PI['room'], k)] + 0.1, 0.3)
+pop('🐱', PIECES[P_OG['3826']]['t0'] + 0.6, (850, 430), 150, dur=1.4, sound='pop')
 tag_in('7am: hair + makeup', PIECES[r5]['t0'] + 0.1, word_at(r5, 'joshua') - 0.1, (W / 2, 470), '⏰')
-pop('💤', word_at(r5, 'nap'), (840, 1150), 150, dur=1.2, sound='pop')
-tag_in('own outfits', PIECES[PI['r6']]['t0'] + 0.1, word_at(PI['r6'], 'matching') - 0.1, (W / 2, 470), '👖')
+pop('💤', word_at(r5, 'nap'), (840, 1150), 150, dur=max(word_at(r5, 'joshua') - 0.1 - word_at(r5, 'nap'), 0.4), sound='pop')
 tag_in('outdoor package: 5,600,000 VND', word_at(r9, 'outdoors') - 0.05, end_of('r9'), (W / 2, 470), '📍', 42)
 tag_in('10 days later', PIECES[r10]['t0'] + 0.05, word_at(r10, 'just') - 0.05, (W / 2, 470), '🎞️')
 pop('🫶', word_at(r10, 'relationship'), (830, 1160), 160, dur=1.4, sound='sparkle')
 
 
-hit('shutter', PIECES[P_OG['3876']]['t0'] + 2.2, 0.4)                 # on her "three"
+hit('shutter', PIECES[P_OG['3876']]['t0'] + 3.24, 0.4)                 # on her "three"
 
 # karaoke on top; hidden while the title card is up
 top += [k for k in kar if not (t_title <= k.t0 < t_title_end - 0.3)]
