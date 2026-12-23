@@ -62,7 +62,7 @@ def find_span(words, first, last, after=0.0):
 #       'OG' = real audio from a clip, 'BEAT' = silent picture beat.
 # shots: (clip, src_ss, nominal_dur, kwargs, anchor_word or None)
 PIECES = [
-    dict(kind='OG', clip='2034', a=2.5, b=5.9, text='this is 6:33am',
+    dict(kind='OG', clip='2034', a=2.5, b=5.9, text='this is 6:33am', audio='/home/user/footage_w4/aud_clean/2034_dfn.wav',
          shots=[('2034', 2.5, 3.4, dict(zoom=(1.0, 1.05)), None)]),
     dict(kind='R', key='r1', span=('after', 'saigon'),
          text="After all the gowns at our pre-wedding shoot, we wanted something more… us. Welcome to episode 4 of "
@@ -77,7 +77,7 @@ PIECES = [
                 ('3827', 0.5, 2.0, dict(trans='whip'), 'hair'), ('3884', 0.5, 2.6, dict(trans='punch'), 'one')]),
     dict(kind='R', key='r3', span=('the', 'forever'), after=19.0,
          text="The catch? {No retakes.} Blink, and that's your photo forever.",
-         shots=[('3881', 1.8, 1.6, dict(trans='flash'), None), ('3889', 4.0, 2.0, dict(trans='punch'), 'blink')]),
+         shots=[('3889', 0.5, 1.6, dict(trans='flash'), None), ('3874', 1.0, 2.0, dict(trans='punch'), 'blink')]),   # wide: callout clear of faces
     dict(kind='J', key='j1', span=('great', 'pressure'), text="Great. No pressure.",
          shots=[('3825', 9.6, 2.0, dict(trans='punch'), None)]),
     dict(kind='R', key='r4', span=('we', 'homely'), after=23.0,
@@ -87,14 +87,12 @@ PIECES = [
     dict(kind='R', key='r5', span=('i', 'scrolling'), after=26.0,
          text="I got my hair and makeup done while trying to catch a nap, while Joshua was just {doom scrolling.}",
          shots=[('3829', 1.0, 1.2, dict(speed=1.5, trans='whip'), None), ('3834', 4.0, 1.2, dict(speed=1.5, trans='punch'), None),
-                ('3847', 3.0, 1.2, dict(speed=1.5, trans='punch'), 'trying'), ('3852', 2.0, 1.1, dict(speed=1.5, trans='punch'), 'nap'),
+                ('3854', 3.0, 1.2, dict(speed=1.3, trans='punch'), 'trying'), ('3832', 3.0, 1.3, dict(trans='punch'), 'nap'),   # eyes closed
                 ('2038', 0.2, 3.0, dict(zoom=(1.0, 1.08), trans='whip'), 'joshua')]),
-    dict(kind='OG', clip='2041', a=20.9, b=22.8, text="you look quite uncool is it because you're not tucking",
-         shots=[('2041', 20.9, 1.9, dict(trans='punch'), None)]),
     dict(kind='R', key='r6', span=('with', 'outfits'),
          text="With no gowns and no suits this time, we brought our own {matching denim} outfits.",
          shots=[('2040', 0.3, 1.8, dict(trans='whip'), None), ('2039', 15.0, 1.6, dict(trans='punch'), 'we'),
-                ('2041', 80.0, 1.8, dict(trans='whip'), 'matching')]),
+                ('2041', 101.5, 1.8, dict(trans='whip'), 'matching')]),                                # both posing to camera
     dict(kind='R', key='r7', span=('during', 'same'),
          text="During the shoot, the photographer tells you exactly how to pose, and her assistant keeps moving the props, "
               "so no two shots look the same.",
@@ -192,7 +190,7 @@ for pi, p in enumerate(PIECES):
         n, ss, _, kw, _ = plan[0]
         shots.append(Shot(clip(n), p['dur'], ss, **{k: v for k, v in kw.items() if k != 'speed'}))
         SHOT_AT[(pi, 0)] = a
-        og.append((clip(n), p['a'], p['dur'], a, 1.0, OG_AF))
+        og.append((p.get('audio', clip(n)), p['a'], p['dur'], a, 1.0, OG_AF))      # optional DeepFilterNet-cleaned sound
         continue
     pins = [(0, a)] + [(k, min(max(word_at(pi, anc) - 0.08, a), b)) for k, (_, _, _, _, anc) in enumerate(plan)
                        if anc and k] + [(len(plan), b)]
@@ -296,47 +294,13 @@ tag_in('indoor studio', PIECES[PI['r4']]['t0'] + 0.1, end_of('r4'), (W / 2, 520)
 pop('🐱', SHOT_AT[(PI['r4'], 2)] + 0.2, (830, 1170), 160, sound='pop')
 tag_in('7am: hair + makeup', PIECES[r5]['t0'] + 0.1, word_at(r5, 'joshua') - 0.1, (W / 2, 520), '⏰')
 pop('💤', word_at(r5, 'nap'), (840, 1150), 150, dur=1.2, sound='pop')
-pop('😳', PIECES[P_OG['2041']]['t0'] + 0.9, (830, 1150), 160, dur=1.1, sound='scratch')
 tag_in('own outfits', PIECES[PI['r6']]['t0'] + 0.1, word_at(PI['r6'], 'matching') - 0.1, (W / 2, 520), '👖')
 tag_in('outdoor package: 5,600,000 VND', word_at(r9, 'outdoors') - 0.05, end_of('r9'), (W / 2, 520), '📍', 42)
 tag_in('10 days later', PIECES[r10]['t0'] + 0.05, word_at(r10, 'just') - 0.05, (W / 2, 520), '🎞️')
 pop('🫶', word_at(r10, 'relationship'), (830, 1160), 160, dur=1.4, sound='sparkle')
 
 
-class Counter(Overlay):
-    """Film-frame counter, top right: shows the latest count, clicks up with a little punch."""
-    def __init__(self, t0, t1, steps, pos):
-        super().__init__(t0, t1, Image.new('RGBA', (1, 1)), pos, 'none', safe=False, fade_out=True)
-        self.steps = steps                                      # [(time, count)]
-        self.spr = {n: sprite_tag(f'{n:02d}/30', 40, '🎞️') for _, n in steps}
-
-    def draw(self, canvas, t):
-        if not (self.t0 <= t < self.t1):
-            return
-        cur = [s for s in self.steps if s[0] <= t]
-        if not cur:
-            return
-        ts, n = cur[-1]
-        im = self.spr[n]
-        u = t - ts
-        sc = 1 + 0.22 * max(0.0, 1 - u / 0.18)
-        if sc != 1:
-            im = im.resize((int(im.width * sc), int(im.height * sc)), Image.BILINEAR)
-        a = min((self.t1 - t) / 0.2, 1)
-        if a < 1:
-            im = im.copy(); im.putalpha(im.split()[3].point(lambda v: int(v * a)))
-        canvas.alpha_composite(im, (int(self.pos[0] - im.width / 2), int(self.pos[1] - im.height / 2)))
-
-
-# counter clicks on the photographer's "one, two, three" moments, from the shoot through to Joshua's "30 shots"
-t_c0 = PIECES[r7]['t0']
-steps = [(t_c0 + 0.3, 4), (word_at(r7, 'exactly'), 7), (word_at(r7, 'assistant'), 11), (word_at(r7, 'so'), 15),
-         (PIECES[P_OG['3876']]['t0'] + 2.2, 18),                         # on her "three"
-         (word_at(PI['r8'], 'shared'), 21), (word_at(PI['r8'], 'basically'), 25), (word_at(PI['r8'], 'weekend'), 28),
-         (word_at(PI['j2'], '30'), 30)]
-ov.append(Counter(t_c0, end_of('j2'), steps, (W - 200, 330)))
-for ts, n in steps:
-    hit('shutter', ts, 0.35)
+hit('shutter', PIECES[P_OG['3876']]['t0'] + 2.2, 0.4)                 # on her "three"
 
 # karaoke on top; hidden while the title card is up
 top += [k for k in kar if not (t_title <= k.t0 < t_title_end - 0.3)]
@@ -353,8 +317,7 @@ for (txt, p0, p1), (lines, ch, y) in zip(phrases, CALLOUTS):
 t_end = PIECES[r11]['t0']
 rc = receipt_sprite("naa film photography", 'ho chi minh city', 'fri 18 dec',
                     [("couple package", '5,200,000'), ('   indoor studio', ''), ('   1 roll = 30 film photos', ''),
-                     ('   (15 retouched)', ''), ('   hair + makeup', ''), ('   studio rental', ''),
-                     ('own matching outfits', '0')],
+                     ('   (15 retouched)', ''), ('   hair + makeup', ''), ('   studio rental', '')],
                     '5,200,000 VND', SGD_ALT, ['* originals in 10 days', '* retouched 7 days after picking',
                                                '* outdoor package: 5,600,000 VND'])
 s_rc = min(1.0, (1180 - 330) / rc.height, 600 / rc.width)
@@ -364,31 +327,41 @@ hit('printer', t_end + 0.15, 0.5)
 hit('chaching', t_end + 0.8, 0.45)
 
 
-def framed(path, w, angle=0):
-    ph = ImageOps.exif_transpose(Image.open(path)).convert('RGB')
-    fr, mat = 9, 22
-    pw = w - 2 * (fr + mat)
-    ph = ph.resize((pw, int(pw * ph.height / ph.width)), Image.LANCZOS)
-    ph = ph.crop((0, 0, pw, min(ph.height, int(pw * 1.25))))          # keep tall frames from running off the bottom
-    card = Image.new('RGBA', (w, ph.height + 2 * (fr + mat)), (196, 160, 96, 255))
-    ImageDraw.Draw(card).rectangle((fr, fr, card.width - fr - 1, card.height - fr - 1), fill=(250, 247, 240, 255))
-    card.paste(ph, (fr + mat, fr + mat))
+def film_strip(paths, fw=262, fh=352, angle=-3):
+    """35mm-style strip: dark base, sprocket holes top and bottom, frame numbers on the edge, photos in each frame."""
+    gap, edge, n = 26, 62, len(paths)
+    sw, shh = n * fw + (n + 1) * gap, fh + 2 * edge
+    st = Image.new('RGBA', (sw, shh), (32, 22, 16, 255))
+    d = ImageDraw.Draw(st)
+    for x in range(14, sw - 20, 40):                                   # sprocket holes
+        for y in (16, shh - 16 - 22):
+            d.rounded_rectangle((x, y, x + 24, y + 22), 5, fill=(250, 247, 240, 255))
+    fnt = font('caption_reg', 20)
+    for k, p in enumerate(paths):
+        ph = ImageOps.fit(ImageOps.exif_transpose(Image.open(p)).convert('RGB'), (fw, fh), Image.LANCZOS, centering=(0.5, 0.4))
+        x0 = gap + k * (fw + gap)
+        st.paste(ph, (x0, edge))
+        d.text((x0 + 8, edge - 22), f'{k + 7}', font=fnt, fill=(232, 150, 60, 255))           # edge print, film-orange
+        d.text((x0 + fw / 2, shh - edge + 4), f'▸ {k + 7}A', font=fnt, fill=(232, 150, 60, 255), anchor='mt')
     pad = 40
-    out = Image.new('RGBA', (card.width + 2 * pad, card.height + 2 * pad), (0, 0, 0, 0))
+    out = Image.new('RGBA', (sw + 2 * pad, shh + 2 * pad), (0, 0, 0, 0))
     sh = Image.new('RGBA', out.size, (0, 0, 0, 0))
-    sh.paste((0, 0, 0, 140), (pad + 6, pad + 14, pad + 6 + card.width, pad + 14 + card.height))
+    sh.paste((0, 0, 0, 150), (pad + 6, pad + 14, pad + 6 + sw, pad + 14 + shh))
     out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
-    out.alpha_composite(card, (pad, pad))
-    return out.rotate(angle, resample=Image.BICUBIC, expand=True) if angle else out
+    out.alpha_composite(st, (pad, pad))
+    return out.rotate(angle, resample=Image.BICUBIC, expand=True)
 
 
-for name, x, d, ang in [('end_1', 280, 0.7, 3), ('end_2', 800, 0.9, -3)]:
-    fp = framed(PH + name + '.jpg', 420, ang)
-    ov.append(Overlay(t_end + d, TOTAL, fp, (x, 1420), 'pop', fade_out=False, safe=False))
-    hit('pop', t_end + d, 0.4)
-ov.append(Overlay(word_at(r11, 'try'), TOTAL, plain('🎞️', 115), (280 - 195, 1650), 'bounce', 6, fade_out=False, safe=False))
-ov.append(Overlay(word_at(r11, 'try') + 0.15, TOTAL, plain('🫶', 115), (800 + 195, 1230), 'bounce', -6, fade_out=False, safe=False))
-hit('pop', word_at(r11, 'try'), 0.4)
+_film = sorted(glob.glob(PH + 'film_*.jpg'))[:3] or [PH + f'end_{k}.jpg' for k in (1, 2, 3)]   # scans when they arrive
+strip = film_strip(_film)
+ov.append(Overlay(t_end + 0.7, TOTAL, strip, (W / 2, 1480), 'pop', fade_out=False, safe=False))
+hit('swoosh_up', t_end + 0.7, 0.4)
+t_try = word_at(r11, 'try')
+ov.append(Overlay(t_try, TOTAL, plain('🎞️', 110), (W / 2 - strip.width / 2 + 95, 1480 + strip.height / 2 - 40), 'bounce', 6,
+                  fade_out=False, safe=False))
+ov.append(Overlay(t_try + 0.15, TOTAL, plain('🫶', 110), (W / 2 + strip.width / 2 - 95, 1480 - strip.height / 2 + 40), 'bounce', -6,
+                  fade_out=False, safe=False))
+hit('pop', t_try, 0.4)
 
 if os.environ.get('PLAN_ONLY'):
     for i, p in enumerate(PIECES):

@@ -680,7 +680,8 @@ def align_script(paragraphs, vo_words):
 def clean_caption_word(w):
     import re
     w = w.replace('-', ' ').replace('%', ' percent')
-    return re.sub(r"[^a-z0-9' ]", '', w.lower()).strip()
+    w = re.sub(r"[^a-z0-9'.: ]", '', w.lower())
+    return re.sub(r'(?<!\d)[.:]|[.:](?!\d)', '', w).strip()          # keep 6:33 / 5.2, drop other stops
 
 
 def build_captions(toks, highlight=(), max_chars=32, y=1400, size=44, y_at=None):
