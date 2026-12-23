@@ -85,7 +85,7 @@ PIECES = [
          text="We picked the indoor studio, because it just looks very homely.",
          shots=[('3825', 0.0, 2.8, dict(trans='whip'), None)]),                   # one slow look around the living room
     dict(kind='BEAT', key='room', dur=3.2,                                         # airtime for the studio, no voice
-         shots=[('3827', 10.9, 1.6, dict(speed=0.8, trans='punch'), None), ('3827', 14.2, 1.6, dict(speed=0.9, trans='punch'), None)]),
+         shots=[('3827', 10.9, 1.6, dict(speed=0.8, trans='punch'), None), ('3830', 1.0, 1.6, dict(trans='punch'), None)]),
     dict(kind='OG', clip='3826', a=2.7, b=4.75, text="it's a cat hello", audio='/home/user/footage_w4/aud_clean/3826_dfn.wav',
          times=[(0.10, 0.45), (0.48, 0.58), (0.60, 1.04), (1.44, 1.80)],
          shots=[('3826', 2.7, 2.05, dict(trans='whip'), None)]),
@@ -309,15 +309,12 @@ for k, (lab, ch, tt) in enumerate([
         ('hair + makeup', '💄', word_at(r2, 'hair')),
         ('studio rental', '🏠', word_at(r2, 'studio')),
         ('1 roll = 30 film photos (15 retouched)', '🎞️', word_at(r2, '30'))]):
-    tag_in(lab, tt - 0.05, t_r2_end, (W / 2, 1220 + 80 * k), ch, 44 if k == 0 else 42)
-tag_in('indoor studio', PIECES[PI['r4']]['t0'] + 0.1, end_of('room'), (W / 2, 470), '🏠')
+    tag_in(lab, tt - 0.05, t_r2_end, (525, 1190 + 84 * k), ch, 44 if k == 0 else 42)
 for k in (0, 1):
     hit('shutter', SHOT_AT[(PI['room'], k)] + 0.1, 0.3)
 pop('🐱', PIECES[P_OG['3826']]['t0'] + 0.6, (850, 430), 150, dur=1.4, sound='pop')
-tag_in('7am: hair + makeup', PIECES[r5]['t0'] + 0.1, word_at(r5, 'joshua') - 0.1, (W / 2, 470), '⏰')
 pop('💤', word_at(r5, 'nap'), (840, 1150), 150, dur=max(word_at(r5, 'joshua') - 0.1 - word_at(r5, 'nap'), 0.4), sound='pop')
 tag_in('outdoor package: 5,600,000 VND', word_at(r9, 'outdoors') - 0.05, end_of('r9'), (W / 2, 470), '📍', 42)
-tag_in('10 days later', PIECES[r10]['t0'] + 0.05, word_at(r10, 'just') - 0.05, (W / 2, 470), '🎞️')
 pop('🫶', word_at(r10, 'relationship'), (830, 1160), 160, dur=1.4, sound='sparkle')
 
 
