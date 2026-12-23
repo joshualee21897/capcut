@@ -26,7 +26,7 @@ PH = '/home/user/footage_w4/photos/'
 VO = '/home/user/vo_w4/'
 SFX = os.path.join(ROOT, 'assets', 'sfx') + '/'
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep20_film_v1.mp4')
-CAP_Y, CAP_Y_END = 760, 250                                   # captions at eye level; top for the receipt finale
+CAP_Y, CAP_Y_END = 640, 250                                   # captions at eye level; top for the receipt finale
 LOW, HIGH = 1180, 430
 SGD_ALT = '≈ S$265'                                            # 5.2M VND at ~19,600/SGD; confirm with R + J
 OG_AF = 'highpass=f=90,acompressor=threshold=0.1:ratio=4:attack=5:release=200:makeup=2,loudnorm=I=-17:TP=-2'
@@ -73,8 +73,9 @@ PIECES = [
     dict(kind='R', key='r2', span=('we', 'retouched'), after=9.3,
          text="We booked Naa's couple package. 5.2 million dong for one roll of film, hair and makeup, and the studio. "
               "One roll means 30 photos, and we get to pick 15 of them to be retouched.",
-         shots=[('3822', 6.0, 2.4, dict(trans='whip'), None), ('3825', 0.5, 2.2, dict(trans='punch'), 'million'),
-                ('3827', 0.5, 2.0, dict(trans='whip'), 'hair'), ('3884', 0.5, 2.6, dict(trans='punch'), 'one')]),
+         shots=[('3827', 0.3, 2.2, dict(trans='whip'), None), ('3825', 0.3, 2.4, dict(trans='punch'), 'million'),  # the studio, nobody in it:
+                ('3827', 13.0, 2.0, dict(trans='whip'), 'hair'), ('3827', 10.4, 1.8, dict(trans='punch'), 'one'),  # living room, wall + bunny shelf,
+                ('3825', 2.6, 1.8, dict(trans='whip'), None)]),                                                    # hallway to the kitchen
     dict(kind='R', key='r3', span=('the', 'forever'), after=19.0,
          text="The catch? {No retakes.} Blink, and that's your photo forever.",
          shots=[('3889', 0.5, 1.6, dict(trans='flash'), None), ('3874', 1.0, 2.0, dict(trans='punch'), 'blink')]),   # wide: callout clear of faces
@@ -82,7 +83,7 @@ PIECES = [
          shots=[('3825', 9.6, 2.0, dict(trans='punch'), None)]),
     dict(kind='R', key='r4', span=('we', 'homely'), after=23.0,
          text="We picked the indoor studio, because it just looks very homely.",
-         shots=[('3827', 9.5, 1.4, dict(trans='whip'), None), ('3827', 12.5, 1.0, dict(trans='punch'), None),
+         shots=[('3827', 8.6, 1.0, dict(trans='whip'), None), ('3827', 14.6, 1.0, dict(trans='punch'), None),   # mirror corner, bunny wall
                 ('3826', 8.0, 1.6, dict(trans='whip'), 'it')]),
     dict(kind='R', key='r5', span=('i', 'scrolling'), after=26.0,
          text="I got my hair and makeup done while trying to catch a nap, while Joshua was just {doom scrolling.}",
@@ -280,7 +281,7 @@ for name, spr, c in parts:
     snd = {'tag1': 'click', 'tag2': 'click', 'ring': 'sparkle', 'absolutlee': 'thud', 'i': 'thud', 'd': 'thud'}.get(name)
     if snd:
         hit(snd, t0, 0.5)
-tag_in('saigon, vietnam', PIECES[r1]['t0'] + 0.2, t_title - 0.05, (W / 2, 520), '📍')
+tag_in('saigon, vietnam', PIECES[r1]['t0'] + 0.2, t_title - 0.05, (W / 2, 470), '📍')
 
 # package: each tag pops as Rochelle says it, stacked below the captions
 t_r2_end = end_of('r2')
@@ -290,13 +291,13 @@ for k, (lab, ch, tt) in enumerate([
         ('studio rental', '🏠', word_at(r2, 'studio')),
         ('1 roll = 30 film photos (15 retouched)', '🎞️', word_at(r2, '30'))]):
     tag_in(lab, tt - 0.05, t_r2_end + (0.6 if k == 3 else 0), (W / 2, 1060 + 80 * k), ch, 44 if k == 0 else 42)
-tag_in('indoor studio', PIECES[PI['r4']]['t0'] + 0.1, end_of('r4'), (W / 2, 520), '🏠')
+tag_in('indoor studio', PIECES[PI['r4']]['t0'] + 0.1, end_of('r4'), (W / 2, 470), '🏠')
 pop('🐱', SHOT_AT[(PI['r4'], 2)] + 0.2, (830, 1170), 160, sound='pop')
-tag_in('7am: hair + makeup', PIECES[r5]['t0'] + 0.1, word_at(r5, 'joshua') - 0.1, (W / 2, 520), '⏰')
+tag_in('7am: hair + makeup', PIECES[r5]['t0'] + 0.1, word_at(r5, 'joshua') - 0.1, (W / 2, 470), '⏰')
 pop('💤', word_at(r5, 'nap'), (840, 1150), 150, dur=1.2, sound='pop')
-tag_in('own outfits', PIECES[PI['r6']]['t0'] + 0.1, word_at(PI['r6'], 'matching') - 0.1, (W / 2, 520), '👖')
-tag_in('outdoor package: 5,600,000 VND', word_at(r9, 'outdoors') - 0.05, end_of('r9'), (W / 2, 520), '📍', 42)
-tag_in('10 days later', PIECES[r10]['t0'] + 0.05, word_at(r10, 'just') - 0.05, (W / 2, 520), '🎞️')
+tag_in('own outfits', PIECES[PI['r6']]['t0'] + 0.1, word_at(PI['r6'], 'matching') - 0.1, (W / 2, 470), '👖')
+tag_in('outdoor package: 5,600,000 VND', word_at(r9, 'outdoors') - 0.05, end_of('r9'), (W / 2, 470), '📍', 42)
+tag_in('10 days later', PIECES[r10]['t0'] + 0.05, word_at(r10, 'just') - 0.05, (W / 2, 470), '🎞️')
 pop('🫶', word_at(r10, 'relationship'), (830, 1160), 160, dur=1.4, sound='sparkle')
 
 
