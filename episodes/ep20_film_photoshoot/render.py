@@ -96,7 +96,7 @@ PIECES = [
                 ('2038', 0.2, 3.0, dict(zoom=(1.0, 1.08), trans='whip'), 'joshua')]),
     dict(kind='R', key='r6', span=('with', 'outfits'),
          text="With no gowns and no suits this time, we brought our own {matching denim} outfits.",
-         shots=[('2040', 1.2, 1.8, dict(trans='whip'), None), ('2045', 0.8, 1.6, dict(speed=0.5, trans='punch'), 'we'),
+         shots=[('2040', 1.2, 1.8, dict(trans='whip'), None), ('2045', 0.7, 1.6, dict(speed=0.5, trans='punch'), 'time'),
                 ('2041', 101.5, 1.8, dict(trans='whip'), 'matching')]),                                # both posing to camera
     dict(kind='R', key='r7', span=('during', 'same'),
          text="During the shoot, the photographer tells you exactly how to pose, and her assistant keeps moving the props, "
