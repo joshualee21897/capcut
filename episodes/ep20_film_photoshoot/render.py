@@ -28,7 +28,7 @@ SFX = os.path.join(ROOT, 'assets', 'sfx') + '/'
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep20_film_v1.mp4')
 CAP_Y, CAP_Y_END = 640, 250                                   # captions at eye level; top for the receipt finale
 LOW, HIGH = 1180, 430
-SGD_ALT = '≈ S$265'                                            # 5.2M VND at ~19,600/SGD; confirm with R + J
+SGD_ALT = '≈ S$260'                                            # 5.2M VND at ~20,073/SGD (22 Dec 2026) = 259; R + J: an estimate is fine
 OG_AF = 'highpass=f=90,acompressor=threshold=0.1:ratio=4:attack=5:release=200:makeup=2,loudnorm=I=-17:TP=-2'
 
 
@@ -62,8 +62,11 @@ def find_span(words, first, last, after=0.0):
 #       'OG' = real audio from a clip, 'BEAT' = silent picture beat.
 # shots: (clip, src_ss, nominal_dur, kwargs, anchor_word or None)
 PIECES = [
-    dict(kind='OG', clip='2034', a=2.5, b=5.9, text='this is 6:33am', audio='/home/user/footage_w4/aud_clean/2034_dfn.wav',
-         shots=[('2034', 2.5, 3.4, dict(zoom=(1.0, 1.05)), None)]),
+    dict(kind='OG', key='open', clip='3880', a=4.1, b=6.1, text='one two three',       # opening: us mid-shoot, photographer counting in
+         times=[(0.20, 0.84), (0.90, 1.10), (1.14, 1.56)],
+         shots=[('3880', 4.1, 2.0, dict(zoom=(1.0, 1.05)), None)]),
+    dict(kind='OG', key='early', clip='2034', a=2.5, b=5.9, text='this is 6:33am', audio='/home/user/footage_w4/aud_clean/2034_dfn.wav',
+         shots=[('2034', 2.5, 3.4, dict(zoom=(1.0, 1.05), trans='flash'), None)]),
     dict(kind='R', key='r1', span=('after', 'saigon'),
          text="After all the gowns at our pre-wedding shoot, we wanted something more… us. Welcome to episode 4 of "
               "AbsolutLEE I Do. This time, we did a film photoshoot in Saigon.",
@@ -191,7 +194,8 @@ def end_of(key):
 
 # a few lines sit off the usual height so they never cross a face: (start, end, y), matched on when the line starts
 _w = lambda k, w, nth=1: word_at(PI[k], w, nth)
-CAP_MOVES = [(0, PIECES[0]['dur'], 745),                                  # cold open: between his chin and her hair
+CAP_MOVES = [(0, end_of('open'), 400),                                    # opening: above both heads
+             (end_of('open'), end_of('early'), 745),                                  # cold open: between his chin and her hair
              (_w('r5', 'while') - 0.05, _w('r5', 'while', 2) - 0.05, 556),   # above her head in the hair chair
              (_w('r5', 'while', 2) - 0.05, end_of('r5'), 400),               # above Joshua on his phone
              (_w('r6', 'with') - 0.05, _w('r6', 'time') - 0.05, 770),         # under Joshua's chin
@@ -283,8 +287,9 @@ def tag_in(label, t0, t1, pos, ch=None, size=44):
 
 
 r1, r2, r5, r7, r9, r10, r11 = (PI[k] for k in ('r1', 'r2', 'r5', 'r7', 'r9', 'r10', 'r11'))
-hit('shutter', 0.15, 0.4)
-pop('⏰', 0.6, (880, 1560), 150, dur=2.6, sound='tick', pair='🥱')
+t_early = PIECES[PI['early']]['t0']
+hit('shutter', t_early - 0.42, 0.4)                                       # lands just after "three"
+pop('⏰', t_early + 0.6, (880, 1560), 150, dur=2.6, sound='tick', pair='🥱')
 
 # series title card on "welcome to episode 4…", until "we booked"
 t_title = word_at(r1, 'welcome') - 0.1
