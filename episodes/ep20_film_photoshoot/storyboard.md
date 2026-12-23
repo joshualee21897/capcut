@@ -33,8 +33,8 @@ Running device: a film-frame counter in the corner ("🎞️ 07/30") that ticks 
 3. Studio + cat
    - R: We picked the indoor studio, because it looks like someone's actual home. Cat included.
 3b. Package (tags pop as each item is said, like ep 3)
-   - R: We booked Naa's couple package. 5.2 million dong for one roll of film, 30 original photos plus 15 retouched, hair and makeup, and the studio, all done in about 3 hours.
-   - tags: [ couple package: 5,200,000 VND ] [ 1 roll = 30 film photos ] [ + 15 retouched ] [ hair + makeup ] [ studio rental ] [ ~3 hours ]
+   - R: We booked Naa's couple package. 5.2 million dong for one roll of film, that's 30 photos, and we pick 15 of them to be retouched. Plus hair and makeup, and the studio.
+   - tags: [ couple package: 5,200,000 VND ] [ 1 roll = 30 film photos (15 retouched) ] [ hair + makeup ] [ studio rental ]
 4. Makeup (3829–3854) -> Joshua on his phone (2038)
    - R: I got hair and makeup. Joshua got… nothing.
 5. Outfit check, OG 2041: "You look quite uncool… is it because you're not tucking?" … "Joshua is dripping."
