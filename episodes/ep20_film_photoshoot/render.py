@@ -97,8 +97,8 @@ PIECES = [
          text="During the shoot, the photographer tells you exactly how to pose, and her assistant keeps moving the props, "
               "so no two shots look the same.",
          shots=[('3856', 2.0, 1.8, dict(trans='whip'), None), ('3863', 1.0, 1.8, dict(trans='punch'), 'exactly'),
-                ('3869', 6.6, 2.2, dict(trans='whip'), 'assistant'), ('3868', 0.2, 1.4, dict(trans='punch'), 'so'),
-                ('3874', 0.5, 1.4, dict(trans='punch'), None)]),
+                ('2045', 3.0, 2.4, dict(speed=1.6, trans='whip'), 'assistant'),     # corner timelapse: assistant moving the fan + props
+                ('2045', 16.8, 2.2, dict(speed=2.4, trans='punch'), 'so')]),         # …pose after pose: hug from behind, hands over eyes, reading
     dict(kind='OG', clip='3876', a=0.3, b=3.6, text="okay let's shoot one two three",
          shots=[('3876', 0.3, 3.3, dict(zoom=(1.0, 1.06)), None)]),
     dict(kind='R', key='r8', span=('we', 'home'), after=43.0,
@@ -107,7 +107,7 @@ PIECES = [
                 ('3879', 0.5, 1.6, dict(trans='punch'), None), ('3885', 1.0, 1.4, dict(trans='whip'), 'basically'),
                 ('3894', 0.4, 1.6, dict(trans='punch'), 'weekend')]),
     dict(kind='J', key='j2', span=('only', 'ever'), text="Only 30 shots, all indoors, done before 10am? Best shoot ever.",
-         shots=[('3909', 0.0, 1.8, dict(speed=0.9, trans='whip'), None), ('2049', 6.0, 3.0, dict(trans='punch'), 'done'),
+         shots=[('2045', 22.0, 1.8, dict(speed=1.2, trans='whip'), None),      # timelapse: both flopping onto the floor ('2049', 6.0, 3.0, dict(trans='punch'), 'done'),
                 ('2049', 12.0, 2.0, dict(trans='punch'), 'best')]),
     dict(kind='R', key='r9', span=('honestly', 'prefer'),
          text="Honestly, compared to a pre-wedding shoot, this felt so much more casual. And if indoors isn't your thing, "
