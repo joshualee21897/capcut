@@ -3,7 +3,7 @@
 Photographer: @na.mieoo (Naa), Couple Package, indoor studio, 5,200,000 VND.
 Footage: 85 clips, 18 Dec, 6:33–9:43am. Posts only after the film scans arrive (~10 days).
 Style: same as ep 1–3 (series title card, eye-level karaoke captions, light-blue [ tags ], Bootzy callouts, receipt finale).
-Voiceover: Rochelle talks to the audience throughout; Joshua cuts in only twice, as punchlines (see "Script v3" below). The table is the shot plan.
+Voiceover: Rochelle talks to the audience throughout; Joshua cuts in only twice, as punchlines (see "Script v4" below). The table is the shot plan.
 
 Running device: a film-frame counter in the corner ("🎞️ 07/30") that ticks on each "one, two, three" shutter moment.
 
@@ -22,28 +22,29 @@ Running device: a film-frame counter in the corner ("🎞️ 07/30") that ticks 
 | 11 | Receipt | — | Naa Film Photography, Couple Package (indoor studio) 5,200,000 VND ≈ S$??? · 1 roll, 30 film photos + 15 retouched · makeup + hair · studio rental · 3–3.5 hrs · own outfits. Fineprint: originals in 10 days, retouched 7 days after picking |
 | 12 | End on the best film photo | R: "Would you trust yourselves with only 30 shots?" | — |
 
-## Script v3 (Rochelle to camera, Joshua x2)
+## Script v4 (Rochelle to camera, Joshua x2)
 
 1. Cold open, OG 2034: "This is 6:33am… Joshua is ready to film photos."
-   - R: So we did a film photoshoot in Saigon. The catch? One roll of film. 30 shots. No retakes.
-   - R: Blink? Congrats, that's your photo forever.
+   - R: After all the gowns at our pre-wedding shoot, we wanted something more… us.
+   - R: Welcome to episode 4 of AbsolutLEE I Do. This time, a film photoshoot in Saigon.
+2. Title card [ ep 4: film photoshoot ]
+   - R: The catch? One roll of film. 30 shots. No retakes. Blink, and that's your photo forever.
    - J: Great. No pressure.
-2. Title card.
 3. Studio + cat
-   - R: The studio? Literally someone's home. Cat included.
-4. Makeup
-   - R: Hair and makeup took an hour and a half. Joshua's took ten minutes.
+   - R: We picked the indoor studio, because it looks like someone's actual home. Cat included.
+4. Makeup (3829–3854) -> Joshua on his phone (2038)
+   - R: I got hair and makeup. Joshua got… nothing.
 5. Outfit check, OG 2041: "You look quite uncool… is it because you're not tucking?" … "Joshua is dripping."
-   - R: We brought our own outfits. Matching denim, obviously.
+   - R: No gowns, no suits. We brought our own matching outfits.
 6. Shoot, OG photographer: "Maybe you kiss her head here." / "Smile and close your eyes… really happy."
-   - R: She tells you exactly how to pose, and her assistant keeps moving the props, so no two shots look the same.
-7. Cake
-   - R: We read a book, shared a cake… basically played house.
-8. Floor
-   - J: 30 shots later… I'm done.
-9. Lift
-   - R: Then we waited 10 days for the film to come back.
-10. Reveal
-   - R: And this is what we got. No retakes, no edits, and honestly? We love every single one.
+   - R: The photographer tells you exactly how to pose, and her assistant keeps moving the props, so no two shots look the same.
+7. Cake + cuddles
+   - R: We read a book, shared a cake… basically a lazy weekend at home.
+8. Floor (2049)
+   - J: Only 30 shots, all indoors, done before 10am? Best shoot ever.
+9. Lift (2050)
+   - R: Compared to our pre-wedding shoot, this felt so much more casual. And if indoors isn't your thing, you can shoot outdoors, anywhere in Saigon you love.
+10. Reveal (10 days later)
+   - R: Ten days later, the film came back. Just us, eating and lazing at home… which is pretty much our whole relationship.
 11. Receipt, then end
-   - R: Could you handle only 30 shots?
+   - R: So, would you pick the gowns, or 30 shots on film?
