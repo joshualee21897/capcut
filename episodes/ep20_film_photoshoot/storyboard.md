@@ -3,7 +3,7 @@
 Photographer: @na.mieoo (Naa), Couple Package, indoor studio, 5,200,000 VND.
 Footage: 85 clips, 18 Dec, 6:33–9:43am. Posts only after the film scans arrive (~10 days).
 Style: same as ep 1–3 (series title card, eye-level karaoke captions, light-blue [ tags ], Bootzy callouts, receipt finale).
-Voiceover: Rochelle leads, Joshua gets the punchlines (marked J).
+Voiceover: v2 is a back-and-forth conversation between R and J (see "Script v2" below); the table is the shot plan.
 
 Running device: a film-frame counter in the corner ("🎞️ 07/30") that ticks on each "one, two, three" shutter moment.
 
@@ -21,3 +21,41 @@ Running device: a film-frame counter in the corner ("🎞️ 07/30") that ticks 
 | 10 | Reveal: each BTS clip wipes into its film photo (4–6 pairs) | R: "No retakes, no edits, and honestly, we love every single one." | film frames |
 | 11 | Receipt | — | Naa Film Photography, Couple Package (indoor studio) 5,200,000 VND ≈ S$??? · 1 roll, 30 film photos + 15 retouched · makeup + hair · studio rental · 3–3.5 hrs · own outfits. Fineprint: originals in 10 days, retouched 7 days after picking |
 | 12 | End on the best film photo | R: "Would you trust yourselves with only 30 shots?" | — |
+
+## Script v2 (conversation)
+
+1. Cold open, OG 2034: "This is 6:33am… Joshua is ready to film photos."
+   - J: 6:33am. Why are we awake?
+   - R: Film photoshoot.
+   - J: Film? Like… old school?
+   - R: One roll. 30 shots. No retakes.
+   - J: And if I blink?
+   - R: Then you blink. Forever.
+2. Title card.
+3. Studio + cat
+   - R: The studio is literally someone's home.
+   - J: With a cat.
+   - R: With a cat.
+4. Makeup
+   - J: Then I waited an hour and a half for her makeup.
+   - R: Worth it.
+5. Outfit check, OG 2041: "You look quite uncool… is it because you're not tucking?" … "Joshua is dripping."
+   - J: We brought our own outfits.
+   - R: Matching denim. Obviously.
+6. Shoot, OG photographer: "Maybe you kiss her head here." / "Smile and close your eyes… really happy."
+   - R: She tells you exactly how to pose.
+   - J: And her assistant keeps moving the props, so every shot looks different.
+7. Cake
+   - R: We read a book. Shared a cake.
+   - J: Basically playing house.
+8. Floor
+   - J: 30 shots later…
+   - R: He was done.
+9. Lift
+   - R: Then we waited 10 days for the film.
+   - J: No previews. No sneak peeks.
+10. Reveal
+   - R: And this is what came back.
+   - J: Not one retake.
+11. Receipt, then end
+   - R: Could you handle only 30 shots?
