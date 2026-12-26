@@ -9,3 +9,6 @@ Style reference: a 18.7 s TikTok, ~60 cuts, one per half-beat, mostly stills + s
 - Posting copy is silent: the song is added in the app from the reference's sound, starting at 0:00.
 - v2 (Joshua's notes): cigarette photo 06277 out (black-and-white close-up of 05956 instead); empty car-arrival clip out (IMG_4673,
   both on the Mustang); video clips only where Rochelle and Joshua are on screen; lighter filter; no orange light leaks at all.
+- v3: highlights protected, softer brightness.
+- v4 (Joshua's notes): show the whole photo, never crop in on faces. Every photo at zoom 1 (full height, about 84% of the width, which is what
+  fills a 9:16 screen); all 4 landscapes turned sideways; the quick burst uses whole photos (colour/b&w repeats); slower drift.

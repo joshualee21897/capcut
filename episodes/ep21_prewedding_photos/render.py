@@ -11,25 +11,21 @@ PH, CL = '/home/user/footage_w5/photos/DUY%s.jpg', '/home/user/footage_w3/clips/
 W, H, FPS = 1080, 1920, 30
 T0, HB = 0.78, 0.3193                    # first cut, then one half-beat per slot (measured on the reference song)
 
-# photo: (id, cx, cy, zoom, flags)   flags: b = black & white, r = landscape turned sideways, s = small (half) slot
+# photo: (id, cx, cy, zoom, flags)   flags: b = black & white, r / l = landscape turned sideways (heads to the left / right), s = small (half) slot
 # clip:  ('v' + id, in-point, speed, slots)      a number at the end = how many slots it stays
 P = lambda i, cx=.5, cy=.5, z=1.0, f='', n=1: dict(p=i, cx=cx, cy=cy, z=z, f=f, n=0.5 if 's' in f else n)
 V = lambda i, ss, sp=1.0, n=2, cx=.5, cy=.5, z=1.0, f='': dict(v=i, ss=ss, sp=sp, n=n, cx=cx, cy=cy, z=z, f=f)
-CUT = [
+CUT = [                                                                       # photos always show the whole picture (zoom 1), landscapes turned sideways
     V('4639', 3.0, 1.4, 0),                                                   # opening: the twirl
-    P('05405', .52, .55, 1.15), P('05324', .45, .62, 1.45), V('4637', 3.2, 1.3), P('05360', .45, .5, 1.1),
-    P('05448', .5, .5, 1.05, 'b'), V('4633', 2.6, 1.3), P('05257', .5, .5), P('05518', .5, .5, 1.1), P('05230', .5, .62, 1.2),
-    V('4635', 0.6, 1.2), P('05525', .55, .6, 1.2), P('05573', .52, .45, 1.15, 'b'), P('05587', .5, .55, 1.15),
-    P('05600', .5, .55, 1.15), P('05500', .5, .5, 1.05), V('4655', 3.0, 1.3), P('05645', .40, .5, 1.0, 'r'),
-    P('05653', .5, .55, 1.1), P('05682', .5, .5, 1.0, 'b'), P('05758', .5, .5), P('05765', .5, .5),
-    V('4673', 1.0, 1.4), P('05783', .5, .55, 1.1),                             # night, both of them on the Mustang
-    P('05257', .48, .47, 1.9, 'sb'), P('05360', .42, .32, 2.4, 's'), P('05765', .35, .3, 2.3, 's'),      # quick burst: tight details
-    P('05573', .5, .35, 2.6, 's'), P('06211', .6, .4, 2.6, 'sb'), P('06109', .42, .4, 1.5, 's'),
-    P('05806', .45, .6, 1.25), P('05956', .5, .5, 1.05), P('05990', .5, .55, 1.35), P('05901', .45, .5, 1.05, 'b'),
-    P('06074', .5, .5, 1.05), P('06082', .55, .6, 1.3), V('4690', 3.4, 1.2), P('06250', .66, .5, 1.0),
-    P('05956', .5, .30, 1.9, 'b'), P('06117', .62, .5, 1.0, 'r'), P('06109', .42, .5, 1.0), V('4687', 1.4, 1.3), P('06237', .5, .55, 1.1),
-    P('06211', .55, .6, 1.2, 'b'), P('06301', .5, .6, 1.3), P('06286', .5, .6, 1.3), V('4694', 5.0, 1.3), P('06336', .5, .6, 1.2, '', 2),
-    P('06327', .52, .55, 1.03, '', 3)]                                           # last frame: both arms up
+    P('05405'), P('05324'), V('4637', 3.2, 1.3), P('05360'), P('05448', f='b'), V('4633', 2.6, 1.3), P('05257'), P('05518'), P('05230'),
+    V('4635', 0.6, 1.2), P('05525'), P('05573', f='b'), P('05587'), P('05600'), P('05500'), V('4655', 3.0, 1.3), P('05645', f='r'),
+    P('05653'), P('05682', f='b'), P('05758'), P('05765'),
+    V('4673', 1.0, 1.4), P('05783'),                                          # night, both of them on the Mustang
+    P('05257', f='sb'), P('05360', f='s'), P('05448', f='s'), P('05573', f='s'), P('06211', f='s'), P('06109', f='slb'),   # quick burst: colour <-> b&w repeats
+    P('05806'), P('05956'), P('05990'), P('05901', f='b'), P('06117', f='r'), P('06082'), V('4690', 3.4, 1.2), P('06250', f='l'),
+    P('05956', f='b'), P('06074'), P('06109', f='l'), V('4687', 1.4, 1.3), P('06237'),
+    P('06211', f='b'), P('06301'), P('06286'), V('4694', 5.0, 1.3), P('06336', n=2),
+    P('06327', n=3)]                                                          # last frame: both arms up
 BAR = {'4639', '4637', '4633', '4635', '4655'}
 LEAK = {}                                                                     # {cut: side} adds an orange light leak; R + J don't want them
 
@@ -57,8 +53,8 @@ def frames(c, n0, n1):
         if c['z'] < 2:
             im.draft('RGB', (3504, 3504))
         im = im.convert('RGB')
-        if 'r' in c['f']:
-            im = im.rotate(90, expand=True)
+        if 'r' in c['f'] or 'l' in c['f']:
+            im = im.rotate(90 if 'r' in c['f'] else -90, expand=True)
         g = look(np.asarray(crop(im, c)), 'b' in c['f'])
         for n in range(n0, n1):
             yield g
@@ -82,7 +78,7 @@ def compose(c, g, n, n0, n1):
     q = (n - n0) / max(n1 - n0, 1)
     gh, gw = g.shape[:2]
     r = np.random.default_rng(n // 3)
-    push = 26 * q if 'p' in c and 's' not in c['f'] else 8                    # slow push-in on photos + slight gate weave
+    push = 10 * q if 'p' in c and 's' not in c['f'] else 8                    # slow push-in on photos + slight gate weave
     dx, dy = r.uniform(-3, 3, 2)
     x0, y0 = push + dx, push * 16 / 9 + dy
     cw, ch = gw - 2 * push - 8, gh - 2 * push * 16 / 9 - 14
