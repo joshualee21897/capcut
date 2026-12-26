@@ -100,7 +100,7 @@ def compose(c, g, n, n0, n1):
     return finish(np.clip(x, 0, 1).astype(np.float32), n)
 
 
-LINE, LINE_Y, LINE_SIZE = ('this is your sign to book your', 'pre-wedding shoot in vietnam'), 210, 45      # stays on screen the whole time
+LINE, LINE_Y, LINE_SIZE = ('this is your sign to book your', 'pre-wedding shoot in vietnam'), 268, 34      # on screen the whole time; TikTok's search bar covers y < 224
 
 
 def liner():

@@ -14,3 +14,5 @@ Style reference: a 18.7 s TikTok, ~60 cuts, one per half-beat, mostly stills + s
   fills a 9:16 screen); all 4 landscapes turned sideways; the quick burst uses whole photos (colour/b&w repeats); slower drift.
 - v5: typewriter line on screen throughout, top centre (Special Elite, assets/fonts): "this is your sign to book your / pre-wedding shoot in vietnam".
   Style reference: woollfilm "me with you>>>". Starts at the top of the TikTok safe area (y 190), above all faces.
+- v6: line smaller (45 -> 34 px) and lower (first line centred at y 268). Measured from Joshua's posted TikTok: the app enlarges the video so about
+  5% is lost on each side, and its search bar covers y 145-224 of the 1920 frame. Keep top text below y 245 (tools/style.py SAFE still says 190).
