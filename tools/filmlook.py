@@ -11,15 +11,15 @@ def _fit(a, h, w):                              # zoomed blur layers can be a fe
     return np.pad(a, ((0, max(h - a.shape[0], 0)), (0, max(w - a.shape[1], 0))) + ((0, 0),) * (a.ndim - 2), mode='edge')[:h, :w]
 
 
-def look(im, bw=False, target=0.38, strength=1.0):
+def look(im, bw=False, target=0.44, strength=1.0):
     x = np.asarray(im, np.float32) / 255 if getattr(im, 'dtype', None) != np.float32 else im
     h, w = x.shape[:2]
     y = x @ LUM
     m = float(np.clip(np.percentile(y, 97), 0.05, 1)) * 0.25 + float(y.mean()) * 0.75        # exposure: open up the dark night shots
-    g = float(np.clip(np.log(target) / np.log(max(m, 0.02)), 0.56, 1.05))
-    keep = np.clip((y - 0.30) / 0.45, 0, 1); keep = (keep * keep * (3 - 2 * keep))[..., None]      # open up the shadows only:
+    g = float(np.clip(np.log(target) / np.log(max(m, 0.02)), 0.50, 1.05))
+    keep = np.clip((y - 0.36) / 0.45, 0, 1); keep = (keep * keep * (3 - 2 * keep))[..., None]      # open up the shadows only:
     x = np.power(np.clip(x, 0, 1), g) * (1 - keep) + x * keep                                     # skin and white dresses stay as shot
-    x = np.where(x > 0.62, 0.62 + 0.30 * np.tanh((x - 0.62) / 0.30), x)                           # soft shoulder: whites keep their folds
+    x = np.where(x > 0.66, 0.66 + 0.28 * np.tanh((x - 0.66) / 0.28), x)                           # soft shoulder: whites keep their folds
     y = x @ LUM
     hot = np.clip((y - 0.62) / 0.28, 0, 1) ** 1.3
     s = w / 1080
