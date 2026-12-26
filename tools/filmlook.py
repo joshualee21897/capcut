@@ -11,20 +11,21 @@ def _fit(a, h, w):                              # zoomed blur layers can be a fe
     return np.pad(a, ((0, max(h - a.shape[0], 0)), (0, max(w - a.shape[1], 0))) + ((0, 0),) * (a.ndim - 2), mode='edge')[:h, :w]
 
 
-def look(im, bw=False, target=0.43, strength=1.0):
+def look(im, bw=False, target=0.38, strength=1.0):
     x = np.asarray(im, np.float32) / 255 if getattr(im, 'dtype', None) != np.float32 else im
     h, w = x.shape[:2]
     y = x @ LUM
     m = float(np.clip(np.percentile(y, 97), 0.05, 1)) * 0.25 + float(y.mean()) * 0.75        # exposure: open up the dark night shots
-    g = float(np.clip(np.log(target) / np.log(max(m, 0.02)), 0.50, 1.05))
-    x = np.power(np.clip(x, 0, 1), g)
-    x = np.clip(x * 1.12, 0, None); x = np.where(x > 0.8, 0.8 + 0.2 * np.tanh((x - 0.8) / 0.2), x)   # lift, then roll the highlights off
+    g = float(np.clip(np.log(target) / np.log(max(m, 0.02)), 0.56, 1.05))
+    keep = np.clip((y - 0.30) / 0.45, 0, 1); keep = (keep * keep * (3 - 2 * keep))[..., None]      # open up the shadows only:
+    x = np.power(np.clip(x, 0, 1), g) * (1 - keep) + x * keep                                     # skin and white dresses stay as shot
+    x = np.where(x > 0.62, 0.62 + 0.30 * np.tanh((x - 0.62) / 0.30), x)                           # soft shoulder: whites keep their folds
     y = x @ LUM
-    hot = np.clip((y - 0.60) / 0.36, 0, 1) ** 1.3
+    hot = np.clip((y - 0.62) / 0.28, 0, 1) ** 1.3
     s = w / 1080
     hal = _fit(_blur(hot, 16 * s, 4), h, w)[..., None] * np.array([1.0, 0.36, 0.10], np.float32)
     bloom = _fit(_blur(x * (0.25 + 0.75 * hot[..., None]), 38 * s, 8), h, w)
-    x = 1 - (1 - x) * (1 - 0.42 * strength * hal) * (1 - 0.32 * strength * bloom)              # screen both on top
+    x = 1 - (1 - x) * (1 - 0.40 * strength * hal) * (1 - 0.22 * strength * bloom)              # screen both on top
     x = 0.74 * x + 0.26 * gaussian_filter(x, (1.5 * s, 1.5 * s, 0))                           # old-lens softness
     y = (x @ LUM)[..., None]
     if bw:
@@ -39,14 +40,14 @@ def look(im, bw=False, target=0.43, strength=1.0):
         x = x + sh * np.array([0.012, 0.018, 0.004], np.float32) + hi * np.array([0.022, 0.006, -0.075], np.float32)
         x = 0.040 + 0.935 * np.clip(x, 0, 1)
     v = np.linspace(-1, 1, h)[:, None] ** 2 * 0.55 + np.linspace(-1, 1, w)[None] ** 2 * 0.45
-    return np.clip(x * (1 - 0.08 * v[..., None]), 0, 1).astype(np.float32)
+    return np.clip(x * (1 - 0.12 * v[..., None]), 0, 1).astype(np.float32)
 
 
 _rng = np.random.default_rng(7)
 _plates = None
 
 
-def finish(x, n, amount=0.022):
+def finish(x, n, amount=0.028):
     global _plates
     h, w = x.shape[:2]
     if _plates is None or _plates[0].shape[:2] != (h + 64, w + 64):

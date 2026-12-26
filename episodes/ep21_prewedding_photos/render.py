@@ -91,7 +91,7 @@ def compose(c, g, n, n0, n1):
     x = np.stack([np.asarray(k) for k in im], -1)
     a = n - n0
     if a < 3:
-        x = x * (1 + (0.22, 0.12, 0.05)[a])                                  # a tiny exposure pop on every cut
+        x = x * (1 + (0.06, 0.03, 0.01)[a])                                  # a tiny exposure pop on every cut
     if c['i'] in LEAK and a < 9:
         s = np.linspace(0, 1, W, dtype=np.float32)
         s = s if LEAK[c['i']] else s[::-1]
