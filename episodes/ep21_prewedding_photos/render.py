@@ -4,7 +4,7 @@ usage: render.py [out.mp4]   STILLS=1 -> one frame per slot into a contact sheet
 import os, sys, subprocess, hashlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools'))
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from filmlook import look, finish
 
 PH, CL = '/home/user/footage_w5/photos/DUY%s.jpg', '/home/user/footage_w3/clips/IMG_%s.mp4'
@@ -94,7 +94,26 @@ def compose(c, g, n, n0, n1):
         v = 0.6 + 0.4 * np.sin(np.linspace(0, 3.1, H, dtype=np.float32) + c['i'])
         m = (np.clip(s * 1.5 - 0.45 - a * 0.05, 0, 1) ** 1.6 * (1 - a / 9))[None] * v[:, None]
         x = 1 - (1 - np.clip(x, 0, 1)) * (1 - m[..., None] * np.array([1.0, 0.45, 0.12], np.float32))
+    ink, sh = liner()
+    x = np.clip(x, 0, 1) * (1 - sh)                                          # under the grain, so it looks printed on the film
+    x = x * (1 - ink) + ink * np.array([0.97, 0.94, 0.86], np.float32)
     return finish(np.clip(x, 0, 1).astype(np.float32), n)
+
+
+LINE, LINE_Y, LINE_SIZE = ('this is your sign to book your', 'pre-wedding shoot in vietnam'), 210, 45      # stays on screen the whole time
+
+
+def liner():
+    """typewriter line, top centre: (ink mask, soft shadow mask), made once per process."""
+    if not hasattr(liner, 'm'):
+        ft = ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'fonts', 'SpecialElite-Regular.ttf'), LINE_SIZE)
+        m = Image.new('L', (W, H)); d = ImageDraw.Draw(m)
+        for k, s in enumerate(LINE):
+            d.text((W / 2, LINE_Y + k * LINE_SIZE * 1.3), s, font=ft, fill=255, anchor='mm')
+        f = lambda im: np.asarray(im, np.float32)[..., None] / 255
+        sh = np.clip(f(m.filter(ImageFilter.GaussianBlur(3))) * 1.1 + f(m.filter(ImageFilter.GaussianBlur(16))) * 1.3, 0, 1)
+        liner.m = f(m.filter(ImageFilter.GaussianBlur(0.7))) * 0.96, sh * 0.62
+    return liner.m
 
 
 def dust(a, n):
@@ -122,12 +141,12 @@ if __name__ == '__main__':
                     return Image.fromarray(compose(c, g, n, a, b)).resize((216, 384), Image.LANCZOS)
         with ProcessPoolExecutor(4) as e:
             r = list(e.map(one, range(len(CUT))))
-        cols = 13
-        sh = Image.new('RGB', (cols * 150, -(-len(r) // cols) * 267)); d = ImageDraw.Draw(sh); ft = ImageFont.load_default(20)
+        cols = 10
+        sh = Image.new('RGB', (cols * 216, -(-len(r) // cols) * 384)); d = ImageDraw.Draw(sh); ft = ImageFont.load_default(20)
         for i, im in enumerate(r):
-            x, y = i % cols * 150, i // cols * 267
-            sh.paste(im.resize((150, 267)), (x, y)); c = CUT[i]
-            d.text((x + 3, y + 3), f"{c['t']:.1f} {c.get('p', c.get('v'))[-4:]}{'v' if 'v' in c else ''}", fill='red', font=ft)
+            x, y = i % cols * 216, i // cols * 384
+            sh.paste(im, (x, y)); c = CUT[i]
+            d.text((x + 3, y + 360), f"{c['t']:.1f} {c.get('p', c.get('v'))[-4:]}{'v' if 'v' in c else ''}", fill='red', font=ft)
         sh.save(os.environ['STILLS'], quality=90)
         sys.exit()
     out = sys.argv[1]

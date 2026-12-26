@@ -12,3 +12,5 @@ Style reference: a 18.7 s TikTok, ~60 cuts, one per half-beat, mostly stills + s
 - v3: highlights protected, softer brightness.
 - v4 (Joshua's notes): show the whole photo, never crop in on faces. Every photo at zoom 1 (full height, about 84% of the width, which is what
   fills a 9:16 screen); all 4 landscapes turned sideways; the quick burst uses whole photos (colour/b&w repeats); slower drift.
+- v5: typewriter line on screen throughout, top centre (Special Elite, assets/fonts): "this is your sign to book your / pre-wedding shoot in vietnam".
+  Style reference: woollfilm "me with you>>>". Starts at the top of the TikTok safe area (y 190), above all faces.
