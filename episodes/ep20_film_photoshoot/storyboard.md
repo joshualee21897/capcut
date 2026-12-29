@@ -41,8 +41,9 @@ Running device: a film-frame counter in the corner ("🎞️ 07/30") that ticks 
 | R11 | Reveal: BTS -> film photos | Ten days later, the film came back. Just us, eating and lazing at home… which is pretty much our whole relationship. | |
 | R12 | Receipt -> best film photo | So, would you pick the gowns, or 30 shots on film? | receipt |
 
-## Next render (v6): only waiting for the film scans
-v5 approved. Already in render.py, previewed as stills but not rendered:
-- Opening: Joshua picked A = IMG_3880 from 4.1 s for 2 s (photographer counts in), shutter + white flash into "this is 6:33am".
-- Receipt: ~S$260 (5.2M VND at ~20,073/SGD, 22 Dec 2026). Joshua is happy with an estimate.
-Still to do when the scans arrive: r10 reveal shots (5) + end film strip (3), then the final render.
+## v6 (29 Dec): film scans in
+- Opening: IMG_3880 from 4.1 s for 2 s (Joshua picked A), shutter + white flash into "this is 6:33am". Receipt ~S$260 (estimate, OK with Joshua).
+- 13 scans (scan_0000NN.jpg), each used once. Joshua: several photos in the same frame, appearing 1, 2, 3, in film frames.
+  r10 = film_pages.py: page 1 (64, 63, 49), page 2 (58 "just us", 53 "eating", 71 "lazing", 42 "home"), page 3 one big frame winding on (60, 48, 52).
+  End strip: 47, 51, 57. Photos are always whole. r10 is 0.5 s longer so the last photo stays.
+- End card moved to clear TikTok's search bar (y < 224) and its caption area (y > ~1620).

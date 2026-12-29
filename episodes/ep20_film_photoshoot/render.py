@@ -3,8 +3,8 @@ Same look as ep 1-3: Rochelle's voiceover to camera with Joshua's two punchlines
 series title card, light-blue tags, Bootzy callouts with emoji pairs, real-audio moments, receipt finale.
 New for this one: a film-frame counter (07/30 ...) that clicks up on the photographer's "one, two, three" moments.
 
-The film scans arrive ~28 Dec. Until then r10 (the reveal) and the end film strip use behind-the-scenes stand-ins:
-the strip picks up /home/user/footage_w4/photos/film_1..3.jpg by itself; r10's five shots need swapping by hand.
+The 13 film scans arrived 29 Dec: ten in r10 (film_pages.py: photos popping up inside film frames),
+three in the end film strip (film_1..3.jpg).
 
 usage: EDIT_SCALE=1 python3 episodes/ep20_film_photoshoot/render.py [out.mp4]
        STILLS="3.5,20" STILLS_DIR=/some/dir ... render.py          (layout stills only)
@@ -20,19 +20,23 @@ ROOT = os.path.join(HERE, '..', '..')
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from editor import *            # noqa
 from receipt import receipt_sprite
+sys.path.insert(0, HERE)
+from film_pages import PAGES, TIMES
 
 F = '/home/user/footage_w4/clips/'
 PH = '/home/user/footage_w4/photos/'
 VO = '/home/user/vo_w4/'
 SFX = os.path.join(ROOT, 'assets', 'sfx') + '/'
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'ep20_film_v1.mp4')
-CAP_Y, CAP_Y_END = 640, 250                                   # captions at eye level; top for the receipt finale
+CAP_Y, CAP_Y_END = 640, 292                                   # captions at eye level; top for the receipt finale
 LOW, HIGH = 1180, 430
 SGD_ALT = '≈ S$260'                                            # 5.2M VND at ~20,073/SGD (22 Dec 2026) = 259; R + J: an estimate is fine
 OG_AF = 'highpass=f=90,acompressor=threshold=0.1:ratio=4:attack=5:release=200:makeup=2,loudnorm=I=-17:TP=-2'
 
 
 def clip(n):
+    if n in PAGES:
+        return PAGES[n]
     return F + f'IMG_{n}.mp4'
 
 
@@ -61,6 +65,7 @@ def find_span(words, first, last, after=0.0):
 # kind: 'R'/'J' = voiceover (text = what is said, as captioned; {braces} = Bootzy callout phrase),
 #       'OG' = real audio from a clip, 'BEAT' = silent picture beat.
 # shots: (clip, src_ss, nominal_dur, kwargs, anchor_word or None)
+FILM = dict(zoom=(1.0, 1.0), trans='cut')                                      # film pages move by themselves
 PIECES = [
     dict(kind='OG', key='open', clip='3880', a=4.1, b=6.1, text='one two three',       # opening: us mid-shoot, photographer counting in
          times=[(0.20, 0.84), (0.90, 1.10), (1.14, 1.56)],
@@ -128,9 +133,8 @@ PIECES = [
     dict(kind='R', key='r10', span=('10', 'flat'),
          text="10 days later, the film came back to us. Just us, eating and lazing at home… pretty much our relationship "
               "once we get our own flat.",
-         shots=[('3886', 0.3, 1.8, dict(trans='flash'), None), ('3883', 0.0, 1.6, dict(trans='punch'), 'just'),   # STAND-INS:
-                ('3867', 0.3, 1.8, dict(trans='whip'), 'eating'), ('3898', 0.3, 1.8, dict(trans='punch'), 'pretty'),  # film scans
-                ('3903', 0.3, 1.8, dict(trans='whip'), 'once')]),                                                    # replace these five
+         tail=0.5,                                                            # the last photo stays a moment longer
+         shots=[('page1', 0, 2.9, dict(FILM, trans='flash'), None), ('page2', 0, 2.4, FILM, 'just'), ('page3', 0, 3.1, FILM, 'pretty')]),
     dict(kind='R', key='r11', span=('would', 'this'), tail=2.4, text="Would you try this?",
          shots=[('3863', 14.0, 4.0, dict(soft=0.45, zoom=(1.0, 1.05), trans='flash'), None)]),
 ]
@@ -200,7 +204,8 @@ CAP_MOVES = [(0, end_of('open'), 400),                                    # open
              (_w('r5', 'while', 2) - 0.05, end_of('r5'), 400),               # above Joshua on his phone
              (_w('r6', 'with') - 0.05, _w('r6', 'time') - 0.05, 770),         # under Joshua's chin
              (_w('r7', 'props') - 0.4, end_of('r7'), 340),                   # above the hug in the timelapse
-             (_w('j2', 'best') - 0.05, end_of('j2'), 1250)]                  # under his face, on the mat
+             (_w('j2', 'best') - 0.05, end_of('j2'), 1250),
+             (PIECES[PI['r10']]['t0'], end_of('r10'), 300)]                  # under his face, on the mat
 kar, phrases = build_captions(toks, y_at=lambda tt: CAP_Y_END if tt >= t_finale - 0.05 else
                               next((y for a, b, y in CAP_MOVES if a <= tt < b), CAP_Y))
 
@@ -232,6 +237,8 @@ for pi, p in enumerate(PIECES):
         tt += d
 _len = {}
 for sh in shots:                                               # a shot running past its clip would freeze on the last frame
+    if callable(sh.src):
+        continue
     if sh.src not in _len:
         _len[sh.src] = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of',
                                              'csv=p=0', sh.src], capture_output=True, text=True).stdout or 0)
@@ -320,7 +327,9 @@ for k in (0, 1):
 pop('🐱', PIECES[P_OG['3826']]['t0'] + 0.6, (850, 430), 150, dur=1.4, sound='pop')
 pop('💤', word_at(r5, 'nap'), (840, 1150), 150, dur=max(word_at(r5, 'joshua') - 0.1 - word_at(r5, 'nap'), 0.4), sound='pop')
 tag_in('outdoor package: 5,600,000 VND', word_at(r9, 'outdoors') - 0.05, end_of('r9'), (W / 2, 470), '📍', 42)
-pop('🫶', word_at(r10, 'relationship'), (830, 1160), 160, dur=1.4, sound='sparkle')
+for k, name in enumerate(('page1', 'page2', 'page3')):                      # a shutter click as each photo appears
+    for j, at in enumerate(TIMES[name]):
+        hit('shutter', SHOT_AT[(r10, k)] + at, 0.4 if k == j == 0 else 0.22)
 
 
 hit('shutter', PIECES[P_OG['3876']]['t0'] + 3.24, 0.4)                 # on her "three"
@@ -336,21 +345,21 @@ for (txt, p0, p1), (lines, ch, y) in zip(phrases, CALLOUTS):
     hit('thud', p0, 0.5)
     hit('pop', p0 + 0.12 * len(lines) + 0.05, 0.4)
 
-# receipt finale + two framed photos (behind-the-scenes stand-ins until the film scans arrive)
+# receipt finale + film strip; all of it between TikTok's search bar (y < 224) and its caption (y > ~1620)
 t_end = PIECES[r11]['t0']
 rc = receipt_sprite("naa film photography", 'ho chi minh city', 'fri 18 dec',
                     [("couple package", '5,200,000'), ('   indoor studio', ''), ('   1 roll = 30 film photos', ''),
                      ('   (15 retouched)', ''), ('   hair + makeup', ''), ('   studio rental', '')],
                     '5,200,000 VND', SGD_ALT, ['* originals in 10 days', '* retouched 7 days after picking',
                                                '* outdoor package: 5,600,000 VND'])
-s_rc = min(1.0, (1180 - 330) / rc.height, 600 / rc.width)
+s_rc = min(1.0, (1165 - 355) / rc.height, 600 / rc.width)
 rc = rc.resize((int(rc.width * s_rc), int(rc.height * s_rc)), Image.LANCZOS)
-ov.append(Overlay(t_end + 0.15, TOTAL, rc, (W / 2, 330 + rc.height / 2), 'slide_up', fade_out=False))
+ov.append(Overlay(t_end + 0.15, TOTAL, rc, (W / 2, 355 + rc.height / 2), 'slide_up', fade_out=False))
 hit('printer', t_end + 0.15, 0.5)
 hit('chaching', t_end + 0.8, 0.45)
 
 
-def film_strip(paths, fw=262, fh=352, angle=-3):
+def film_strip(paths, fw=262, fh=385, angle=-3):
     """35mm-style strip: dark base, sprocket holes top and bottom, frame numbers on the edge, photos in each frame."""
     gap, edge, n = 26, 62, len(paths)
     sw, shh = n * fw + (n + 1) * gap, fh + 2 * edge
@@ -364,8 +373,8 @@ def film_strip(paths, fw=262, fh=352, angle=-3):
         ph = ImageOps.fit(ImageOps.exif_transpose(Image.open(p)).convert('RGB'), (fw, fh), Image.LANCZOS, centering=(0.5, 0.4))
         x0 = gap + k * (fw + gap)
         st.paste(ph, (x0, edge))
-        d.text((x0 + 8, edge - 22), f'{k + 7}', font=fnt, fill=(232, 150, 60, 255))           # edge print, film-orange
-        d.text((x0 + fw / 2, shh - edge + 4), f'▸ {k + 7}A', font=fnt, fill=(232, 150, 60, 255), anchor='mt')
+        d.text((x0 + 8, edge - 22), f'{k + 11}', font=fnt, fill=(232, 150, 60, 255))           # edge print, film-orange
+        d.text((x0 + fw / 2, shh - edge + 4), f'{k + 11}A', font=fnt, fill=(232, 150, 60, 255), anchor='mt')
     pad = 40
     out = Image.new('RGBA', (sw + 2 * pad, shh + 2 * pad), (0, 0, 0, 0))
     sh = Image.new('RGBA', out.size, (0, 0, 0, 0))
@@ -375,14 +384,14 @@ def film_strip(paths, fw=262, fh=352, angle=-3):
     return out.rotate(angle, resample=Image.BICUBIC, expand=True)
 
 
-_film = sorted(glob.glob(PH + 'film_*.jpg'))[:3] or [PH + f'end_{k}.jpg' for k in (1, 2, 3)]   # scans when they arrive
+_film = sorted(glob.glob(PH + 'film_*.jpg'))[:3]
 strip = film_strip(_film)
-ov.append(Overlay(t_end + 0.7, TOTAL, strip, (W / 2, 1480), 'pop', fade_out=False, safe=False))
+ov.append(Overlay(t_end + 0.7, TOTAL, strip, (W / 2, 1400), 'pop', fade_out=False, safe=False))
 hit('swoosh_up', t_end + 0.7, 0.4)
 t_try = word_at(r11, 'try')
-ov.append(Overlay(t_try, TOTAL, plain('🎞️', 110), (W / 2 - strip.width / 2 + 95, 1480 + strip.height / 2 - 40), 'bounce', 6,
+ov.append(Overlay(t_try, TOTAL, plain('🎞️', 110), (W / 2 - strip.width / 2 + 95, 1400 + strip.height / 2 - 40), 'bounce', 6,
                   fade_out=False, safe=False))
-ov.append(Overlay(t_try + 0.15, TOTAL, plain('🫶', 110), (W / 2 + strip.width / 2 - 95, 1480 - strip.height / 2 + 40), 'bounce', -6,
+ov.append(Overlay(t_try + 0.15, TOTAL, plain('🫶', 110), (W / 2 + strip.width / 2 - 95, 1400 - strip.height / 2 + 40), 'bounce', -6,
                   fade_out=False, safe=False))
 hit('pop', t_try, 0.4)
 
