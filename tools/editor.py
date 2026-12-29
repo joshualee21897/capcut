@@ -482,13 +482,13 @@ def _draw(shots, overlays, silent, starts, n0, n1, si):
                 if src:
                     src.close(); src = None
                 si = k - 1
-        while si + 1 < len(shots) and t >= starts[si + 1]:
+        while si + 1 < len(shots) and t + 1e-6 >= starts[si + 1]:   # same tolerance as the part split in render()
             if src:
                 src.close()
             si += 1
             src = FrameSource(shots[si])
         sh = shots[si]
-        lt = t - starts[si]
+        lt = max(t - starts[si], 0)
         base = src.frame(lt)
         if STILLS and not any(abs(t - x) < 0.5 / FPS for x in STILLS):
             continue                                   # stills preview: only composite the requested frames
