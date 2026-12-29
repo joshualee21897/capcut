@@ -47,3 +47,6 @@ Running device: a film-frame counter in the corner ("🎞️ 07/30") that ticks 
   r10 = film_pages.py: page 1 (64, 63, 49), page 2 (58 "just us", 53 "eating", 71 "lazing", 42 "home"), page 3 one big frame winding on (60, 48, 52).
   End strip: 47, 51, 57. Photos are always whole. r10 is 0.5 s longer so the last photo stays.
 - End card moved to clear TikTok's search bar (y < 224) and its caption area (y > ~1620).
+- Receipt: "indoor studio" + "studio rental" combined into "indoor studio rental" (Joshua).
+- Cover: cover.py -> cover_film.jpg (scan 51 whole in a vertical film strip, series title low over the jeans).
+- Post caption: "Episode 4: Our film photoshoot in Saigon" / Naa Film Photography / 1 roll, 30 shots, no retakes / ~S$260 / "would you try this?" (5 hashtags).

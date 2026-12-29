@@ -348,8 +348,8 @@ for (txt, p0, p1), (lines, ch, y) in zip(phrases, CALLOUTS):
 # receipt finale + film strip; all of it between TikTok's search bar (y < 224) and its caption (y > ~1620)
 t_end = PIECES[r11]['t0']
 rc = receipt_sprite("naa film photography", 'ho chi minh city', 'fri 18 dec',
-                    [("couple package", '5,200,000'), ('   indoor studio', ''), ('   1 roll = 30 film photos', ''),
-                     ('   (15 retouched)', ''), ('   hair + makeup', ''), ('   studio rental', '')],
+                    [("couple package", '5,200,000'), ('   indoor studio rental', ''), ('   1 roll = 30 film photos', ''),
+                     ('   (15 retouched)', ''), ('   hair + makeup', '')],
                     '5,200,000 VND', SGD_ALT, ['* originals in 10 days', '* retouched 7 days after picking',
                                                '* outdoor package: 5,600,000 VND'])
 s_rc = min(1.0, (1165 - 355) / rc.height, 600 / rc.width)

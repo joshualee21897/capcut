@@ -95,44 +95,46 @@ def tag(img, center, s, size=46, angle=0):
     img.alpha_composite(t, (int(center[0] - t.width / 2), int(center[1] - t.height / 2)))
 
 
-def series_title(im, ep_line, cy=H // 2, series='[ wedding series ]', parts=None):
+def series_title(im, ep_line, cy=H // 2, series='[ wedding series ]', parts=None, k=1):
     """Centred block: tag / absolutlee / i d(ring) / ep tag, plus the fixed wedding emojis.
     parts: optional set of names to draw only some pieces (for animation):
-    dim, tag1, absolutlee, i, d, ring, tag2, emoji0..emoji4"""
+    dim, tag1, absolutlee, i, d, ring, tag2, emoji0..emoji4
+    k: layout scale (1 = 1080x1920 canvas, 2 = 2160x3840 cover; cy is in canvas pixels)"""
+    W, H = im.size
     on = lambda n: parts is None or n in parts
     if on('dim'):
         g = Image.new('RGBA', (W, H), (0, 0, 0, 0))
         gd = ImageDraw.Draw(g)
         for y in range(H):
-            gd.line((0, y, W, y), fill=(0, 0, 0, int(80 * max(0, 1 - abs(y - cy) / 520))))
+            gd.line((0, y, W, y), fill=(0, 0, 0, int(80 * max(0, 1 - abs(y - cy) / (520 * k)))))
         im.alpha_composite(g)
     d = ImageDraw.Draw(im)
-    f1, f2 = font('bootzy', 170), font('bootzy', 290)
-    y1 = cy - 140
+    f1, f2 = font('bootzy', round(170 * k)), font('bootzy', round(290 * k))
+    y1 = cy - 140 * k
     if on('absolutlee'):
-        text(im, (W // 2, y1), 'absolutlee', f1, BUTTER, shadow=12)
+        text(im, (W // 2, y1), 'absolutlee', f1, BUTTER, shadow=12 * k)
     a_t, a_b = d.textbbox((W // 2, y1), 'absolutlee', font=f1, anchor='mm')[1::2]
     d_top = d.textbbox((0, 0), 'd', font=f2, anchor='ls')[1]   # negative: ascender height above baseline
-    y2 = a_b - d_top + 8                        # baseline of "i do", almost touching "absolutlee"
+    y2 = a_b - d_top + 8 * k                        # baseline of "i do", almost touching "absolutlee"
     o_l, o_t, o_r, o_b = d.textbbox((0, 0), 'o', font=f2, anchor='ls')
     o_w, o_h = o_r - o_l, o_b - o_t
     w_i, w_d = f2.getlength('i'), f2.getlength('d')
     word_gap, o_gap = int(o_w * 0.35), int(o_w * 0.04)
     x = (W - (w_i + word_gap + w_d + o_gap + o_w)) / 2
     if on('i'):
-        text(im, (x, y2), 'i', f2, 'white', anchor='ls', shadow=16)
+        text(im, (x, y2), 'i', f2, 'white', anchor='ls', shadow=16 * k)
     if on('d'):
-        text(im, (x + w_i + word_gap, y2), 'd', f2, 'white', anchor='ls', shadow=16)
+        text(im, (x + w_i + word_gap, y2), 'd', f2, 'white', anchor='ls', shadow=16 * k)
     ring = int(o_h * 1.3)
     if on('ring'):
         paste_emoji(im, '💍', (x + w_i + word_gap + w_d + o_gap + o_w / 2, y2 - o_h / 2 - ring * 0.12), ring, -6)
     if on('tag1'):
-        tag(im, (W // 2, a_t - 60), series, 46)
+        tag(im, (W // 2, a_t - 60 * k), series, round(46 * k))
     if on('tag2'):
-        tag(im, (W // 2, y2 + 80), ep_line, 46)
+        tag(im, (W // 2, y2 + 80 * k), ep_line, round(46 * k))
     for i, (e, dx, dy, size, ang) in enumerate(SERIES_EMOJIS):
         if on(f'emoji{i}'):
-            paste_emoji(im, e, (W // 2 + dx * W, cy + dy * W), size, ang)
+            paste_emoji(im, e, (W // 2 + dx * 1080 * k, cy + dy * 1080 * k), round(size * k), ang)
     return im
 
 
