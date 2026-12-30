@@ -16,11 +16,11 @@ mask = ImageChops.multiply(*[Image.open(f'{MD}/m_{m}.png').convert('L') for m in
 mask = mask.resize((W, H), Image.LANCZOS)
 WHITE = (255, 255, 255)
 # text, size, centre y, letter gap, (angle, dy) per letter
-LINES = [('my', 200, 172, 6, [(8, 0), (-7, 14)]),
+LINES = [('my', 200, 236, 6, [(8, 6), (-7, 0)]),
          ('2026', 345, 430, 0, [(9, -6), (-5, 16), (7, 4), (-8, -14)]),
          ('travel', 230, 618, 4, [(-6, 10), (7, -8), (-4, 8), (5, -6), (-7, 12), (6, -4)]),
          ('wrapped', 262, 768, 4, [(8, -8), (-5, 8), (5, -6), (-6, 10), (4, 2), (-5, 8), (7, -10)])]
-EMOJIS = [('2708', 925, 222, 140, 8), ('1f30d', 1075, 455, 165, -10), ('1f337', 205, 440, 165, 14), ('1f4f8', 1120, 618, 130, 12)]
+EMOJIS = [('2708', 895, 228, 140, 8), ('1f30d', 1075, 455, 165, -10), ('1f337', 205, 440, 165, 14), ('1f4f8', 300, 614, 130, -10)]
 
 
 def glyph(ch, size, col, ang):
@@ -36,6 +36,7 @@ for s, size, cy, gap, mv in LINES:
     col = {'white': WHITE, 'butter': BUTTER}.get(MODE, BUTTER if s in ('2026',) else WHITE)
     gl = [glyph(c, size, col, a) for c, (a, _) in zip(s, mv)]
     x = W / 2 - (sum(g[1] for g in gl) + gap * K * (len(gl) - 1)) / 2
+    x -= 30 * K if s == 'my' else 0                                       # the y's tail drops into the dip between 2-0-2
     base = (cy + size * .3) * K
     for (g, w, p, by), (_, dy) in zip(gl, mv):
         top = round(base + dy * K - by); cut = max(0, -top)              # letters near the top edge keep their place
