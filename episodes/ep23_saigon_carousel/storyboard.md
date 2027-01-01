@@ -21,3 +21,6 @@ Build: clip frames in VN_WORK/hq (file name = clip_fraction of its length), mask
 
 v4 (Joshua): slide 3 without the two polaroids (they were read as look 1 / look 2), each label sits above its own couple; last slide with a new bar
 photo (05573) and a slimmer receipt, so nobody is hidden behind it.
+
+v5 (Joshua): slide 3 labels were too small: big "look 1 / look 2" titles tucked behind the heads + a tag sticker on each cut-out; slide 10 photos were
+too small: vertical film strip with three photos on the right, the receipt only overlaps its sprocket edge.

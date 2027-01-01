@@ -201,12 +201,26 @@ def s2():
     return im
 
 
+LS, LT = 275, 92                                                            # look titles behind the heads, tags on the cut-outs
+
+
+def tag_(t, em):
+    """paper tag sticker with handwriting and an emoji."""
+    f = hand(LT); w = round(width(t, f, 4)); o = Image.new('RGBA', (w + 250, 160), (0, 0, 0, 0)); d = ImageDraw.Draw(o)
+    d.rounded_rectangle((0, 0, o.width - 1, 159), 42, fill=(255, 252, 244)); n = len(BOXES)
+    line(d, 55, 80, t, f, 4, INK, 'l', LT); del BOXES[n:]; o.alpha_composite(emoji(em, 112), (w + 95, 24))
+    return o
+
+
 def s3():
     im = blurred(graded('3569_.5'), .5, 14)                                   # soft, but still readable as racks of suits and shirts
     head(im, ['2 gowns + 2 suits'], ['one look for each location!', 'the studio has racks and racks to choose from'], '👗👔')
-    for k, h, cx, rot, lab, em in (('5324', 1430, 590, 1.5, ['look 1:', 'bar date'], '🍸'), ('6286', 1390, 1555, -1.5, ['look 2:', 'mafia'], '🚗')):
-        c = sticker(k, h, 20); sprite(im, c, cx - c.width / 2, 2560 - h, rot)     # each label sits right above its own couple
-        notes(im, 800, lab, x=cx - 60); emo(im, em, cx - 60 + 260, 847, EMO, 8)
+    f = font('bootzy', LS)
+    for k, h, cx, tx, rot, lab, tg, em, gx, ga in (('5324', 1560, 585, 575, 1.5, 'look 1', 'bar date', '🍸', 560, -4), ('6286', 1550, 1535, 1545, -1.5, 'look 2', 'mafia', '🚗', 1560, 4)):
+        w = f.getlength(lab); y = 960
+        put(im, lambda l: ImageDraw.Draw(l).text((tx - w / 2, y), lab, font=f, fill=BUTTER, anchor='lm')); BOXES.append((lab, tx - w / 2, y - LS * .4, tx + w / 2, y + LS * .4))
+        c = sticker(k, h, 20); sprite(im, c, cx - c.width / 2, 2640 - h - 100, rot)   # heads overlap the bottom of the word
+        t = tag_(tg, em); sprite(im, t, gx - t.width / 2, 2330, ga, 22)
     return im
 
 
@@ -300,12 +314,22 @@ def s9():
     return im
 
 
+def film(frames, w=520, hr=1.2, side=86, gap=34):
+    """vertical strip of film: sprocket holes down both sides, orange edge print. frames = [(photo, cx, cy, zoom)]"""
+    ph = round(w * hr); o = Image.new('RGBA', (w + 2 * side, len(frames) * (ph + gap) + gap), (24, 16, 12, 255)); d = ImageDraw.Draw(o)
+    for y in range(18, o.height - 30, 74):
+        for x in (20, o.width - 20 - 42): d.rounded_rectangle((x, y, x + 42, y + 46), 9, fill=(232, 222, 206))
+    for i, (k, cx, cy, z) in enumerate(frames):
+        y = gap + i * (ph + gap); o.paste(photo(k, w, ph, cx=cx, cy=cy, zoom=z), (side, y))
+        d.text((side + 6, y - gap / 2), f'{i + 1}A', font=font('caption_reg', 24), fill=(240, 156, 62), anchor='lm'); d.text((side + w - 6, y - gap / 2), 'SAIGON 400', font=font('caption_reg', 24), fill=(240, 156, 62), anchor='rm')
+    return o
+
+
 def s10():
     im = blurred(graded('3639_.5'), .55, 36)
     head(im, ['package + price'], em='🧾💌')
-    sprite(im, print_(PH % '5573', 400, ratio=1.5, cx=.5, cy=.5, zoom=1.75), 60, 760, 3)                # both prints stay clear of the receipt
-    sprite(im, print_(PH % '6301', 400, ratio=1.5, cx=.5, cy=.58, zoom=1.75), W - 60 - 480, 1330, -3)
-    r = receipt(); w = 1060; sprite(im, r.resize((w, round(r.height * w / r.width)), Image.LANCZOS), (W - w) // 2 - 18, 560, -2)
+    sprite(im, film([('5573', .47, .40, 1.75), ('6301', .57, .50, 1.9), ('5682', .43, .42, 1.12)]), 1262, 420, -3)
+    r = receipt(); w = 1180; sprite(im, r.resize((w, round(r.height * w / r.width)), Image.LANCZOS), 135, 560, 1)    # covers only the sprocket edge of the film
     foot(im, ['save this for your pws planning!', 'bar or mustang, which would you pick?'], '🍸🚗')
     return im
 
