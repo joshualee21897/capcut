@@ -1,4 +1,4 @@
-"""'everything included in our pre-wedding shoot - saigon edition': 10-slide photo carousel (2160x2880, 3:4), same look as the Jeju post:
+"""'everything included in our pre-wedding shoot - saigon edition': 10-slide photo carousel (2160x2880, 3:4), Jeju look + blurred backgrounds and prints:
 butter Bootzy titles, white handwriting (Gaegu), photos inside brackets in the hook, phone mock-up, sticker cut-outs, studio card.
 usage: python3 episodes/ep23_saigon_carousel/carousel.py OUT_DIR [slide numbers ...]     facts: ep19 storyboard + receipt (Le Thanh Phuong Bridal)"""
 import os, sys
@@ -137,8 +137,23 @@ def phone(pic, w, line=None):
 
 
 def print_(src, w, **k):
-    """small photo print with a white border."""
-    p = fill(src, w, round(w * 1.3), **k); o = Image.new('RGBA', (w + 44, p.height + 44), (252, 250, 244, 255)); o.paste(p, (22, 22)); return o
+    """photo print with a white border; cap = handwritten line on it, like a polaroid."""
+    cap, hr = k.pop('cap', None), k.pop('ratio', 1.3); b = max(22, round(w * .035))
+    p = fill(src, w, round(w * hr), **k); foot = round(w * .17) if cap else b
+    o = Image.new('RGBA', (w + 2 * b, p.height + b + foot), (252, 250, 244, 255)); o.paste(p, (b, b))
+    if cap:
+        f = hand(round(w * .1)); ImageDraw.Draw(o).text((o.width / 2, b + p.height + foot / 2), cap, font=f, fill=INK, anchor='mm')
+    return o
+
+
+def blurred(src, dark=.6, r=34, **k):
+    """soft, dimmed photo as a background."""
+    im = fill(src, W // 4, H // 4, **k).filter(ImageFilter.GaussianBlur(r / 4)).resize((W, H), Image.BICUBIC)
+    return ImageEnhance.Brightness(im).enhance(dark)
+
+
+def graded(n):
+    im = Image.open(f'{WORK}hq/{n}.jpg'); return clip(n, im.width, im.height)
 
 
 STREAK = (70, 690, 210, 890)
@@ -154,33 +169,99 @@ def s1():
     x0, y0, x1, y1 = STREAK; pm = Image.new('L', (x1 - x0, y1 - y0), 0); ImageDraw.Draw(pm).rectangle((25, 25, x1 - x0 - 25, y1 - y0 - 25), fill=255)
     im.paste(im.crop((x0, y0 - 230, x1, y1 - 230)), (x0, y0), pm.filter(ImageFilter.GaussianBlur(12)))          # tail-light streak next to the title
     shade(im, 0, 950, .42, 420)
-    f = font('bootzy', 196); th, tw = 222, 330
-    rows = [['everything included'], ['(', '5257', ')', '(', '6211', ')', ' in our {us$1}', '{,}', '{059}'], ['pre-wedding shoot ', '(', '6117', ')'], ['package - saigon edition']]
+    f = font('bootzy', 200); th, tw = 226, 336
+    rows = [['everything included'], ['(', '5257', ')', '(', '6211', ')', ' in our'], ['pre-wedding shoot ', '(', '6117', ')'], ['package - saigon edition']]
     crop = {'5257': (.5, .42, 1.0), '6211': (.55, .5, 1.25), '6117': (.45, .5, 1.0)}
 
     def go(l):
         d = ImageDraw.Draw(l)
         for i, r in enumerate(rows):
-            y = 235 + i * 222
-            wid = sum(tw + 24 if t in crop else f.getlength(t.replace('{', '').replace('}', '')) for t in r); x = (W - wid) / 2
+            y = 240 + i * 224; x = (W - sum(tw + 24 if t in crop else f.getlength(t) for t in r)) / 2
             for t in r:
                 if t in crop:
-                    cx, cy, z = crop[t]; l.paste(photo(t, tw, th, cx=cx, cy=cy, zoom=z), (int(x + 12), int(y - th / 2))); x += tw + 24; continue
-                x += 9 if t == '{,}' else 0                                # Bootzy's comma is tight: give the price some air
-                for j, p in enumerate(t.replace('}', '{').split('{')):
-                    d.text((x, y), p, font=f, fill=WHITE if j % 2 else BUTTER, anchor='lm'); x += f.getlength(p)
-                x += 9 if t == '{,}' else 0
+                    cx, cy, z = crop[t]; l.paste(photo(t, tw, th, cx=cx, cy=cy, zoom=z), (int(x + 12), int(y - th / 2))); x += tw + 24
+                else:
+                    d.text((x, y), t, font=f, fill=BUTTER, anchor='lm'); x += f.getlength(t)
     put(im, go)
+    for ch, x, y, z, a in (('💍', 270, 235, 170, 12), ('✨', 1900, 225, 150, -8), ('🥂', 1850, 470, 165, -12), ('🇻🇳', 275, 470, 150, 8)): emo(im, ch, x, y, z, a)
     return im
 
 
 def s2():
-    im = photo('5518', W, H, cy=.44)
-    shade(im, 0, 760, .5, 260); shade(im, 2450, H, .4)
-    title(im, W / 2, 270, ['confession: we are two', 'awkward potatoes'], 196)
-    emo(im, '🥔', 265, 480, 165, 14); emo(im, '🥔', W - 265, 480, 165, -14)
-    notes(im, W / 2, 680, ['zero clue how to pose, where to look', 'or what to do with our hands'])
-    notes(im, W / 2, 2580, ["so here's everything we got help with", '(swipe!)'])
+    im = photo('5682', W, H, cy=.52)
+    shade(im, 1960, H, .62, 420)
+    title(im, W / 2, 2010, ['confession: we are two', 'awkward potatoes'], 196)
+    emo(im, '🥔', 265, 2220, 175, 14); emo(im, '🥔', W - 265, 2220, 175, -14)
+    notes(im, W / 2, 2425, ['zero clue how to pose, so we went with a', 'bridal studio that sorts out everything:', 'outfits, hair + makeup, locations and photos'])
+    return im
+
+
+def s3():
+    im = blurred(graded('3569_.5'), .58, 30)
+    title(im, W / 2, 250, ['2 gowns + 2 suits'], 220); emo(im, '👗', 245, 245, 165, 10); emo(im, '👔', W - 245, 245, 165, -10)
+    notes(im, W / 2, 450, ['one look for each location!', 'the studio has racks and racks to choose from'])
+    sprite(im, print_(graded('suitroom'), 450, ratio=1.25, cx=.6, cy=.5, zoom=1.15), 1590, 650, -6)
+    sprite(im, print_(graded('1615_.7'), 450, ratio=1.25, cx=.5, cy=.58, zoom=1.35), 70, 650, 6)
+    a, b = sticker('5324', 1560, 20), sticker('6286', 1500, 20)
+    sprite(im, a, 20, 1130, 2); sprite(im, b, W - b.width + 20, 1180, -2)
+    notes(im, 850, 760, ['look 1:', 'bar date'], 100); emo(im, '🍸', 850, 990, 150, 8)
+    notes(im, 1330, 760, ['look 2:', 'mafia'], 100); emo(im, '🚗', 1330, 990, 155, -6)
+    return im
+
+
+def s4():
+    im = blurred(graded('vanity'), .6, 30)
+    title(im, W / 2, 225, ['hair and makeup'], 220); emo(im, '💄', 300, 220, 165, 12); emo(im, '💇‍♀️', W - 300, 220, 165, -8)
+    notes(im, W / 2, 405, ['they redid my hair to match the look,', 'and joshua got the mafia hairstyle LOL'])
+    sprite(im, print_(graded('curls'), 720, ratio=1.25, cx=.5, cy=.62, zoom=1.12, cap='the curls!!'), 190, 625, 4)
+    sprite(im, print_(graded('smile'), 720, ratio=1.25, cx=.42, cy=.5, zoom=1.35, cap='last touch-ups'), 1170, 620, -4)
+    sprite(im, print_(PH % '5765', 690, ratio=1.05, cx=.5, cy=.33, zoom=1.6, cap='ready!'), 260, 1725, -4)
+    sprite(im, print_(PH % '5758', 690, ratio=1.05, cx=.66, cy=.3, zoom=1.6, cap='also ready'), 1160, 1715, 4)
+    for ch, x, y, z, a in (('✨', 1085, 1745, 190, 0), ('🤍', 130, 1700, 150, -12), ('🕶️', 2020, 1720, 170, 8)): emo(im, ch, x, y, z, a)
+    notes(im, W / 2, 2690, ['tip: we started at 2pm and wrapped at 9pm,', 'so keep the whole day free!'], 86)
+    return im
+
+
+def s5():
+    im = blurred(PH % '5405', .7, 40)
+    title(im, W / 2, 250, ['2 locations'], 230); emo(im, '📍', 430, 245, 190, -8); emo(im, '📍', W - 430, 245, 190, 8)
+    notes(im, W / 2, 450, ['our first date was at a bar, so we had to!', 'then we took it to the streets of saigon'])
+    sprite(im, print_(PH % '5257', 950, ratio=1.34, cy=.46, cap='1. a cosy bar'), 40, 640, 4)
+    sprite(im, print_(PH % '6336', 950, ratio=1.34, cy=.62, cap='2. saigon at night'), 1060, 1220, -4)
+    for ch, x, y, z, a in (('🍸', 1420, 900, 250, 10), ('✨', 1780, 1010, 190, 0), ('🌙', 360, 2440, 230, -10), ('🤍', 760, 2580, 170, 10)): emo(im, ch, x, y, z, a)
+    return im
+
+
+def s6():
+    im = Image.new('RGB', (W, H)); im.paste(photo('6117', W, 1440), (0, 0)); im.paste(photo('6109', W, 1440), (0, 1440))
+    shade(im, 1400, 1560, .3, 200)
+    title(im, W / 2, 1430, ['a 1966 ford mustang'], 200)
+    notes(im, 90, 1630, ['our favourite add-on!', 'a vintage car', 'for 2 hours'], 84, anchor='l')
+    for ch, x, y, z, a in (('🚗', 1900, 200, 190, -8), ('😎', 1940, 1420, 175, 10), ('🖤', 210, 1420, 140, -12)): emo(im, ch, x, y, z, a)
+    return im
+
+
+def s7():
+    im = photo('5448', W, H, cy=.45); shade(im, 0, 760, .5, 300); shade(im, 2380, H, .68, 300)
+    title(im, W / 2, 230, ['why our photographer', 'calls himself the tornado'], 188)
+    emo(im, '🌪️', 250, 225, 210, -8); emo(im, '🌪️', W - 250, 225, 210, 8)
+    notes(im, W / 2, 640, ['he gives his camera a little shake right', 'before the shot, so you get this dreamy blur'])
+    sprite(im, print_(PH % '6237', 560, ratio=1.3, cx=.52, cy=.6, zoom=1.15), 60, 1420, 6)
+    emo(im, '📸', 140, 1400, 170, -12)
+    notes(im, W / 2, 2470, ['this was the vibe we were going for!', 'tell the bridal studio what theme you want', 'before you lock anything in'])
+    emo(im, '📝', 1850, 2690, 130, 8)
+    return im
+
+
+def s8():
+    im = blurred(PH % '5682', .5, 40)
+    title(im, W / 2, 230, ['you get ALL the raw photos'], 180)
+    notes(im, W / 2, 425, ['so bring your own thumb drive! the studio', 'copies every raw photo into it on the same day'], 90)
+    L = [('5360', 60, 640, 5), ('5783', 770, 600, -3), ('5573', 1470, 650, 4), ('6074', 90, 1390, -4), ('5500', 760, 1370, 3), ('5956', 1450, 1410, -5)]
+    for k, x, y, a in L: sprite(im, print_(PH % k, 560, ratio=1.3, cy=.55), x, y, a)
+    emo(im, '💾', 1085, 1385, 230, -8); emo(im, '📸', 150, 1400, 170, 12); emo(im, '✨', 2020, 1400, 160, 0)
+    title(im, W / 2, 2370, ['+ 35 retouched photos'], 190)
+    notes(im, W / 2, 2560, ['you pick your favourites, and they edit them', 'in about a month. there is an album too!'], 90)
     return im
 
 
@@ -211,72 +292,7 @@ def receipt(w=1180):
 SGD = '≈ S$1,366'
 
 
-def s3():
-    im = clip('3639_.5', W, H, warm=False).filter(ImageFilter.GaussianBlur(9)); im = ImageEnhance.Brightness(im).enhance(.62)
-    title(im, W / 2, 270, ['the damage:'], 230)
-    notes(im, W / 2, 470, ['one package, and one very worth it top-up'])
-    sprite(im, print_(PH % '5653', 560, cx=.45, cy=.5), 60, 1010, 9); sprite(im, print_(PH % '6074', 560, cx=.5, cy=.42), 1500, 1650, -9)
-    sprite(im, receipt(), 470, 690, -2.5)
-    return im
-
-
-def s4():
-    im = Image.new('RGB', (W, H)); im.paste(clip('1615_.7', 1080, H, cx=.52), (0, 0)); im.paste(clip('3597_.3', 1080, H, cx=.56), (1080, 0))
-    shade(im, 0, 640, .62, 330)
-    title(im, W / 2, 270, ['2 gowns + 2 suits'], 220)
-    notes(im, W / 2, 470, ['one look for each location!', 'racks and racks to choose from, including', 'a three-piece suit for joshua'])
-    a, b = sticker('5324', 1010), sticker('6286', 1010)
-    sprite(im, a, 905, 1800, 2); sprite(im, b, W - b.width + 10, 1810, -2)
-    return im
-
-
-def s5():
-    im = Image.new('RGB', (W, H)); im.paste(clip('3543_.5', 1080, H, cx=.66), (0, 0)); im.paste(clip('1645_.5', 1080, H, warm=False, cx=.48), (1080, 0))
-    shade(im, 2050, H, .66, 420)
-    title(im, W / 2, 2120, ['hair and makeup'], 220)
-    notes(im, W / 2, 2320, ['they redid my hair to match the look,', 'and joshua got the mafia hairstyle LOL', "tip: we started at 2pm and wrapped at 9pm,", 'so keep the whole day free!'])
-    title(im, 90, 190, ['2pm'], 130, anchor='l'); title(im, W - 90, 190, ['6pm'], 130, anchor='r')
-    return im
-
-
-def s6():
-    im = Image.new('RGB', (W, H)); g = 6
-    for i, (k, cy) in enumerate([('5257', .56), ('5405', .6), ('6211', .6), ('6336', .6)]):
-        im.paste(photo(k, 1080 - g, 1440 - g, cy=cy), (i % 2 * (1080 + g), i // 2 * (1440 + g)))
-    shade(im, 1330, 1760, .42, 190)
-    title(im, W / 2, 1420, ['2 locations'], 220)
-    notes(im, W / 2, 1595, ['a cosy bar because our first date was at a bar,', 'then the streets of saigon at night'], 84)
-    return im
-
-
-def s7():
-    im = Image.new('RGB', (W, H)); im.paste(photo('6117', W, 1440), (0, 0)); im.paste(photo('6109', W, 1440), (0, 1440))
-    shade(im, 1400, 1560, .3, 200)
-    title(im, W / 2, 1430, ['a 1966 ford mustang'], 200)
-    notes(im, 90, 1620, ['us$99 top-up', 'for 2 hours'], anchor='l')
-    return im
-
-
-def s8():
-    im = photo('5448', W, H, cy=.45); shade(im, 0, 800, .4, 260)
-    title(im, W / 2, 270, ['the best photographer!'], 205)
-    notes(im, 330, 480, ['• told us exactly where to look', '  and where to put our hands', '• and even when NOT to kiss LOL', '  (actual quote: "no kiss right now")'], anchor='l')
-    sprite(im, phone(Image.open(WORK + 'hq/4655_.3.jpg').convert('RGB'), 590, 'no kiss right now'), 70, 1500, 5)
-    return im
-
-
 def s9():
-    im = Image.new('RGB', (W, H)); g = 5
-    for i, (k, cy) in enumerate([('5230', .6), ('5360', .5), ('5500', .5), ('5682', .45), ('5758', .45), ('5765', .5), ('5783', .6), ('6074', .5), ('6237', .6)]):
-        im.paste(photo(k, 720 - g, 960 - g, cy=cy), (i % 3 * (720 + g // 2), i // 3 * (960 + g // 2)))
-    for y in (960, 1920): shade(im, y - 70, y + 70, .4, 120)
-    shade(im, 2560, H, .6, 200)
-    title(im, W / 2, 950, ['every single raw file'], 205); title(im, W / 2, 1915, ['+ 35 retouched photos'], 205)
-    notes(im, W / 2, 2570, ['bring your own thumb drive! edited photos', 'take about a month, and you get an album too'])
-    return im
-
-
-def s10():
     im = lift(photo('6286', W, H, cy=(290 + H / 2) / 3240)); base = im.copy(); shade(im, 0, 560, .35, 300)
     title(im, W / 2, 230, ['if you are looking for a sign to', 'do your pws in saigon, this is it!'], 150, 1.2)
     c = Image.new('RGBA', (1640, 560), (255, 255, 255, 255)); d = ImageDraw.Draw(c)
@@ -284,12 +300,23 @@ def s10():
     d.text((460, 130), 'le thanh phuong bridal', font=font('bootzy', 118), fill=INK, anchor='lm')
     d.text((460, 235), '222 phan van han, ho chi minh city', font=font('caption_reg', 56), fill=SOFT, anchor='lm')
     d.text((460, 325), 'saigon view package', font=font('caption', 56), fill=INK, anchor='lm')
-    d.text((70, 480), 'bar or mustang?', font=font('caption', 60), fill=INK, anchor='lm'); c.alpha_composite(emoji('🍸', 74), (535, 440)); c.alpha_composite(emoji('🚗', 74), (620, 440))
-    d.text((1480, 480), 'tell us below', font=font('caption', 60), fill=INK, anchor='rm'); c.alpha_composite(emoji('👇', 74), (1496, 440))
+    d.text((70, 480), 'swipe for the damage', font=font('caption', 60), fill=INK, anchor='lm'); c.alpha_composite(emoji('💸', 74), (690, 440))
+    [c.alpha_composite(emoji('👉', 84), (x, 436)) for x in (1280, 1380, 1480)]
     sprite(im, c, 260, 560)
     a = Image.open(WORK + 'cut/t6286_ub.png').convert('L'); W0, H0 = 4672, 7008; s = W / W0; off = 290          # put the couple back over the card
     a = ImageChops.lighter(a, Image.open(WORK + 'cut/t6286_u.png').convert('L')).resize((round((3831 - 560) * s), round((7008 - 2522) * s)), Image.LANCZOS)
     full = Image.new('L', (W, H), 0); full.paste(a.point(lambda v: max(0, min(255, (v - 150) * 3))), (round(560 * s), round(2522 * s) - off)); im.paste(base, (0, 0), full)
+    for ch, x, y, z, a in (('💐', 190, 1310, 190, -10), ('💒', 1950, 1290, 190, 8)): emo(im, ch, x, y, z, a)
+    return im
+
+
+def s10():
+    im = blurred(graded('3639_.5'), .55, 36)
+    title(im, W / 2, 250, ['okay, the damage'], 220); emo(im, '💸', 270, 245, 185, 10); emo(im, '😅', W - 270, 245, 175, -8)
+    sprite(im, print_(PH % '5653', 600, cx=.45, cy=.5), 20, 760, 9); sprite(im, print_(PH % '6301', 600, cx=.5, cy=.6), 1490, 1500, -9)
+    r = receipt(); sprite(im, r.resize((1340, round(r.height * 1340 / r.width)), Image.LANCZOS), 380, 440, -2.5)
+    notes(im, W / 2, 2570, ['save this for your pws planning!', 'bar or mustang, which would you pick?'], 92)
+    emo(im, '🍸', 250, 2550, 170, -10); emo(im, '🚗', W - 250, 2550, 175, 8)
     return im
 
 

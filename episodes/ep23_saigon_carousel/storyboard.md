@@ -4,8 +4,13 @@ Joshua: same carousel as the Jeju one (11 Aug 2026), for the bridal studio shoot
 Look: butter Bootzy titles, white handwriting (Gaegu Bold = the Jeju font), photos in brackets in the hook, phone mock-up, sticker cut-outs, studio card.
 Order follows the screenshot sent along: hook > uncomfortable truth > cost > what you get > payoff > call to action.
 
-1 hook with the price · 2 confession: awkward potatoes · 3 receipt · 4 2 gowns + 2 suits · 5 hair and makeup (2pm vs 6pm) · 6 2 locations
-7 1966 Ford Mustang · 8 the best photographer · 9 raw files + 35 retouched · 10 sign + studio card
+v2 (Joshua): no price on the cover, the damage is the last slide; flattering frames only (eyes open, smiling); best photographer -> why he calls
+himself the tornado (shakes the camera before the shot; agree the theme with the studio first); say WHY to bring a thumb drive (all raw photos) and
+the number of retouched photos; more emojis; slides don't have to be full photos (blurred backgrounds, prints, cut-outs).
 
+1 hook · 2 awkward potatoes · 3 2 gowns + 2 suits · 4 hair and makeup · 5 2 locations · 6 1966 Ford Mustang · 7 the tornado
+8 ALL the raw photos + 35 retouched · 9 the sign + studio card · 10 the damage (receipt)
+
+Extra frames (clip, seconds): smile 3631 0.1, curls 3629 3.5, vanity 3629 4.4, suitroom 3597 3.2, racks 1613 1.2.
 Facts: ep19 storyboard, receipt and clip times. SGD 1,366 is an exchange-rate estimate. Bar not named; cigarette photo not used.
 Build: clip frames in VN_WORK/hq (file name = clip_fraction of its length), masks with cut_stickers.py (5324 .2,.38,.72,.88 / 6286 .12,.36,.82,1), then carousel.py.
