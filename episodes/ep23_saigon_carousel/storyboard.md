@@ -9,7 +9,11 @@ himself the tornado (shakes the camera before the shot; agree the theme with the
 the number of retouched photos; more emojis; slides don't have to be full photos (blurred backgrounds, prints, cut-outs).
 
 1 hook · 2 awkward potatoes · 3 2 gowns + 2 suits · 4 hair and makeup · 5 2 locations · 6 1966 Ford Mustang · 7 the tornado
-8 ALL the raw photos + 35 retouched · 9 the sign + studio card · 10 the damage (receipt)
+8 ALL the raw photos + 35 retouched · 9 the sign + studio card · 10 package + price (receipt)
+
+v3 (Joshua): one type system on every slide (title 160, notes 72, fixed leading and gaps, 200 px side margins; check() measures every line);
+no 'swipe for the damage'; 'okay, the damage' -> 'package + price'. Fact: only Joshua's hair was redone (to look more mafia), not Rochelle's;
+hair and looks are done to your theme and preference.
 
 Extra frames (clip, seconds): smile 3631 0.1, curls 3629 3.5, vanity 3629 4.4, suitroom 3597 3.2, racks 1613 1.2.
 Facts: ep19 storyboard, receipt and clip times. SGD 1,366 is an exchange-rate estimate. Bar not named; cigarette photo not used.

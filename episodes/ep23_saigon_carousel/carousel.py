@@ -45,9 +45,6 @@ def shade(im, y0, y1, op, soft=300):
     im.paste(Image.new('RGB', im.size, (14, 9, 7)), (0, 0), g.resize(im.size))
 
 
-def spaced(s, f, sp): return sum(f.getlength(c) + sp for c in s) - sp
-
-
 def put(im, draw, blur=(26, 6), op=(.75, .55)):
     """draw(layer) in RGBA with a soft + a tight shadow."""
     l = Image.new('RGBA', im.size, (0, 0, 0, 0)); draw(l)
@@ -57,32 +54,57 @@ def put(im, draw, blur=(26, 6), op=(.75, .55)):
     im.paste(l, (0, 0), l)
 
 
-def title(im, x, y, lines, size=190, lead=1.06, anchor='m', fill_=BUTTER):
-    """Bootzy lines; x = left / middle / right edge by anchor, y = middle of the first line. '{word}' = white."""
-    f = font('bootzy', size)
+# one type system for every slide: same sizes, same line spacing, same gaps, and nothing closer to the edge than MX / MY
+TS, TL, NS, NL, CS = 160, 184, 72, 94, 64                                  # title size / leading, note size / leading, print caption size
+GAP, TOP, FOOT, MX, MY, EMO = 150, 265, H - 215, 200, 170, 150              # title > notes (centre to centre), first title line, last foot line, margins, emoji
+BOXES = []                                                                  # every line of text on the slide, for check()
+
+
+def width(s, f, sp):
+    return sum((f.getlength(c) + sp) * (.72 if c == ' ' else 1) for c in s) - sp
+
+
+def line(d, x, y, s, f, sp, col, anchor, size):
+    w = width(s, f, sp); xx = x - {'l': 0, 'm': w / 2, 'r': w}[anchor]; BOXES.append((s, xx, y - size * .5, xx + w, y + size * .5))
+    for c in s:
+        d.text((xx, y), c, font=f, fill=col, anchor='lm'); xx += (f.getlength(c) + sp) * (.72 if c == ' ' else 1)
+
+
+def title(im, y, lines, x=W / 2, anchor='m'):
+    f = font('bootzy', TS)
 
     def go(l):
         d = ImageDraw.Draw(l)
         for i, s in enumerate(lines):
-            w = f.getlength(s.replace('{', '').replace('}', '')); xx = x - {'l': 0, 'm': w / 2, 'r': w}[anchor]
-            for j, part in enumerate(s.replace('}', '{').split('{')):
-                d.text((xx, y + i * size * lead), part, font=f, fill=WHITE if j % 2 else fill_, anchor='lm'); xx += f.getlength(part)
+            w = f.getlength(s); xx = x - {'l': 0, 'm': w / 2}[anchor]; yy = y + i * TL
+            d.text((xx, yy), s, font=f, fill=BUTTER, anchor='lm'); BOXES.append((s, xx, yy - TS * .5, xx + w, yy + TS * .5))
     put(im, go)
 
 
-def notes(im, x, y, lines, size=92, lead=1.14, anchor='m', sp=5):
-    f = hand(size)
+def notes(im, y, lines, x=W / 2, anchor='m'):
+    f = hand(NS); put(im, lambda l: [line(ImageDraw.Draw(l), x, y + i * NL, s, f, 4, WHITE, anchor, NS) for i, s in enumerate(lines)], (16, 4), (.9, .7))
 
-    def go(l):
-        d = ImageDraw.Draw(l)
-        for i, s in enumerate(lines):
-            w = spaced(s, f, sp); xx = x - {'l': 0, 'm': w / 2, 'r': w}[anchor]
-            for c in s:
-                yy = y + i * size * lead
-                if c == '•':                                             # Gaegu has no bullet
-                    d.ellipse((xx, yy - size * .1, xx + size * .2, yy + size * .1), fill=WHITE); xx += size * .3; continue
-                d.text((xx, yy), c, font=f, fill=WHITE, anchor='lm'); xx += f.getlength(c) + sp
-    put(im, go, (16, 4), (.9, .7))
+
+def head(im, t, n=(), em=None, y=TOP, on=0):
+    """title, notes under it at the fixed gap, and a pair of emojis at a fixed distance from title line `on`."""
+    title(im, y, t)
+    if n: notes(im, y + (len(t) - 1) * TL + GAP, n)
+    if em:
+        w = font('bootzy', TS).getlength(t[on])
+        for c, sg in zip(em, (-1, 1)): emo(im, c, W / 2 + sg * (w / 2 + 45 + EMO / 2), y + on * TL, EMO, -8 * sg)
+
+
+def foot(im, n, em=None):
+    y = FOOT - (len(n) - 1) * NL; notes(im, y, n)
+    if em:
+        w = max(width(s, hand(NS), 4) for s in n)
+        for c, sg in zip(em, (-1, 1)): emo(im, c, W / 2 + sg * (w / 2 + 45 + EMO / 2), (y + FOOT) / 2, EMO, -8 * sg)
+
+
+def check(n):
+    bad = [f'{s!r} leaves the margin: {x0:.0f}-{x1:.0f}' for s, x0, y0, x1, y1 in BOXES if x0 < MX or x1 > W - MX or y0 < MY or y1 > H - MY]
+    bad += [f'{a[0]!r} touches {b[0]!r}' for i, a in enumerate(BOXES) for b in BOXES[i + 1:] if a[1] < b[3] and b[1] < a[3] and a[2] < b[4] and b[2] < a[4]]
+    print(f'slide {n}: {len(BOXES)} lines, side margin {min(min(b[1], W - b[3]) for b in BOXES):.0f}px, top {min(b[2] for b in BOXES):.0f}, bottom {H - max(b[4] for b in BOXES):.0f}', '| OK' if not bad else '| ' + '; '.join(bad))
 
 
 def emo(im, ch, x, y, size, rot=0):
@@ -119,30 +141,13 @@ def sticker(k, h, edge=13):
     return o
 
 
-def phone(pic, w, line=None):
-    """black phone with a story on screen."""
-    h = round(w * 2.02); b = round(w * .045); r = round(w * .13)
-    o = Image.new('RGBA', (w + 20, h), (0, 0, 0, 0)); d = ImageDraw.Draw(o)
-    d.rounded_rectangle((w + 2, h * .24, w + 18, h * .36), 6, fill=(8, 8, 8)); d.rounded_rectangle((10, 0, w + 10, h - 1), r, fill=(8, 8, 8))
-    sw, sh = w - 2 * b, h - 2 * b; s = fill(pic, sw, sh); sd = ImageDraw.Draw(s, 'RGBA')
-    sd.rounded_rectangle((24, 30, sw - 24, 36), 3, fill=(255, 255, 255, 110)); sd.rounded_rectangle((24, 30, sw * .55, 36), 3, fill=(255, 255, 255, 240))
-    sd.rounded_rectangle((28, sh - 96, sw - 150, sh - 38), 29, outline=(255, 255, 255, 220), width=4)
-    if line:
-        f = hand(round(w * .1)); tw = f.getlength(line) + 36; y = sh * .73
-        sd.rounded_rectangle((sw / 2 - tw / 2, y - 44, sw / 2 + tw / 2, y + 44), 18, fill=(255, 255, 255, 238)); sd.text((sw / 2, y), line, font=f, fill=INK, anchor='mm')
-    s = s.convert('RGBA'); s.alpha_composite(emoji('🤍', 54), (sw - 125, sh - 94))
-    m = Image.new('L', (sw, sh), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, sw - 1, sh - 1), r - b, fill=255)
-    o.paste(s, (10 + b, b), m)
-    return o
-
-
 def print_(src, w, **k):
-    """photo print with a white border; cap = handwritten line on it, like a polaroid."""
-    cap, hr = k.pop('cap', None), k.pop('ratio', 1.3); b = max(22, round(w * .035))
-    p = fill(src, w, round(w * hr), **k); foot = round(w * .17) if cap else b
-    o = Image.new('RGBA', (w + 2 * b, p.height + b + foot), (252, 250, 244, 255)); o.paste(p, (b, b))
+    """photo print with a white border; cap = handwritten line on it, like a polaroid (same size on every slide)."""
+    cap, hr = k.pop('cap', None), k.pop('ratio', 1.3); b = 24
+    p = fill(src, w, round(w * hr), **k); ft = 118 if cap else b
+    o = Image.new('RGBA', (w + 2 * b, p.height + b + ft), (252, 250, 244, 255)); o.paste(p, (b, b))
     if cap:
-        f = hand(round(w * .1)); ImageDraw.Draw(o).text((o.width / 2, b + p.height + foot / 2), cap, font=f, fill=INK, anchor='mm')
+        f = hand(CS); d = ImageDraw.Draw(o); n = len(BOXES); line(d, o.width / 2, b + p.height + ft / 2, cap, f, 3, INK, 'm', CS); del BOXES[n:]
     return o
 
 
@@ -168,100 +173,90 @@ def s1():
     im = lift(photo('6327', W, H, cy=(262 + H / 2) / 3240))
     x0, y0, x1, y1 = STREAK; pm = Image.new('L', (x1 - x0, y1 - y0), 0); ImageDraw.Draw(pm).rectangle((25, 25, x1 - x0 - 25, y1 - y0 - 25), fill=255)
     im.paste(im.crop((x0, y0 - 230, x1, y1 - 230)), (x0, y0), pm.filter(ImageFilter.GaussianBlur(12)))          # tail-light streak next to the title
-    shade(im, 0, 950, .42, 420)
-    f = font('bootzy', 200); th, tw = 226, 336
+    shade(im, 0, 900, .42, 420)
+    f = font('bootzy', TS); th, tw = 172, 258
     rows = [['everything included'], ['(', '5257', ')', '(', '6211', ')', ' in our'], ['pre-wedding shoot ', '(', '6117', ')'], ['package - saigon edition']]
     crop = {'5257': (.5, .42, 1.0), '6211': (.55, .5, 1.25), '6117': (.45, .5, 1.0)}
+    wid = lambda r: sum(tw + 32 if t in crop else f.getlength(t) for t in r)
 
     def go(l):
         d = ImageDraw.Draw(l)
         for i, r in enumerate(rows):
-            y = 240 + i * 224; x = (W - sum(tw + 24 if t in crop else f.getlength(t) for t in r)) / 2
+            y = TOP + i * TL * 1.06; x = (W - wid(r)) / 2; BOXES.append((''.join(r), x, y - TS / 2, x + wid(r), y + TS / 2))
             for t in r:
                 if t in crop:
-                    cx, cy, z = crop[t]; l.paste(photo(t, tw, th, cx=cx, cy=cy, zoom=z), (int(x + 12), int(y - th / 2))); x += tw + 24
+                    cx, cy, z = crop[t]; l.paste(photo(t, tw, th, cx=cx, cy=cy, zoom=z), (int(x + 16), int(y - th / 2))); x += tw + 32
                 else:
                     d.text((x, y), t, font=f, fill=BUTTER, anchor='lm'); x += f.getlength(t)
     put(im, go)
-    for ch, x, y, z, a in (('💍', 270, 235, 170, 12), ('✨', 1900, 225, 150, -8), ('🥂', 1850, 470, 165, -12), ('🇻🇳', 275, 470, 150, 8)): emo(im, ch, x, y, z, a)
+    for i, (a, b) in enumerate((('💍', '✨'), ('🇻🇳', '🥂'))):
+        for ch, sg in ((a, -1), (b, 1)): emo(im, ch, W / 2 + sg * (wid(rows[i]) / 2 + 45 + EMO / 2), TOP + i * TL * 1.06, EMO, -8 * sg)
     return im
 
 
 def s2():
-    im = photo('5682', W, H, cy=.52)
-    shade(im, 1960, H, .62, 420)
-    title(im, W / 2, 2010, ['confession: we are two', 'awkward potatoes'], 196)
-    emo(im, '🥔', 265, 2220, 175, 14); emo(im, '🥔', W - 265, 2220, 175, -14)
-    notes(im, W / 2, 2425, ['zero clue how to pose, so we went with a', 'bridal studio that sorts out everything:', 'outfits, hair + makeup, locations and photos'])
+    im = photo('5682', W, H, cy=.52); shade(im, 2020, H, .64, 420)
+    y = FOOT - 2 * NL - GAP - TL
+    head(im, ['confession: we are two', 'awkward potatoes'], ['zero clue how to pose, so we went with a', 'bridal studio that sorts out everything:', 'outfits, hair + makeup, locations and photos'], '🥔🥔', y=y, on=1)
     return im
 
 
 def s3():
     im = blurred(graded('3569_.5'), .58, 30)
-    title(im, W / 2, 250, ['2 gowns + 2 suits'], 220); emo(im, '👗', 245, 245, 165, 10); emo(im, '👔', W - 245, 245, 165, -10)
-    notes(im, W / 2, 450, ['one look for each location!', 'the studio has racks and racks to choose from'])
-    sprite(im, print_(graded('suitroom'), 450, ratio=1.25, cx=.6, cy=.5, zoom=1.15), 1590, 650, -6)
-    sprite(im, print_(graded('1615_.7'), 450, ratio=1.25, cx=.5, cy=.58, zoom=1.35), 70, 650, 6)
-    a, b = sticker('5324', 1560, 20), sticker('6286', 1500, 20)
-    sprite(im, a, 20, 1130, 2); sprite(im, b, W - b.width + 20, 1180, -2)
-    notes(im, 850, 760, ['look 1:', 'bar date'], 100); emo(im, '🍸', 850, 990, 150, 8)
-    notes(im, 1330, 760, ['look 2:', 'mafia'], 100); emo(im, '🚗', 1330, 990, 155, -6)
+    head(im, ['2 gowns + 2 suits'], ['one look for each location!', 'the studio has racks and racks to choose from'], '👗👔')
+    sprite(im, print_(graded('1615_.7'), 420, ratio=1.25, cx=.5, cy=.58, zoom=1.35), 130, 700, 5)
+    sprite(im, print_(graded('suitroom'), 420, ratio=1.25, cx=.6, cy=.5, zoom=1.15), W - 130 - 515, 700, -5)
+    a, b = sticker('5324', 1420, 20), sticker('6286', 1360, 20)
+    sprite(im, a, 110, 1270, 2); sprite(im, b, W - b.width - 90, 1320, -2)
+    notes(im, 800, ['look 1:', 'bar date'], x=870); emo(im, '🍸', 870, 1040, EMO, 8)
+    notes(im, 800, ['look 2:', 'mafia'], x=1290); emo(im, '🚗', 1290, 1040, EMO, -8)
     return im
 
 
 def s4():
-    im = blurred(graded('vanity'), .6, 30)
-    title(im, W / 2, 225, ['hair and makeup'], 220); emo(im, '💄', 300, 220, 165, 12); emo(im, '💇‍♀️', W - 300, 220, 165, -8)
-    notes(im, W / 2, 405, ['they redid my hair to match the look,', 'and joshua got the mafia hairstyle LOL'])
-    sprite(im, print_(graded('curls'), 720, ratio=1.25, cx=.5, cy=.62, zoom=1.12, cap='the curls!!'), 190, 625, 4)
-    sprite(im, print_(graded('smile'), 720, ratio=1.25, cx=.42, cy=.5, zoom=1.35, cap='last touch-ups'), 1170, 620, -4)
-    sprite(im, print_(PH % '5765', 690, ratio=1.05, cx=.5, cy=.33, zoom=1.6, cap='ready!'), 260, 1725, -4)
-    sprite(im, print_(PH % '5758', 690, ratio=1.05, cx=.66, cy=.3, zoom=1.6, cap='also ready'), 1160, 1715, 4)
-    for ch, x, y, z, a in (('✨', 1085, 1745, 190, 0), ('🤍', 130, 1700, 150, -12), ('🕶️', 2020, 1720, 170, 8)): emo(im, ch, x, y, z, a)
-    notes(im, W / 2, 2690, ['tip: we started at 2pm and wrapped at 9pm,', 'so keep the whole day free!'], 86)
+    im = blurred(graded('vanity'), .56, 30)
+    head(im, ['hair and makeup'], ['all done to match your theme and preference!', "they even redid joshua's hair to look more mafia"], ['💄', '💇‍♀️'])
+    sprite(im, print_(graded('curls'), 610, ratio=1.18, cx=.5, cy=.62, zoom=1.12, cap='the curls!!'), 340, 650, 3)
+    sprite(im, print_(graded('smile'), 610, ratio=1.18, cx=.42, cy=.5, zoom=1.35, cap='last touch-ups'), 1120, 650, -3)
+    sprite(im, print_(PH % '5758', 610, ratio=1.05, cx=.66, cy=.3, zoom=1.6, cap='the bar look'), 340, 1590, -3)
+    sprite(im, print_(lift(Image.open(PH % '5806').convert('RGB')), 610, ratio=1.05, cx=.195, cy=.462, zoom=4.3, cap='the mafia look'), 1120, 1590, 3)
+    for ch, x, y, z, a in (('✨', W / 2, 1590, EMO, 0), ('🤍', 250, 1590, EMO, -10), ('😎', W - 250, 1590, EMO, 10)): emo(im, ch, x, y, z, a)
+    foot(im, ['tip: we started at 2pm and wrapped at 9pm,', 'so keep the whole day free!'])
     return im
 
 
 def s5():
     im = blurred(PH % '5405', .7, 40)
-    title(im, W / 2, 250, ['2 locations'], 230); emo(im, '📍', 430, 245, 190, -8); emo(im, '📍', W - 430, 245, 190, 8)
-    notes(im, W / 2, 450, ['our first date was at a bar, so we had to!', 'then we took it to the streets of saigon'])
-    sprite(im, print_(PH % '5257', 950, ratio=1.34, cy=.46, cap='1. a cosy bar'), 40, 640, 4)
-    sprite(im, print_(PH % '6336', 950, ratio=1.34, cy=.62, cap='2. saigon at night'), 1060, 1220, -4)
-    for ch, x, y, z, a in (('🍸', 1420, 900, 250, 10), ('✨', 1780, 1010, 190, 0), ('🌙', 360, 2440, 230, -10), ('🤍', 760, 2580, 170, 10)): emo(im, ch, x, y, z, a)
+    head(im, ['2 locations'], ['our first date was at a bar, so we had to!', 'then we took it to the streets of saigon'], '📍📍')
+    sprite(im, print_(PH % '5257', 850, ratio=1.34, cy=.46, cap='1. a cosy bar'), 130, 690, 4)
+    sprite(im, print_(PH % '6336', 850, ratio=1.34, cy=.62, cap='2. saigon at night'), 1050, 1290, -4)
+    for ch, x, y, z, a in (('🍸', 1430, 950, 230, 10), ('✨', 1760, 1060, 180, 0), ('🌙', 430, 2390, 220, -10), ('🤍', 790, 2510, 170, 10)): emo(im, ch, x, y, z, a)
     return im
 
 
 def s6():
-    im = Image.new('RGB', (W, H)); im.paste(photo('6117', W, 1440), (0, 0)); im.paste(photo('6109', W, 1440), (0, 1440))
-    shade(im, 1400, 1560, .3, 200)
-    title(im, W / 2, 1430, ['a 1966 ford mustang'], 200)
-    notes(im, 90, 1630, ['our favourite add-on!', 'a vintage car', 'for 2 hours'], 84, anchor='l')
-    for ch, x, y, z, a in (('🚗', 1900, 200, 190, -8), ('😎', 1940, 1420, 175, 10), ('🖤', 210, 1420, 140, -12)): emo(im, ch, x, y, z, a)
+    im = Image.new('RGB', (W, H)); im.paste(photo('6117', W, 1440), (0, 0)); im.paste(photo('6109', W, 1440), (0, 1440)); shade(im, 1380, 1560, .32, 200)
+    title(im, 1430, ['a 1966 ford mustang'])
+    for c, sg in (('🚗', -1), ('😎', 1)): emo(im, c, W / 2 + sg * (font('bootzy', TS).getlength('a 1966 ford mustang') / 2 + 45 + EMO / 2), 1430, EMO, -8 * sg)
+    notes(im, 1430 + GAP, ['our favourite add-on!', 'a vintage car', 'for 2 hours'], x=MX, anchor='l')
     return im
 
 
 def s7():
     im = photo('5448', W, H, cy=.45); shade(im, 0, 760, .5, 300); shade(im, 2380, H, .68, 300)
-    title(im, W / 2, 230, ['why our photographer', 'calls himself the tornado'], 188)
-    emo(im, '🌪️', 250, 225, 210, -8); emo(im, '🌪️', W - 250, 225, 210, 8)
-    notes(im, W / 2, 640, ['he gives his camera a little shake right', 'before the shot, so you get this dreamy blur'])
-    sprite(im, print_(PH % '6237', 560, ratio=1.3, cx=.52, cy=.6, zoom=1.15), 60, 1420, 6)
-    emo(im, '📸', 140, 1400, 170, -12)
-    notes(im, W / 2, 2470, ['this was the vibe we were going for!', 'tell the bridal studio what theme you want', 'before you lock anything in'])
-    emo(im, '📝', 1850, 2690, 130, 8)
+    head(im, ['why our photographer', 'calls himself the tornado'], ['he gives his camera a little shake right', 'before the shot, so you get this dreamy blur'], ['🌪️', '🌪️'])
+    sprite(im, print_(PH % '6237', 500, ratio=1.3, cx=.52, cy=.6, zoom=1.15), 130, 1440, 5); emo(im, '📸', 190, 1440, EMO, -12)
+    foot(im, ['this was the vibe we were going for!', 'tell the bridal studio what theme you want', 'before you lock anything in'])
     return im
 
 
 def s8():
     im = blurred(PH % '5682', .5, 40)
-    title(im, W / 2, 230, ['you get ALL the raw photos'], 180)
-    notes(im, W / 2, 425, ['so bring your own thumb drive! the studio', 'copies every raw photo into it on the same day'], 90)
-    L = [('5360', 60, 640, 5), ('5783', 770, 600, -3), ('5573', 1470, 650, 4), ('6074', 90, 1390, -4), ('5500', 760, 1370, 3), ('5956', 1450, 1410, -5)]
-    for k, x, y, a in L: sprite(im, print_(PH % k, 560, ratio=1.3, cy=.55), x, y, a)
-    emo(im, '💾', 1085, 1385, 230, -8); emo(im, '📸', 150, 1400, 170, 12); emo(im, '✨', 2020, 1400, 160, 0)
-    title(im, W / 2, 2370, ['+ 35 retouched photos'], 190)
-    notes(im, W / 2, 2560, ['you pick your favourites, and they edit them', 'in about a month. there is an album too!'], 90)
+    head(im, ['you get ALL the raw photos'], ['so bring your own thumb drive! the studio', 'copies every raw photo into it on the same day'])
+    L = [('5360', 150, 690, 4), ('5783', 805, 660, -3), ('5573', 1445, 690, 3), ('6074', 150, 1390, -3), ('5500', 805, 1370, 3), ('5956', 1445, 1390, -4)]
+    for k, x, y, a in L: sprite(im, print_(PH % k, 490, ratio=1.3, cy=.55), x, y, a)
+    emo(im, '💾', W / 2, 1385, 200, -8); emo(im, '📸', 215, 1400, EMO, 12); emo(im, '✨', 1940, 1400, EMO, 0)
+    head(im, ['+ 35 retouched photos'], ['you pick your favourites, and they edit them', 'in about a month. there is an album too!'], y=FOOT - NL - GAP)
     return im
 
 
@@ -293,33 +288,30 @@ SGD = '≈ S$1,366'
 
 
 def s9():
-    im = lift(photo('6286', W, H, cy=(290 + H / 2) / 3240)); base = im.copy(); shade(im, 0, 560, .35, 300)
-    title(im, W / 2, 230, ['if you are looking for a sign to', 'do your pws in saigon, this is it!'], 150, 1.2)
-    c = Image.new('RGBA', (1640, 560), (255, 255, 255, 255)); d = ImageDraw.Draw(c)
-    m = Image.new('L', (330, 330), 0); ImageDraw.Draw(m).ellipse((0, 0, 329, 329), fill=255); c.paste(photo('6211', 330, 330, cx=.55, cy=.52, zoom=1.5), (70, 70), m)
-    d.text((460, 130), 'le thanh phuong bridal', font=font('bootzy', 118), fill=INK, anchor='lm')
-    d.text((460, 235), '222 phan van han, ho chi minh city', font=font('caption_reg', 56), fill=SOFT, anchor='lm')
-    d.text((460, 325), 'saigon view package', font=font('caption', 56), fill=INK, anchor='lm')
-    d.text((70, 480), 'swipe for the damage', font=font('caption', 60), fill=INK, anchor='lm'); c.alpha_composite(emoji('💸', 74), (690, 440))
-    [c.alpha_composite(emoji('👉', 84), (x, 436)) for x in (1280, 1380, 1480)]
-    sprite(im, c, 260, 560)
-    a = Image.open(WORK + 'cut/t6286_ub.png').convert('L'); W0, H0 = 4672, 7008; s = W / W0; off = 290          # put the couple back over the card
+    off = 262; im = lift(photo('6286', W, H, cy=(off + H / 2) / 3240)); base = im.copy(); shade(im, 0, 620, .35, 300)
+    head(im, ['if you are looking for a sign to', 'do your pws in saigon, this is it!'])
+    c = Image.new('RGBA', (1480, 430), (255, 255, 255, 255)); d = ImageDraw.Draw(c)
+    m = Image.new('L', (270, 270), 0); ImageDraw.Draw(m).ellipse((0, 0, 269, 269), fill=255); c.paste(photo('6211', 270, 270, cx=.55, cy=.52, zoom=1.5), (80, 80), m)
+    d.text((420, 125), 'le thanh phuong bridal', font=font('bootzy', 110), fill=INK, anchor='lm')
+    d.text((420, 220), '222 phan van han, ho chi minh city', font=font('caption_reg', 50), fill=SOFT, anchor='lm')
+    d.text((420, 300), 'saigon view package', font=font('caption', 50), fill=INK, anchor='lm')
+    sprite(im, c, (W - 1480) // 2, 620)
+    a = Image.open(WORK + 'cut/t6286_ub.png').convert('L'); s = W / 4672                                        # put the couple back over the card
     a = ImageChops.lighter(a, Image.open(WORK + 'cut/t6286_u.png').convert('L')).resize((round((3831 - 560) * s), round((7008 - 2522) * s)), Image.LANCZOS)
     full = Image.new('L', (W, H), 0); full.paste(a.point(lambda v: max(0, min(255, (v - 150) * 3))), (round(560 * s), round(2522 * s) - off)); im.paste(base, (0, 0), full)
-    for ch, x, y, z, a in (('💐', 190, 1310, 190, -10), ('💒', 1950, 1290, 190, 8)): emo(im, ch, x, y, z, a)
+    for ch, x, y, a in (('💐', 260, 1230, -10), ('💒', W - 260, 1230, 8)): emo(im, ch, x, y, 180, a)
     return im
 
 
 def s10():
     im = blurred(graded('3639_.5'), .55, 36)
-    title(im, W / 2, 250, ['okay, the damage'], 220); emo(im, '💸', 270, 245, 185, 10); emo(im, '😅', W - 270, 245, 175, -8)
-    sprite(im, print_(PH % '5653', 600, cx=.45, cy=.5), 20, 760, 9); sprite(im, print_(PH % '6301', 600, cx=.5, cy=.6), 1490, 1500, -9)
-    r = receipt(); sprite(im, r.resize((1340, round(r.height * 1340 / r.width)), Image.LANCZOS), 380, 440, -2.5)
-    notes(im, W / 2, 2570, ['save this for your pws planning!', 'bar or mustang, which would you pick?'], 92)
-    emo(im, '🍸', 250, 2550, 170, -10); emo(im, '🚗', W - 250, 2550, 175, 8)
+    head(im, ['package + price'], em='🧾💌')
+    sprite(im, print_(PH % '5653', 520, cx=.45, cy=.5), 110, 800, 7); sprite(im, print_(PH % '6301', 520, cx=.5, cy=.6), W - 110 - 640, 1480, -7)
+    r = receipt(); w = 1240; sprite(im, r.resize((w, round(r.height * w / r.width)), Image.LANCZOS), 430, 445, -2)
+    foot(im, ['save this for your pws planning!', 'bar or mustang, which would you pick?'], '🍸🚗')
     return im
 
 
 os.makedirs(OUT, exist_ok=True)
 for n in ONLY:
-    globals()[f's{n}']().save(f'{OUT}/saigon_{n:02d}.jpg', quality=93, subsampling=0); print('slide', n)
+    BOXES.clear(); globals()[f's{n}']().save(f'{OUT}/saigon_{n:02d}.jpg', quality=93, subsampling=0); check(n)
