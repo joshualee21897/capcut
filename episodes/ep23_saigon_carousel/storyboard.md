@@ -18,3 +18,6 @@ hair and looks are done to your theme and preference.
 Extra frames (clip, seconds): smile 3631 0.1, curls 3629 3.5, vanity 3629 4.4, suitroom 3597 3.2, racks 1613 1.2.
 Facts: ep19 storyboard, receipt and clip times. SGD 1,366 is an exchange-rate estimate. Bar not named; cigarette photo not used.
 Build: clip frames in VN_WORK/hq (file name = clip_fraction of its length), masks with cut_stickers.py (5324 .2,.38,.72,.88 / 6286 .12,.36,.82,1), then carousel.py.
+
+v4 (Joshua): slide 3 without the two polaroids (they were read as look 1 / look 2), each label sits above its own couple; last slide with a new bar
+photo (05573) and a slimmer receipt, so nobody is hidden behind it.

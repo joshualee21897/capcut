@@ -202,14 +202,11 @@ def s2():
 
 
 def s3():
-    im = blurred(graded('3569_.5'), .58, 30)
+    im = blurred(graded('3569_.5'), .5, 14)                                   # soft, but still readable as racks of suits and shirts
     head(im, ['2 gowns + 2 suits'], ['one look for each location!', 'the studio has racks and racks to choose from'], '👗👔')
-    sprite(im, print_(graded('1615_.7'), 420, ratio=1.25, cx=.5, cy=.58, zoom=1.35), 130, 700, 5)
-    sprite(im, print_(graded('suitroom'), 420, ratio=1.25, cx=.6, cy=.5, zoom=1.15), W - 130 - 515, 700, -5)
-    a, b = sticker('5324', 1420, 20), sticker('6286', 1360, 20)
-    sprite(im, a, 110, 1270, 2); sprite(im, b, W - b.width - 90, 1320, -2)
-    notes(im, 800, ['look 1:', 'bar date'], x=870); emo(im, '🍸', 870, 1040, EMO, 8)
-    notes(im, 800, ['look 2:', 'mafia'], x=1290); emo(im, '🚗', 1290, 1040, EMO, -8)
+    for k, h, cx, rot, lab, em in (('5324', 1430, 590, 1.5, ['look 1:', 'bar date'], '🍸'), ('6286', 1390, 1555, -1.5, ['look 2:', 'mafia'], '🚗')):
+        c = sticker(k, h, 20); sprite(im, c, cx - c.width / 2, 2560 - h, rot)     # each label sits right above its own couple
+        notes(im, 800, lab, x=cx - 60); emo(im, em, cx - 60 + 260, 847, EMO, 8)
     return im
 
 
@@ -306,8 +303,9 @@ def s9():
 def s10():
     im = blurred(graded('3639_.5'), .55, 36)
     head(im, ['package + price'], em='🧾💌')
-    sprite(im, print_(PH % '5653', 520, cx=.45, cy=.5), 110, 800, 7); sprite(im, print_(PH % '6301', 520, cx=.5, cy=.6), W - 110 - 640, 1480, -7)
-    r = receipt(); w = 1240; sprite(im, r.resize((w, round(r.height * w / r.width)), Image.LANCZOS), 430, 445, -2)
+    sprite(im, print_(PH % '5573', 400, ratio=1.5, cx=.5, cy=.5, zoom=1.75), 60, 760, 3)                # both prints stay clear of the receipt
+    sprite(im, print_(PH % '6301', 400, ratio=1.5, cx=.5, cy=.58, zoom=1.75), W - 60 - 480, 1330, -3)
+    r = receipt(); w = 1060; sprite(im, r.resize((w, round(r.height * w / r.width)), Image.LANCZOS), (W - w) // 2 - 18, 560, -2)
     foot(im, ['save this for your pws planning!', 'bar or mustang, which would you pick?'], '🍸🚗')
     return im
 
