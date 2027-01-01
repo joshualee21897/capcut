@@ -57,6 +57,7 @@ def put(im, draw, blur=(26, 6), op=(.75, .55)):
 # one type system for every slide: same sizes, same line spacing, same gaps, and nothing closer to the edge than MX / MY
 TS, TL, NS, NL, CS = 160, 184, 72, 94, 64                                  # title size / leading, note size / leading, print caption size
 GAP, TOP, FOOT, MX, MY, EMO = 150, 265, H - 215, 200, 170, 150              # title > notes (centre to centre), first title line, last foot line, margins, emoji
+HEADERS = []                                                                # (first line, height, size) of every title, for check()
 BOXES = []                                                                  # every line of text on the slide, for check()
 
 
@@ -71,7 +72,7 @@ def line(d, x, y, s, f, sp, col, anchor, size):
 
 
 def title(im, y, lines, x=W / 2, anchor='m'):
-    f = font('bootzy', TS)
+    f = font('bootzy', TS); HEADERS.append((lines[0], y, f.size))
 
     def go(l):
         d = ImageDraw.Draw(l)
@@ -104,6 +105,8 @@ def foot(im, n, em=None):
 def check(n):
     bad = [f'{s!r} leaves the margin: {x0:.0f}-{x1:.0f}' for s, x0, y0, x1, y1 in BOXES if x0 < MX or x1 > W - MX or y0 < MY or y1 > H - MY]
     bad += [f'{a[0]!r} touches {b[0]!r}' for i, a in enumerate(BOXES) for b in BOXES[i + 1:] if a[1] < b[3] and b[1] < a[3] and a[2] < b[4] and b[2] < a[4]]
+    if n > 1:
+        t, y, z = HEADERS[0]; bad += [f'header {t!r} at {y}, size {z}'] if (y, z) != (TOP, TS) else []; print(f'slide {n}: header height {y}, size {z}', end=' | ')
     print(f'slide {n}: {len(BOXES)} lines, side margin {min(min(b[1], W - b[3]) for b in BOXES):.0f}px, top {min(b[2] for b in BOXES):.0f}, bottom {H - max(b[4] for b in BOXES):.0f}', '| OK' if not bad else '| ' + '; '.join(bad))
 
 
@@ -157,6 +160,11 @@ def blurred(src, dark=.6, r=34, **k):
     return ImageEnhance.Brightness(im).enhance(dark)
 
 
+def warm(im, k=.72):
+    """pull a grey background to the amber brown of the bar photos, so all slides share one colour mood."""
+    return Image.blend(im, ImageOps.colorize(im.convert('L'), (10, 5, 3), (255, 205, 150), mid=(150, 78, 34)), k)
+
+
 def graded(n):
     im = Image.open(f'{WORK}hq/{n}.jpg'); return clip(n, im.width, im.height)
 
@@ -195,9 +203,9 @@ def s1():
 
 
 def s2():
-    im = photo('5682', W, H, cy=.52); shade(im, 2020, H, .64, 420)
-    y = FOOT - 2 * NL - GAP - TL
-    head(im, ['confession: we are two', 'awkward potatoes'], ['zero clue how to pose, so we went with a', 'bridal studio that sorts out everything:', 'outfits, hair + makeup, locations and photos'], '🥔🥔', y=y, on=1)
+    im = photo('5682', W, H, cy=0); shade(im, 0, 520, .6, 260); shade(im, 2330, H, .66, 320)
+    head(im, ['confession: we are two', 'awkward potatoes'], em='🥔🥔', on=1)
+    foot(im, ['zero clue how to pose, so we went with a', 'bridal studio that sorts out everything:', 'outfits, hair + makeup, locations and photos'])
     return im
 
 
@@ -213,7 +221,7 @@ def tag_(t, em):
 
 
 def s3():
-    im = blurred(graded('3569_.5'), .5, 14)                                   # soft, but still readable as racks of suits and shirts
+    im = warm(blurred(graded('3569_.5'), .33, 14))                                   # soft, but still readable as racks of suits and shirts
     head(im, ['2 gowns + 2 suits'], ['one look for each location!', 'the studio has racks and racks to choose from'], '👗👔')
     f = font('bootzy', LS)
     for k, h, cx, tx, rot, lab, tg, em, gx, ga in (('5324', 1560, 585, 575, 1.5, 'look 1', 'bar date', '🍸', 560, -4), ('6286', 1550, 1535, 1545, -1.5, 'look 2', 'mafia', '🚗', 1560, 4)):
@@ -225,7 +233,7 @@ def s3():
 
 
 def s4():
-    im = blurred(graded('vanity'), .56, 30)
+    im = blurred(PH % '5587', .8, 40)
     head(im, ['hair and makeup'], ['all done to match your theme and preference!', "they even redid joshua's hair to look more mafia"], ['💄', '💇‍♀️'])
     sprite(im, print_(graded('curls'), 610, ratio=1.18, cx=.5, cy=.62, zoom=1.12, cap='the curls!!'), 340, 650, 3)
     sprite(im, print_(graded('smile'), 610, ratio=1.18, cx=.42, cy=.5, zoom=1.35, cap='last touch-ups'), 1120, 650, -3)
@@ -246,10 +254,10 @@ def s5():
 
 
 def s6():
-    im = Image.new('RGB', (W, H)); im.paste(photo('6117', W, 1440), (0, 0)); im.paste(photo('6109', W, 1440), (0, 1440)); shade(im, 1380, 1560, .32, 200)
-    title(im, 1430, ['a 1966 ford mustang'])
-    for c, sg in (('🚗', -1), ('😎', 1)): emo(im, c, W / 2 + sg * (font('bootzy', TS).getlength('a 1966 ford mustang') / 2 + 45 + EMO / 2), 1430, EMO, -8 * sg)
-    notes(im, 1430 + GAP, ['our favourite add-on!', 'a vintage car', 'for 2 hours'], x=MX, anchor='l')
+    im = blurred(PH % '5573', .75, 40)
+    head(im, ['a 1966 ford mustang'], ['our favourite add-on!', 'a vintage car for 2 hours'], '🚗😎')
+    sprite(im, print_(PH % '6117', 1420, ratio=2 / 3), 150, 640, 3); sprite(im, print_(PH % '6109', 1420, ratio=2 / 3), 480, 1690, -3)
+    for ch, x, y, z, a in (('🤍', 1870, 900, 180, 10), ('💋', 1890, 1290, 190, -10), ('✨', 270, 1990, 190, 0), ('🌙', 270, 2440, 200, -10)): emo(im, ch, x, y, z, a)
     return im
 
 
@@ -263,10 +271,10 @@ def s7():
 
 def s8():
     im = blurred(PH % '5682', .5, 40)
-    head(im, ['you get ALL the raw photos'], ['so bring your own thumb drive! the studio', 'copies every raw photo into it on the same day'])
+    head(im, ['you get ALL the raw photos'], ['so bring your own thumb drive! the studio', 'copies every raw photo into it on the same day'], '📸✨')
     L = [('5360', 150, 690, 4), ('5783', 805, 660, -3), ('5573', 1445, 690, 3), ('6074', 150, 1390, -3), ('5500', 805, 1370, 3), ('5956', 1445, 1390, -4)]
     for k, x, y, a in L: sprite(im, print_(PH % k, 490, ratio=1.3, cy=.55), x, y, a)
-    emo(im, '💾', W / 2, 1385, 200, -8); emo(im, '📸', 215, 1400, EMO, 12); emo(im, '✨', 1940, 1400, EMO, 0)
+    emo(im, '💾', W / 2, 1385, 200, -8)
     head(im, ['+ 35 retouched photos'], ['you pick your favourites, and they edit them', 'in about a month. there is an album too!'], y=FOOT - NL - GAP)
     return im
 
@@ -336,4 +344,4 @@ def s10():
 
 os.makedirs(OUT, exist_ok=True)
 for n in ONLY:
-    BOXES.clear(); globals()[f's{n}']().save(f'{OUT}/saigon_{n:02d}.jpg', quality=93, subsampling=0); check(n)
+    BOXES.clear(); HEADERS.clear(); globals()[f's{n}']().save(f'{OUT}/saigon_{n:02d}.jpg', quality=93, subsampling=0); check(n)

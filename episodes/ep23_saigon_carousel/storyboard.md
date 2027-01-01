@@ -24,3 +24,6 @@ photo (05573) and a slimmer receipt, so nobody is hidden behind it.
 
 v5 (Joshua): slide 3 labels were too small: big "look 1 / look 2" titles tucked behind the heads + a tag sticker on each cut-out; slide 10 photos were
 too small: vertical film strip with three photos on the right, the receipt only overlaps its sprocket edge.
+
+v6 (Joshua): header of slides 2-10 at the same height (265) and size (160), checked by check(); slide 2 title moved to the top, slide 6 as two prints on a
+blurred background; all blurred backgrounds in the same warm brown (slides 3, 4, 6 were grey).
